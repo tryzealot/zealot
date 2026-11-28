@@ -1,4 +1,162 @@
 #!/bin/sh
 
 cd /app
+
+PRO_GEMFILE="/app/Gemfile.pro"
+DEFAULT_PRO_VERSION=">= 0.2, < 2.0"
+
+token_field() {
+  ruby -rjson -e '
+    parts = ARGV[0].to_s.split(".")
+    exit 1 unless parts.length == 3
+    encoded = parts[1].tr("-_", "+/")
+    encoded += "=" * ((4 - encoded.length % 4) % 4)
+    payload = JSON.parse(encoded.unpack1("m0"))
+    puts payload[ARGV[1]].to_i
+  ' "$1" "$2" 2>/dev/null || echo 0
+}
+
+validate_pro_version() {
+  ruby -e '
+    val = ARGV[0].to_s.strip
+    exit 1 if val.empty? || !val.match?(/\A[~><=!0-9A-Za-z., -]+\z/)
+    Gem::Requirement.new(val.split(",").map(&:strip))
+    puts val
+  ' "$1" 2>/dev/null
+}
+
+# The state directory is mounted at /app/tmp/state by the staging harness.
+# Export it so the cached-lease check below and the Ruby process agree.
+export ZEALOT_PRO_STATE_DIR="${ZEALOT_PRO_STATE_DIR:-/app/tmp/state}"
+LICENSE_TOKEN="$ZEALOT_PRO_LICENSE"
+if [ -n "$LICENSE_TOKEN" ] && [ -f "$ZEALOT_PRO_STATE_DIR/license_token" ]; then
+  CACHED_LICENSE_TOKEN=$(cat "$ZEALOT_PRO_STATE_DIR/license_token")
+  if [ -n "$CACHED_LICENSE_TOKEN" ]; then
+    CACHED_LICENSE_ID=$(token_field "$CACHED_LICENSE_TOKEN" license_id)
+    ENV_LICENSE_ID=$(token_field "$ZEALOT_PRO_LICENSE" license_id)
+    CACHED_EXP=$(token_field "$CACHED_LICENSE_TOKEN" exp)
+    ENV_EXP=$(token_field "$ZEALOT_PRO_LICENSE" exp)
+
+    # Same license: take the later expiry. Different licenses: never use the
+    # old lease, because the operator replaced the seed for a reason.
+    if [ "$CACHED_LICENSE_ID" -gt 0 ] && [ "$CACHED_LICENSE_ID" = "$ENV_LICENSE_ID" ] && [ "$CACHED_EXP" -ge "$ENV_EXP" ]; then
+      LICENSE_TOKEN="$CACHED_LICENSE_TOKEN"
+    fi
+  fi
+fi
+
+if [ -n "$LICENSE_TOKEN" ]; then
+  echo "[Zealot Pro] Detected a license token, installing zealot-pro gem via bundle..."
+  GATEWAY_URL="${ZEALOT_PRO_GATEWAY_URL:-https://gateway.ews.im}"
+  GATEWAY_URL=$(printf '%s' "$GATEWAY_URL" | sed 's#/*$##')
+  GEM_SOURCE="$GATEWAY_URL/gems"
+
+  has_working_pro_bundle=false
+  PREVIOUS_PRO_GEMFILE=""
+  if [ -f "$PRO_GEMFILE" ] && bundle check >/dev/null 2>&1; then
+    has_working_pro_bundle=true
+    PREVIOUS_PRO_GEMFILE=$(cat "$PRO_GEMFILE")
+  fi
+
+  echo "[Zealot Pro] Gem source: $GEM_SOURCE"
+  reachable=false
+  if ! command -v curl >/dev/null 2>&1; then
+    echo "[Zealot Pro] WARNING: curl is not installed, skipping the reachability probe for $GEM_SOURCE."
+    reachable=true
+  else
+    http_code=$(curl -s -o /dev/null -w '%{http_code}' --connect-timeout 5 --max-time 10 "$GEM_SOURCE" 2>/dev/null)
+    curl_status=$?
+    if [ "$curl_status" -ne 0 ] || [ -z "$http_code" ] || [ "$http_code" = "000" ]; then
+      echo "[Zealot Pro] WARNING: $GEM_SOURCE is unreachable (curl exit $curl_status, HTTP code ${http_code:-none}), skipping zealot-pro install."
+    else
+      reachable=true
+    fi
+  fi
+
+  if [ "$reachable" != true ]; then
+    if [ "$has_working_pro_bundle" = true ]; then
+      echo "[Zealot Pro] Keeping existing Gemfile.pro for offline restart."
+    else
+      # Never leave Gemfile.pro pointing at a dead source on a fresh boot.
+      rm -f "$PRO_GEMFILE"
+    fi
+  else
+    PRO_VERSION="$DEFAULT_PRO_VERSION"
+    if [ -n "$ZEALOT_PRO_VERSION" ]; then
+      if validated_version=$(validate_pro_version "$ZEALOT_PRO_VERSION"); then
+        PRO_VERSION="$validated_version"
+      else
+        echo "[Zealot Pro] WARNING: Invalid ZEALOT_PRO_VERSION, falling back to '$DEFAULT_PRO_VERSION'."
+      fi
+    fi
+
+    cat > "$PRO_GEMFILE" <<EOF
+source '$GEM_SOURCE' do
+  gem 'zealot-pro', '$PRO_VERSION'
+  gem 'app-info', '~> 4.0'
+end
+EOF
+
+    # Temporarily lift the image's deployment/frozen locks.
+    bundle config unset --local deployment 2>/dev/null || true
+    bundle config unset --local frozen 2>/dev/null || true
+    bundle config unset --global frozen 2>/dev/null || true
+
+    # Inject the gateway Basic Auth credentials for the resolved source.
+    # `bundle config set --global` is the authoritative lookup. The env key
+    # is only a fallback for a read-only HOME: Bundler checks the full
+    # source URL first, then the bare host, and only the host form is
+    # stable here (the URL form needs a trailing slash). Dots become "__"
+    # and hyphens "___" in env keys.
+    gateway_host="${GATEWAY_URL#*://}"
+    gateway_host="${gateway_host%%/*}"
+    gateway_host="${gateway_host%%:*}"
+    credential_env=$(printf '%s' "$gateway_host" | tr '[:lower:]' '[:upper:]' | sed 's/\./__/g; s/-/___/g')
+    export "BUNDLE_${credential_env}=license:${LICENSE_TOKEN}"
+    bundle config set --global "$GEM_SOURCE" "license:$LICENSE_TOKEN"
+
+    # Install or conservatively update Pro gems, rolling back Gemfile.pro on
+    # failure so the next process and boot stay consistent with Gemfile.lock.
+    bundle config set without 'development test'
+    bundle_succeeded=false
+    if [ "$has_working_pro_bundle" = true ]; then
+      if bundle update --conservative zealot-pro app-info --retry 2; then
+        bundle_succeeded=true
+        bundle_action="updated"
+      fi
+    else
+      if bundle install --retry 2; then
+        bundle_succeeded=true
+        bundle_action="installed"
+      fi
+    fi
+
+    if [ "$bundle_succeeded" = true ]; then
+      mkdir -p "$ZEALOT_PRO_STATE_DIR"
+      echo "[Zealot Pro] zealot-pro ${bundle_action} successfully via bundle."
+
+      parser_version=$(bundle exec ruby -e "require 'app_info/version'; puts AppInfo::VERSION" 2>/dev/null || true)
+      echo "[Zealot Pro] Resolved app-info version: ${parser_version:-unknown}"
+
+      if backend=$(bundle exec ruby -e "require 'app_info'; puts(defined?(AppInfo::Native) ? 'rust' : 'ruby')" 2>&1); then
+        if [ "$backend" = "rust" ]; then
+          echo "[Zealot Pro] Parser backend verified: rust (app-info ${parser_version:-unknown})."
+        else
+          echo "[Zealot Pro] WARNING: Rust parser backend is not active (loaded ${backend:-unknown} backend, app-info ${parser_version:-unknown})."
+        fi
+      else
+        echo "[Zealot Pro] WARNING: Failed to load app-info parser (${parser_version:-unknown}): $backend"
+      fi
+    else
+      if [ "$has_working_pro_bundle" = true ]; then
+        echo "[Zealot Pro] WARNING: bundle update failed, keeping previous Gemfile.pro."
+        printf '%s\n' "$PREVIOUS_PRO_GEMFILE" > "$PRO_GEMFILE"
+      else
+        echo "[Zealot Pro] WARNING: bundle install failed, removing Gemfile.pro."
+        rm -f "$PRO_GEMFILE"
+      fi
+    fi
+  fi
+fi
+
 exec ./bin/rails zealot:upgrade

@@ -1,12 +1,13 @@
 en:
   announcement: Version 7.0 introduces a brand new theme, with more exciting features in development!
-  toolbox_section: Toolbox
-  admin_section: Admin
-  monitors_section: Monitor
-  user_profile: User profile
-  log_out: Log out
-  log_in: Log in
-  donate: Donate
+  layouts:
+    toolbox_section: Toolbox
+    admin_section: Admin
+    monitors_section: Monitor
+    user_profile: User profile
+    log_out: Log out
+    log_in: Log in
+    donate: Donate
   intro:
     title: Self-hosted Beta App Distribution for Android, iOS, macOS, Windows and Linux apps
     description: Continuous everything. Automate the lifecycle of your apps. Connect your CI to build in the cloud, test on thousands of real devices, distribute to beta testers and app stores. All in one place.
@@ -15,6 +16,7 @@ en:
   admin:
     users:
       title: Users
+      new_user: New user
       new:
         title: New user
       index:
@@ -36,7 +38,7 @@ en:
         title: Edit user
         active_link: Active link
         active_link_tip: If the inviting user does not receive the activation email.
-        resend: Resend activation email
+        resend: Resend email
         profile: Profile
         collaborators: Collaborators
         api_token: API Token
@@ -200,7 +202,7 @@ en:
         ruby_gems: Ruby Gems
         logs: Logs
         new_version: "A new update is available "
-        dev_new_version: Found new version (dev mode)
+        dev_new_version: New version (dev)
         messages:
           file_permissions_tip: If you see a warning icon in the list above it means that the paths are not writable, which may cause Zealot to be unavailable or abnormal.
           path_not_exist: Path does not exist
@@ -296,12 +298,50 @@ en:
       upload_full_version_release: Released a build %{release_version} (%{build_version})
       upload_auto_version_release: Released a build %{version}
       not_found: Not found any released.
+  organizations:
+    title: Organizations
+    default_name: Default
+    members:
+      title: Organization Members
+    switch: Switch Organization
+    new:
+      title: New Organization
+    upsell:
+      badge: PRO
+      title: Upgrade to Zealot Pro
+      subtitle: Unlock multi-tenant organizations and enterprise features
+      features:
+        multi_tenant:
+          title: Multi-Tenant Workspaces
+          description: Create fully isolated organizations and app spaces for teams or clients
+        members:
+          title: Roles & Permissions
+          description: Granular organization-level user assignment, roles, and access control
+        domains:
+          title: Custom Routing & Subdomains
+          description: Multi-tenant access scoped by path (/:org_slug) and dedicated subdomains
+        support:
+          title: Enterprise Support & Direct Updates
+          description: Priority technical support, and continuous updates
+      activation:
+        title: License Activation
+        step: "Configure your license key in environment variables (.env or docker-compose) and restart:"
+      purchase:
+        button: Get Zealot Pro License
+        learn_more: Learn More
+      close: Got it
+    form:
+      slug_hint: Unique identifier used for URL routing
+      subdomain_hint: Optional dedicated subdomain
   apps:
     title: Apps
     sidebar:
       dashboard: Dashboard
       schemes: Schemes
       management: Management
+      archived: Archived
+      view_scheme: View scheme
+      empty_schemes: No schemes yet
     index:
       schemes: schemes
       channels: channels
@@ -873,6 +913,7 @@ en:
       apple_keys: Apple Developers
       team_name: Team Name
       team_id: Team ID
+      action: Action
       register_device: Register
       related_apple_keys_not_found: Not found any Apple Team.
       related_apps_not_found_with_registered_device:
@@ -1096,6 +1137,9 @@ en:
         restore_command: "Executing restore backup commands failed: %{message}"
         storage_full: "Not enough disk space, please check the backup storage: %{key}"
   activerecord:
+    models:
+      organization: Organization
+      zealot/pro/organization: Organization
     attributes:
       channel:
         name: Channel name

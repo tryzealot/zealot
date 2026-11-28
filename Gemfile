@@ -48,7 +48,12 @@ gem 'mini_magick', '~> 5.3'
 # `bundle install` runs fail on Ruby 4.0 (ostruct is no longer a default gem).
 gem 'rake', '~> 13.2'
 gem 'rails-settings-cached', '~> 2.10.0'
-gem 'app-info', '~> 3.4.1'
+pro_gemfile = File.expand_path('Gemfile.pro', __dir__)
+if File.exist?(pro_gemfile)
+  eval_gemfile pro_gemfile
+else
+  gem 'app-info', '~> 3.4.1'
+end
 gem 'faraday', '~> 2.15.1'
 gem 'rqrcode', '~> 3.2.0'
 
@@ -113,16 +118,16 @@ group :development do
   # helpers
   gem 'letter_opener', '~> 1.10'
   gem 'letter_opener_web', '~> 3.0'
-
-  # Chrome extension devtools
-  ## rails-panel https://chromewebstore.google.com/detail/rails-panel/gjpfobpafnhjhbajcjgccbbdofdckggg
-  gem 'meta_request', github: 'dejan/rails_panel', ref: 'meta_request-v0.8.6'
 end
 
 group :development, :test do
   gem 'dotenv-rails'
   gem 'rubocop', '>= 0.70', require: false
   gem 'rubocop-rails', require: false
+
+  # The locale-integrity gate under test/ is plain minitest and must not rely on
+  # a transitive dependency to be loadable.
+  gem 'minitest', '6.1.0'
 
   gem 'pry-rails'
   gem 'pry-rescue'

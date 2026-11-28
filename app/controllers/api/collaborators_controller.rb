@@ -34,13 +34,13 @@ class Api::CollaboratorsController < Api::BaseController
   # DELETE /api/apps/:app_id/collaborators/:user_id
   def destroy
     @collaborator.destroy!
-    render json: { mesage: 'OK' }
+    render json: { message: 'OK' }
   end
 
   protected
 
   def set_app
-    @app = App.find(params[:app_id])
+    @app = org_scope(App).find(params[:app_id])
     raise_if_app_archived!(@app)
   end
 

@@ -1,0 +1,18 @@
+#!/usr/bin/env bash
+# Locale integrity gate: compares the Japanese bundles against the English source
+# of truth and fails when parity, interpolation, aliases or duplicate keys drift.
+#
+# Plural-aware by design: Japanese has one plural form, so an English
+# `{one:, other:}` pair and a Japanese scalar carrying %{count} are one key. A
+# naive key-for-key diff reports those as ~34 phantom gaps (ADR-0011).
+#
+# Runs without a database and without booting Rails, so it can gate every PR.
+#
+# Usage: bin/check-locales                      # en is the source, ja enforced
+#        bin/check-locales --enforce=ja,zh-CN   # enforce another locale
+#        bin/check-locales --help
+set -euo pipefail
+
+cd "$(dirname "$0")/.."
+
+exec ruby lib/zealot/locale_integrity.rb "$@"

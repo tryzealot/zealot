@@ -1,0 +1,38 @@
+#!/usr/bin/env bash
+# Root spec/ holds only rswag OpenAPI generators. Behavioural specs live in the
+# separate repo vendor/lib/zealot-tests (see AGENTS.md).
+#
+# test/ is the third accepted location and is deliberately different from both:
+# it holds non-behaviour invariant checks that must not depend on the external
+# suite. vendor/lib/* is git-ignored by this public repo, so CI cannot check it
+# out; a gate whose tests lived there would ship untested. test/locale_integrity
+# therefore lives beside the script it covers, and is plain Ruby with no Rails
+# and no database.
+#
+# The allow-list is explicit, so a new executable file under test/ has to be
+# added here on purpose instead of appearing unnoticed.
+#
+# Usage: bin/check-spec-layout            # check every tracked file
+#        bin/check-spec-layout --staged   # check files staged for commit
+set -euo pipefail
+
+cd "$(dirname "$0")/.."
+
+if [[ "${1:-}" == "--staged" ]]; then
+  files=$(git diff --cached --name-only --diff-filter=ACR -- spec/ test/)
+else
+  files=$(git ls-files -- spec/ test/)
+fi
+
+spec_allowed='^spec/(api/[^/]+_spec\.rb|support/swagger/.+|spec_helper\.rb|rails_helper\.rb|swagger_helper\.rb)$'
+test_allowed='^test/(locale_integrity_helper\.rb|locale_integrity/[^/]+\.rb)$'
+allowed="($spec_allowed|$test_allowed)"
+offenders=$(printf '%s\n' "$files" | grep -Ev "$allowed" | grep -v '^$' || true)
+
+if [[ -n "$offenders" ]]; then
+  echo "error: root spec/ only allows rswag OpenAPI generators, and test/ only allows" >&2
+  echo "       the dependency-free invariant checks under test/locale_integrity." >&2
+  echo "       Behavioural specs belong in vendor/lib/zealot-tests/spec:" >&2
+  printf '  %s\n' $offenders >&2
+  exit 1
+fi

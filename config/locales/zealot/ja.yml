@@ -1,13 +1,14 @@
 ---
 ja:
   announcement: バージョン 7.0 ではまったく新しいテーマを導入しました。さらに多くの新機能も開発中です！
-  toolbox_section: ツールボックス
-  admin_section: 管理エリア
-  monitors_section: モニタリング
-  user_profile: ユーザー情報
-  log_out: ログアウト
-  log_in: ログイン
-  donate: 寄付
+  layouts:
+    toolbox_section: ツールボックス
+    admin_section: 管理エリア
+    monitors_section: モニタリング
+    user_profile: ユーザー情報
+    log_out: ログアウト
+    log_in: ログイン
+    donate: 寄付
   intro:
     title: Android、iOS、macOS、Windows、Linux アプリのセルフホスト型ベータ配信プラットフォーム
     description: すべてを継続的に。アプリのライフサイクルを自動化します。CI と連携してクラウドでビルドし、実機テストを行い、テスターやアプリストアへ配信。すべてを 1 か所で。
@@ -16,6 +17,7 @@ ja:
   admin:
     users:
       title: ユーザー
+      new_user: 新規ユーザー作成
       new:
         title: 新規ユーザー作成
       index:
@@ -140,9 +142,9 @@ ja:
       max_per_page: 最大表示件数
       switch_mode: 動作モード
       registrations_enabled: ユーザー登録の許可
-      registrations_enabled_hint: 内蔵認証による新規ユーザー登録の可否を設定します。無効の場合、管理者のみがユーザーを作成できます。
+      registrations_enabled_hint: 組み込み認証による新規ユーザー登録の可否を設定します。無効の場合、管理者のみがユーザーを作成できます。
       login_enabled: ユーザーログインの許可
-      login_enabled_hint: 内蔵認証によるログインの可否を設定します。無効の場合、サードパーティ認証のみ利用可能です。
+      login_enabled_hint: 組み込み認証によるログインの可否を設定します。無効の場合、サードパーティ認証のみ利用可能です。
       passwordless_login_enabled: パスワードレスログイン
       passwordless_login_enabled_hint: メールリンクによるパスワードレスログインを許可します。
       guest_mode: ゲストモード
@@ -274,7 +276,7 @@ ja:
       smtp_verify:
         success: SMTP メールサービスの設定を正常に検証しました
         smtp_method_only: SMTP 送信方式のみサポートしています
-        no_mailer_configuration: メーラー設定なし
+        no_mailer_configuration: メーラーが設定されていません
   dashboard:
     title: ダッシュボード
     analytics:
@@ -291,12 +293,50 @@ ja:
       upload_full_version_release: ビルド %{release_version} (%{build_version}) をリリースしました
       upload_auto_version_release: ビルド %{version} をリリースしました
       not_found: リリース履歴なし
+  organizations:
+    title: 組織
+    default_name: デフォルト組織
+    members:
+      title: 組織メンバー
+    switch: 組織の切り替え
+    new:
+      title: 組織を作成
+    upsell:
+      badge: PRO
+      title: Zealot Pro にアップグレード
+      subtitle: マルチテナント組織とエンタープライズ機能を利用できます
+      features:
+        multi_tenant:
+          title: マルチテナントのワークスペース
+          description: チームや顧客ごとに完全に分離された組織とアプリのスペースを作成できます
+        members:
+          title: ロールと権限
+          description: 組織単位でのメンバー割り当て、ロール、アクセス制御を細かく設定できます
+        domains:
+          title: 独自のルーティングとサブドメイン
+          description: パス（/:org_slug）と専用サブドメインによるマルチテナントアクセスに対応します
+        support:
+          title: エンタープライズサポートと継続アップデート
+          description: 優先的な技術サポートと継続的なアップデートを提供します
+      activation:
+        title: ライセンスの有効化
+        step: "環境変数（.env または docker-compose）でライセンスキーを設定し、再起動してください:"
+      purchase:
+        button: Zealot Pro ライセンスを取得
+        learn_more: 詳しく見る
+      close: 閉じる
+    form:
+      slug_hint: "URL ルーティングに使用する一意の識別子"
+      subdomain_hint: "任意の専用サブドメイン"
   apps:
     title: アプリ
     sidebar:
       dashboard: ダッシュボード
       schemes: スキーム
       management: 管理
+      archived: アーカイブ済み
+      view_scheme: スキームを見る
+      empty_schemes: スキームなし
     index:
       schemes: スキーム
       channels: チャンネル
@@ -310,7 +350,7 @@ ja:
       empty:
         active:
           title: アプリなし
-          body_html: 右上の <i class="fa-regular fa-plus-square"></i> 新規アプリ ボタンから最初のアプリを作成してください。
+          body_html: 右上の <i class="fa-regular fa-plus-square"></i> 「新規アプリ」ボタンから最初のアプリを作成してください。
         archived:
           title: アーカイブアプリなし
           body: アーカイブしたアプリがここに表示されます。
@@ -357,7 +397,7 @@ ja:
         all_channels: すべてのチャンネル
         reset: リセット
       username: ユーザー
-      role: 権限
+      role: ロール
       it_is_you: "（あなた）"
       collaborator_owner: オーナー
     new:
@@ -366,7 +406,7 @@ ja:
       title: アプリ編集
     new_owner:
       title: オーナー権限の譲渡
-      user_hint: 別のメンバーに移譲すると、このアプリのすべての権限を失います。
+      user_hint: 別のメンバーに譲渡すると、このアプリのすべての権限を失います。
     archives:
       title: アーカイブ済みアプリ
     web_hooks:
@@ -426,10 +466,10 @@ ja:
       match_rule: マッチングルール %{value}
       wildmatch: "（パッケージ名の制限なし）"
       total_releases: 総アップロード数
-      channel_key: チャンネル KEY
+      channel_key: チャンネルキー
       edit_channel: チャンネル編集
       none: なし
-      not_found: リリースなし。<i class="fa-regular fa-plus-square"></i> ボタンからリリースをアップロードしてください。
+      not_found: リリースがありません。<i class="fa-regular fa-plus-square"></i> ボタンからリリースをアップロードしてください。
       id: ID
       build_version: ビルド番号
       git_branch: ブランチ
@@ -472,7 +512,7 @@ ja:
       errors:
         not_found_channel: ID %{id} のチャンネルが存在しません。アプリ一覧へリダイレクトします
   releases:
-    title: ビルド
+    title: リリース
     sources:
       web: Web
       api: API
@@ -540,7 +580,7 @@ ja:
         deleted_programly: 自動クリーンアップ設定によって削除された可能性があります。
         not_found_really: 該当ビルドなし
         invalid_password: パスワードが無効です
-        bundle_id_not_matched: リリース %{got} の bundle id / パッケージ名がルール %{expect} と一致しません
+        bundle_id_not_matched: リリース %{got} のバンドル ID / パッケージ名がルール %{expect} と一致しません
   debug_files:
     title: デバッグファイル
     form:
@@ -647,7 +687,7 @@ ja:
       metadata: メタデータ
       app_name: アプリ名
       version: バージョン
-      package_name: Bundle ID / パッケージ名
+      package_name: バンドル ID / パッケージ名
       native_codes: ネイティブコード
       supported_device: 対応デバイス
       android_min_sdk: 最小 SDK
@@ -665,7 +705,7 @@ ja:
       services: サービス
       entitlements: Entitlement
       developer_certs: 開発者証明書
-      capabilities: 機能ケイパビリティ
+      capabilities: ケイパビリティ
       devise_list: デバイス一覧 (%{count})
       cert: 証明書 %{index}
       cert_expired_at: "%{date} に期限切れ"
@@ -807,7 +847,7 @@ ja:
     show:
       title: デバイス
       metadata: メタデータ
-      registered_but_no_related_app: デバイスは Apple Developer に登録されていますが、関連アプリなし。
+      registered_but_no_related_app: デバイスは Apple Developer に登録されていますが、関連アプリがありません。
       registered_with_related_apps: デバイスは Apple Developer に登録されています。以下のアプリをインストールできます。
       register: このデバイスは未登録です。登録先の Apple Developer アカウントを選択してください。
       unregistered: 新規デバイスが検出されました。UDID を Apple Developer にコピーしてください！
@@ -832,6 +872,7 @@ ja:
       apple_keys: Apple Developer
       team_name: チーム名
       team_id: チーム ID
+      action: 操作
       register_device: 登録
       related_apple_keys_not_found: Apple チームなし
       related_apps_not_found_with_registered_device: |-
@@ -1000,7 +1041,7 @@ ja:
       "429":
         title: リクエストが多すぎます
       "500":
-        content: 申し訳ありません。サーバー側で問題が発生しました。
+        content: サーバー側で問題が発生しました。
         title: エラーが発生しました
       "503":
         title: サーバーの一時的な障害によりページを表示できません。
@@ -1014,16 +1055,16 @@ ja:
       not_authorized_policy: "%{model} に対する %{query} 操作を実行する権限がありません"
       not_match_url: "一致するページがありません: %{url}"
       unexpected_parameter: "予期しないパラメータです: %{value}"
-      length_range: "文字数範囲: %{minimum} 〜 %{maximum}"
+      length_range: "文字数範囲: %{minimum} - %{maximum}"
       optional_value: "選択可能な値: %{value}"
       invaild_in_demo_mode: デモモードでは禁止されています
       record_existed: "%{model} のレコードは既に存在します。"
       development_only: 開発環境専用
       database_connection_error: データベースサーバーへの接続に失敗しました
-      goback_or_redirect_to_homepage: "%{goback_link} するか、%{homepage_link} へ戻ることができます"
-      record_not_found: 該当レコードなし
+      goback_or_redirect_to_homepage: "%{goback_link}か、%{homepage_link}へ移動できます"
+      record_not_found: 該当するレコードが見つかりません
       user_not_found: ユーザーが見つかりません
-      api_not_found: 該当 API なし
+      api_not_found: 該当する API が見つかりません
       app_archived: アプリ「%{name}」はアーカイブされているため、現在の操作を実行できません。
       cannot_lock_default_admin: デフォルトの管理者アカウントはロックできません。
   active_job:
@@ -1036,7 +1077,7 @@ ja:
       success: デバッグファイル (%{id}) を解析しました。
       failures:
         not_found_file: デバッグファイルが存在しません。
-        not_matched_bundle_id: "選択したアプリに対応する bundle id なし: %{bundle_id}"
+        not_matched_bundle_id: "選択したアプリに対応するバンドル ID が見つかりません: %{bundle_id}"
         unknown_format: 不明なデバッグファイル形式です。
         unknown_parse: "デバッグファイルの解析中に予期しないエラーが発生しました: %{message}"
     backup:
@@ -1052,6 +1093,8 @@ ja:
       scheme: スキーム
       channel: チャンネル
       release: リリース
+      organization: 組織
+      zealot/pro/organization: 組織
       collaborator: コラボレーター
       apple_key: Apple Developer アカウント
       udid: デバイス UDID
@@ -1113,7 +1156,7 @@ ja:
               api: "Apple からのエラーレスポンス: %{message}"
               unknown: "不明なエラー: %{message}"
             checksum:
-              taken: 一致しました。秘密鍵は既に存在します
+              taken: が重複しています。秘密鍵は既に登録されています
         udid:
           attributes:
             name:
@@ -1127,7 +1170,7 @@ ja:
             file:
               blank: 対応形式の zip ファイルを選択してください
             checksum:
-              taken: 一致しました。デバッグファイルは既に存在します
+              taken: が重複しています。デバッグファイルは既に登録されています
         backup:
           attributes:
             schedule:
@@ -1165,7 +1208,7 @@ ja:
     passwordless:
       title: パスワードレス
       send_magic_link: マジックリンクを送信
-      not_found_in_database: 該当メールアドレスのユーザーなし
+      not_found_in_database: 該当するメールアドレスのユーザーが見つかりません
       magic_link_sent: ログインリンクをメールで送信しました。リンク先からアカウントにログインしてください
       magic_link_sent_paranoid: アカウントが存在する場合、ログインリンクを記載したメールが送信されます。リンク先からログインしてください
       signed_in: :'devise.sessions.signed_in'
