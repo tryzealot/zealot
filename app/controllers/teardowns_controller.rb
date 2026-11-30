@@ -72,7 +72,7 @@ class TeardownsController < ApplicationController
   # their own uploads and the uploads of their apps otherwise.
   def metadata_scope
     scope = @app ? app_metadata : Metadatum.all
-    return scope if manage_user_or_guest_mode?
+    return scope if current_user&.guest? || manage_user_or_guest_mode?
 
     scope.where(user_id: current_user.id).or(scope.where(release_id: my_release_ids))
   end
