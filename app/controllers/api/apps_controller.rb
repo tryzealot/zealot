@@ -9,7 +9,7 @@ class Api::AppsController < Api::BaseController
   # GET /api/apps
   def index
     @apps = app_scopes
-    authorize @apps.first if @apps.present?
+    @apps.present? ? authorize(@apps.first) : skip_authorization
 
     render json: @apps, each_serializer: Api::AppSerializer, include: 'schemes.channels'
   end
@@ -17,7 +17,7 @@ class Api::AppsController < Api::BaseController
   # GET /api/apps/arquived
   def archived
     @apps = manage_user? ? App.archived : current_user.apps.archived
-    authorize @apps.first if @apps.present?
+    @apps.present? ? authorize(@apps.first) : skip_authorization
 
     render json: @apps, each_serializer: Api::AppSerializer, include: 'schemes.channels'
   end

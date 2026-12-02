@@ -13,7 +13,7 @@ class ApplicationPolicy
   end
 
   def show?
-    scope.where(id: record.id).exists? || user_signed_in_or_guest_mode?
+    false
   end
 
   def create?

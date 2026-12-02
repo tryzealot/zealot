@@ -20,8 +20,11 @@ class Api::SchemesController < Api::BaseController
   def create
     raise_if_app_archived!(@app)
 
-    @scheme = @app.schemes.create!(scheme_params)
+    @scheme = @app.schemes.build
     authorize @scheme
+
+    @scheme.assign_attributes(scheme_params)
+    @scheme.save!
 
     render json: @scheme
   end

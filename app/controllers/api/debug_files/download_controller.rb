@@ -3,6 +3,7 @@
 class Api::DebugFiles::DownloadController < Api::BaseController
   before_action :validate_channel_key
   before_action :set_app
+  skip_after_action :verify_authorized, only: :show
 
   # GET /api/debug_files/download
   def show

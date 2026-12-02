@@ -1,6 +1,10 @@
 # frozen_string_literal: true
 
 class WebHookPolicy < ApplicationPolicy
+  def show?
+    manage?
+  end
+
   def test?
     manage?
   end

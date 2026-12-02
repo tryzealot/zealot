@@ -2,6 +2,7 @@
 
 class Api::DebugFiles::ExistsController < Api::BaseController
   before_action :validate_channel_key, only: :version
+  skip_after_action :verify_authorized, only: %i[version binary uuid]
 
   # GET /api/debug_files/exist/version
   def version

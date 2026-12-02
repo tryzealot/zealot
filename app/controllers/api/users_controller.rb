@@ -19,6 +19,8 @@ class Api::UsersController < Api::BaseController
 
   # GET /api/users/me
   def me
+    authorize current_user
+
     render json: current_user
   end
 
@@ -35,8 +37,11 @@ class Api::UsersController < Api::BaseController
 
   # POST /api/users
   def create
-    @user = User.create!(user_params)
+    @user = User.new
     authorize @user
+
+    @user.assign_attributes(user_params)
+    @user.save!
 
     render json: @user
   end
