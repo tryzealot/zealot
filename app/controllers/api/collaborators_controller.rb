@@ -14,10 +14,14 @@ class Api::CollaboratorsController < Api::BaseController
 
   # POST /api/apps/:app_id/collaborators
   def create
-    collaborator = @app.collaborators.find_by(user_id: params[:user_id])
-    raise Zealot::Error::RecordExisted.new(model: collaborator) if collaborator
+    @collaborator = @app.collaborators.build
+    authorize @collaborator
 
-    @collaborator = @app.collaborators.create!(collaborator_params)
+    existing_collaborator = @app.collaborators.find_by(user_id: params[:user_id])
+    raise Zealot::Error::RecordExisted.new(model: existing_collaborator) if existing_collaborator
+
+    @collaborator.assign_attributes(collaborator_params)
+    @collaborator.save!
     render json: @collaborator, status: :created
   end
 

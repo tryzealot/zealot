@@ -32,9 +32,11 @@ class Api::AppsController < Api::BaseController
 
   # POST /api/apps
   def create
-    @app = App.create!(app_params)
-    @app.create_owner(current_user)
+    @app = App.new(app_params)
     authorize @app
+
+    @app.save!
+    @app.create_owner(current_user)
 
     render json: @app, serializer: Api::AppSerializer, include: 'schemes.channels', status: :created
   end
