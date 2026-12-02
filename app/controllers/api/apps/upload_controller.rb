@@ -47,7 +47,10 @@ class Api::Apps::UploadController < Api::BaseController
   end
 
   def create_new_app_build
-    return ReleaseUploadService::Result.failure(:unsupported_file_type, 'Unable to parse file') unless @app_parser
+    unless @app_parser
+      skip_authorization
+      return ReleaseUploadService::Result.failure(:unsupported_file_type, 'Unable to parse file')
+    end
 
     channel = with_channel and_scheme and_app
     authorize channel.releases.build

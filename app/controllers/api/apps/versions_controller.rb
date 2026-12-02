@@ -2,6 +2,7 @@
 
 class Api::Apps::VersionsController < Api::BaseController
   before_action :validate_channel_key
+  skip_after_action :verify_authorized, only: :index
 
   # GET /api/apps/versions
   def index

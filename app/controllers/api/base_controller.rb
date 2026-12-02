@@ -11,6 +11,7 @@ class Api::BaseController < ActionController::API
 
   around_action :switch_locale
   before_action :set_cache_headers
+  after_action :verify_authorized, except: :raise_not_found
 
   rescue_from TypeError, with: :render_unmatched_bundle_id_serror
   rescue_from ActiveRecord::RecordNotFound, with: :render_not_found_entity_response

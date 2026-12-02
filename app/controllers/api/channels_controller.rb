@@ -16,8 +16,11 @@ class Api::ChannelsController < Api::BaseController
   def create
     raise_if_app_archived!(@scheme.app)
 
-    @channel = @scheme.channels.create!(channel_params)
+    @channel = @scheme.channels.build
     authorize @channel
+
+    @channel.assign_attributes(channel_params)
+    @channel.save!
 
     render json: @channel
   end

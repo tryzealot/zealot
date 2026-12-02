@@ -1,6 +1,9 @@
 # frozen_string_literal: true
 
 class BackupPolicy < ApplicationPolicy
+  def show?
+    admin?
+  end
 
   def perform?
     admin?

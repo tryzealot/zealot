@@ -1,6 +1,9 @@
 # frozen_string_literal: true
 
 class AppleKeyPolicy < ApplicationPolicy
+  def show?
+    manage?
+  end
 
   def sync_devices?
     manage?

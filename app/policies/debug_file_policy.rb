@@ -6,6 +6,10 @@ class DebugFilePolicy < ApplicationPolicy
     app_user?
   end
 
+  def show?
+    app_user?
+  end
+
   def new?
     app_manage?
   end
