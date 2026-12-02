@@ -168,10 +168,7 @@ class TeardownService
     end
 
     if url_schemes = parser.url_schemes
-      metadata.url_schemes = url_schemes.each_with_object([]) do |option, obj|
-        next unless schemes = option[:schemes]
-        obj.concat(schemes)
-      end
+      metadata.url_schemes = flatten_url_schemes(url_schemes)
     end
   end
 
@@ -182,7 +179,20 @@ class TeardownService
   def process_macos(parser, metadata)
     process_app_common(parser, metadata)
     metadata.bundle_id = parser.bundle_id
-    # metadata.target_sdk_version = parser.target_sdk_version
+    metadata.release_type = parser.release_type
+    metadata.url_schemes = flatten_url_schemes(parser.url_schemes) if parser.url_schemes
+
+    return unless parser.mobileprovision?
+
+    mobileprovision = parser.mobileprovision
+    process_mobileprovision(mobileprovision, metadata)
+  end
+
+  def flatten_url_schemes(url_schemes)
+    url_schemes.each_with_object([]) do |option, obj|
+      next unless schemes = option[:schemes]
+      obj.concat(schemes)
+    end
   end
 
   #########################
