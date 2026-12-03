@@ -13,6 +13,10 @@ module UserRoles
     admin? || developer? || (app && app_roles?(app, :manage))
   end
 
+  def guest?
+    false
+  end
+
   def grant_admin!
     update!(role: :admin)
   end
