@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Root spec/ holds only rswag OpenAPI generators. Behavioural specs live in the
-# separate repo vendor/lib/zealot-tests (see AGENTS.md).
+# separate repository checked out at vendor/lib/zealot-tests.
 #
 # test/ is the third accepted location and is deliberately different from both:
 # it holds non-behaviour invariant checks that must not depend on the external
