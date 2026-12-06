@@ -268,16 +268,27 @@ module ApplicationHelper # rubocop:disable Metrics/ModuleLength
     "#{Setting.repo_url}/commit/#{ref}"
   end
 
-  # The docs site publishes English and Simplified Chinese only. Any other
-  # application locale lands on the English page instead of a broken route.
+  # The docs site publishes English and Simplified Chinese only. The app's
+  # `zh-CN` locale maps to Docusaurus' `zh-Hans` path; any other application
+  # locale lands on the English page instead of a broken route.
+  DOCS_LOCALE_PREFIXES = { 'zh-CN' => '/zh-Hans' }.freeze
+
   def pro_upgrade_url
-    "https://zealot.ews.im/pro?#{pro_upsell_campaign('pro-upsell')}"
+    "#{docs_origin}#{docs_locale_prefix}/pro?#{pro_upsell_campaign('pro-upsell')}"
   end
 
   # The direct pricing link carries its own campaign so in-app visitors who
   # skip the landing page stay distinguishable from the /pro funnel.
   def pro_pricing_url
-    "https://zealot.ews.im/pricing?#{pro_upsell_campaign('pro-upsell-direct')}"
+    "#{docs_origin}#{docs_locale_prefix}/pricing?#{pro_upsell_campaign('pro-upsell-direct')}"
+  end
+
+  def docs_origin
+    'https://zealot.ews.im'
+  end
+
+  def docs_locale_prefix
+    DOCS_LOCALE_PREFIXES.fetch(I18n.locale.to_s, '')
   end
 
   def pro_upsell_campaign(name)
