@@ -33,7 +33,7 @@ class AppsController < ApplicationController
   def new
     @title = t('.title')
     @app = App.new
-    @app.organization_id = current_org.id if @app.respond_to?(:organization_id=) && current_org.respond_to?(:persisted?) && current_org.persisted?
+    assign_organization(@app)
     authorize @app
 
     @app.schemes.build
@@ -47,7 +47,7 @@ class AppsController < ApplicationController
 
   def create
     @app = App.new(app_params)
-    @app.organization_id = current_org.id if @app.respond_to?(:organization_id=) && current_org.respond_to?(:persisted?) && current_org.persisted?
+    assign_organization(@app)
     authorize @app
     return render :new, status: :unprocessable_entity unless @app.save
 
@@ -174,6 +174,12 @@ class AppsController < ApplicationController
   def process_scheme_and_channel
     @schemes = app_params.delete(:scheme_attributes)[:name].reject(&:empty?)
     @channels = app_params.delete(:channel_attributes)[:name].reject(&:empty?)
+  end
+
+  def assign_organization(app)
+    return unless app.respond_to?(:organization_id=) && current_org.respond_to?(:persisted?) && current_org.persisted?
+
+    app.organization_id = current_org.id
   end
 
   def set_app

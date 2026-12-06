@@ -109,7 +109,7 @@ Rails.application.routes.draw do
   #############################################
   # Organization & Tenant Scope
   #############################################
-  resources :organizations, only: [:new, :create]
+  resources :organizations, only: %i[new create]
 
   RESERVED_ORG_SLUGS = %w[
     admin api apps assets backups cable channels debug_files download

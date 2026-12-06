@@ -7,7 +7,7 @@ module Zealot
         def resolve(request: nil, user: nil)
           resolver.call(request: request, user: user)
         end
-        alias current resolve
+        alias_method :current, :resolve
 
         def resolver
           @resolver ||= default_resolver

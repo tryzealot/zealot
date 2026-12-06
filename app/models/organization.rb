@@ -31,7 +31,7 @@ class Organization
   def ==(other)
     other.is_a?(Organization) && (id == other.id || slug == other.slug)
   end
-  alias eql? ==
+  alias_method :eql?, :==
 
   def hash
     [id, slug].hash
