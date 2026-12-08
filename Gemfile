@@ -64,7 +64,7 @@ gem 'omniauth-google-oauth2', '~> 1.2.3'
 gem 'omniauth-gitlab', '~> 4.2.0'
 gem 'omniauth-feishu', '~> 0.1.8'
 gem 'gitlab_omniauth-ldap', '~> 2.3.0', require: 'omniauth-ldap'
-gem 'omniauth_openid_connect', '0.8.1'
+gem 'omniauth_openid_connect', '0.8.2'
 gem 'omniauth-github', '~> 2.0.1'
 
 ## UDID
