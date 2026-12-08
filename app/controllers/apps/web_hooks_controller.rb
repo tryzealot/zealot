@@ -107,7 +107,7 @@ module Apps
     end
 
     def set_web_hook
-      @web_hook = WebHook.find(params[:id])
+      @web_hook = WebHook.where(channel_id: @app.channel_ids).find(params[:id])
     end
 
     def selected_channel_ids
