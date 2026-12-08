@@ -632,10 +632,10 @@ GEM
       base64
     rubyzip (3.7.0)
     securerandom (0.4.1)
-    sentry-rails (7.2.0)
+    sentry-rails (7.3.0)
       railties (>= 5.2.0)
-      sentry-ruby (~> 7.2.0)
-    sentry-ruby (7.2.0)
+      sentry-ruby (~> 7.3.0)
+    sentry-ruby (7.3.0)
       bigdecimal
       concurrent-ruby (~> 1.0, >= 1.0.2)
       logger
@@ -805,8 +805,8 @@ DEPENDENCIES
   rubocop (>= 0.70)
   rubocop-rails
   ruby-lsp-rails
-  sentry-rails (~> 7.2.0)
-  sentry-ruby (~> 7.2.0)
+  sentry-rails (~> 7.3.0)
+  sentry-ruby (~> 7.3.0)
   simple_form (~> 5.4.1)
   slim-rails (~> 4.0.1)
   solid_cable (~> 4.1.0)

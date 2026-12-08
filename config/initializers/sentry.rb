@@ -16,7 +16,7 @@ if !ActiveModel::Type::Boolean.new.cast(ENV['ZEALOT_SENTRY_DISABLE'] || false)
     config.rails.register_error_subscriber = true
     config.rails.structured_logging.enabled = true
     config.breadcrumbs_logger = %i[active_support_logger sentry_logger http_logger]
-    config.enabled_patches << :faraday << :graphql
+    config.enabled_patches << :faraday << :graphql << :good_job_cron
 
     config.data_collection.stack_frame_variables = true
     config.data_collection.user_info = true
