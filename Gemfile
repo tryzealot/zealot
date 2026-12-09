@@ -80,7 +80,7 @@ gem 'sentry-ruby', '~> 7.3.0'
 gem 'sentry-rails', '~> 7.3.0'
 
 # Background job
-gem 'good_job', '~> 4.24.1'
+gem 'good_job', '~> 4.24.2'
 gem 'activejob-status', '~> 1.0.2'
 
 # Assets
