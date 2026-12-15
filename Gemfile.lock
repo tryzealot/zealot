@@ -181,7 +181,7 @@ GEM
       tzinfo
     faker (3.8.0)
       i18n (>= 1.8.11, < 2)
-    faraday (2.15.1)
+    faraday (2.16.0)
       faraday-net_http (>= 2.0, < 3.6)
       json
       logger
@@ -350,7 +350,7 @@ GEM
       bigdecimal (>= 3.1, < 5)
     multipart-post (2.4.1)
     mutex_m (0.3.0)
-    net-http (0.10.0)
+    net-http (0.11.0)
       net-protocol (>= 0.3.0)
       uri (>= 0.11.1)
     net-imap (0.6.8)
@@ -691,7 +691,7 @@ GEM
     unicode-display_width (3.3.0)
       unicode-emoji (~> 4.3)
     unicode-emoji (4.3.0)
-    uri (1.1.2)
+    uri (1.1.3)
     useragent (0.16.11)
     uuidtools (2.2.0)
     validate_url (1.0.15)
@@ -760,7 +760,7 @@ DEPENDENCIES
   devise-passwordless (~> 1.1.0)
   dotenv-rails
   faker
-  faraday (~> 2.15.1)
+  faraday (~> 2.16.0)
   friendly_id (~> 5.7.0)
   gitlab_omniauth-ldap (~> 2.3.0)
   good_job (~> 4.24.1)
