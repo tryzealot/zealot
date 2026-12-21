@@ -3,7 +3,7 @@
 # Disable error report to set ZEALOT_SENTRY_DISABLE=true, enabled by default.
 if !ActiveModel::Type::Boolean.new.cast(ENV['ZEALOT_SENTRY_DISABLE'] || false)
   Sentry.init do |config|
-    config.dsn = ENV['ZEALOT_SENTRY_DSN'] || ENV['ZEALOT_SENTRY_DNS'] || 'https://133aefa9f52448a1a7900ba9d02f93e1@o333914.ingest.us.sentry.io/1878137'
+    config.dsn = ENV['ZEALOT_SENTRY_DSN'] || 'https://820949936e0ae8d07ed7143b2723f989@o333914.ingest.us.sentry.io/1878137'
 
     config.release = Zealot::Application::VERSION
     config.sdk_logger = Rails.logger
