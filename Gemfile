@@ -49,7 +49,7 @@ gem 'mini_magick', '~> 5.4'
 gem 'rake', '~> 13.2'
 gem 'rails-settings-cached', '~> 2.10.0'
 gem 'app-info', '~> 3.4.1'
-gem 'faraday', '~> 2.15.1'
+gem 'faraday', '~> 2.16.0'
 gem 'rqrcode', '~> 3.2.0'
 
 ## Auth
