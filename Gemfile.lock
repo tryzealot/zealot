@@ -253,7 +253,7 @@ GEM
       base64
       fiber-storage
       logger
-    hashie (5.2.0)
+    hashie (6.1.0)
       logger
     health_check (3.1.0)
       railties (>= 5.0)
@@ -396,7 +396,7 @@ GEM
       rack (>= 1.2, < 4)
       snaky_hash (~> 2.0, >= 2.0.9)
       version_gem (~> 1.1, >= 1.1.17)
-    omniauth (2.4.2)
+    omniauth (2.4.3)
       hashie (>= 3.5.2)
       logger
       rack (>= 2.2.8)
@@ -651,9 +651,9 @@ GEM
       actionpack (>= 7.0)
       railties (>= 7.0)
       slim (>= 3.0, < 6.0, != 5.0.0)
-    snaky_hash (2.0.9)
-      hashie (>= 0.1.0, < 6)
-      version_gem (~> 1.1, >= 1.1.16)
+    snaky_hash (2.0.11)
+      hashie (>= 0.1.0, < 7)
+      version_gem (~> 1.1, >= 1.1.18)
     solid_cable (4.1.0)
       actioncable (>= 7.2)
       activejob (>= 7.2)
@@ -697,7 +697,7 @@ GEM
     validate_url (1.0.15)
       activemodel (>= 3.0.0)
       public_suffix
-    version_gem (1.1.17)
+    version_gem (1.1.19)
     view_component (4.25.0)
       actionview (>= 7.1.0)
       activesupport (>= 7.1.0)
@@ -778,7 +778,7 @@ DEPENDENCIES
   lograge (~> 0.16.0)
   meta_request!
   mini_magick (~> 5.4)
-  omniauth (~> 2.4.2)
+  omniauth (~> 2.4.3)
   omniauth-feishu (~> 0.1.8)
   omniauth-github (~> 2.0.1)
   omniauth-gitlab (~> 4.2.0)
