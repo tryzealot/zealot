@@ -10,10 +10,7 @@ GIT
 GEM
   remote: https://rubygems.org/
   specs:
-    CFPropertyList (3.0.7)
-      base64
-      nkf
-      rexml
+    CFPropertyList (3.0.8)
     action_text-trix (2.1.19)
       railties
     actioncable (8.1.4.1)
@@ -99,14 +96,14 @@ GEM
     addressable (2.10.0)
       public_suffix (>= 2.0.2, < 8.0)
     aes_key_wrap (1.1.0)
-    android_parser (2.7.1)
+    android_parser (2.8.0)
       rexml (> 3.0)
       rubyzip (>= 3.4.0)
     anonymous_loader (0.1.5)
       version_gem (~> 1.1, >= 1.1.17)
-    app-info (3.4.1)
+    app-info (3.4.2)
       CFPropertyList (>= 2.3.4, < 3.1.0)
-      android_parser (>= 2.7.1, < 3.0)
+      android_parser (>= 2.8.0, < 3.0)
       base64 (~> 0.2.0)
       google-protobuf (>= 4.27.5, < 5.0.0)
       icns (~> 0.2.0)
@@ -127,7 +124,7 @@ GEM
       erubi (>= 1.0.0)
       rack (>= 0.9.0)
       rouge (>= 1.0.0)
-    bigdecimal (4.1.3)
+    bigdecimal (4.1.4)
     bindata (3.0.1)
     bindex (0.8.1)
     binding_of_caller (2.0.0)
@@ -220,33 +217,24 @@ GEM
       fugit (>= 1.11.0)
       railties (>= 6.1.0)
       thor (>= 1.0.0)
-    google-protobuf (4.33.0)
-      bigdecimal
-      rake (>= 13)
-    google-protobuf (4.33.0-aarch64-linux-gnu)
-      bigdecimal
-      rake (>= 13)
-    google-protobuf (4.33.0-aarch64-linux-musl)
-      bigdecimal
-      rake (>= 13)
-    google-protobuf (4.33.0-arm64-darwin)
-      bigdecimal
-      rake (>= 13)
-    google-protobuf (4.33.0-x86-linux-gnu)
-      bigdecimal
-      rake (>= 13)
-    google-protobuf (4.33.0-x86-linux-musl)
-      bigdecimal
-      rake (>= 13)
-    google-protobuf (4.33.0-x86_64-darwin)
-      bigdecimal
-      rake (>= 13)
-    google-protobuf (4.33.0-x86_64-linux-gnu)
-      bigdecimal
-      rake (>= 13)
-    google-protobuf (4.33.0-x86_64-linux-musl)
-      bigdecimal
-      rake (>= 13)
+    google-protobuf (4.37.1)
+      rake (~> 13.3)
+    google-protobuf (4.37.1-aarch64-linux-gnu)
+      rake (~> 13.3)
+    google-protobuf (4.37.1-aarch64-linux-musl)
+      rake (~> 13.3)
+    google-protobuf (4.37.1-arm64-darwin)
+      rake (~> 13.3)
+    google-protobuf (4.37.1-x86-linux-gnu)
+      rake (~> 13.3)
+    google-protobuf (4.37.1-x86-linux-musl)
+      rake (~> 13.3)
+    google-protobuf (4.37.1-x86_64-darwin)
+      rake (~> 13.3)
+    google-protobuf (4.37.1-x86_64-linux-gnu)
+      rake (~> 13.3)
+    google-protobuf (4.37.1-x86_64-linux-musl)
+      rake (~> 13.3)
     graphiql-rails (1.10.5)
       railties
     graphql (2.6.16)
@@ -264,7 +252,7 @@ GEM
     image_size (3.4.0)
     interception (0.5)
     io-console (0.9.6)
-    iostruct (0.5.0)
+    iostruct (0.7.0)
     irb (1.19.0)
       pp (>= 0.6.0)
       prism (>= 1.3.0)
@@ -566,7 +554,7 @@ GEM
     responders (3.2.1)
       actionpack (>= 7.0)
       railties (>= 7.0)
-    rexml (3.4.4)
+    rexml (3.5.2)
     rouge (4.6.1)
     rqrcode (3.2.0)
       chunky_png (~> 1.0)
@@ -632,7 +620,7 @@ GEM
     ruby-progressbar (1.13.0)
     rubyntlm (0.6.5)
       base64
-    rubyzip (3.7.0)
+    rubyzip (3.9.0)
     securerandom (0.4.1)
     sentry-rails (7.3.0)
       railties (>= 5.2.0)
@@ -748,7 +736,7 @@ PLATFORMS
 DEPENDENCIES
   active_model_serializers (~> 0.10.16)
   activejob-status (~> 1.0.2)
-  app-info (~> 3.4.1)
+  app-info (~> 3.4.2)
   awesome_print
   better_errors
   binding_of_caller
