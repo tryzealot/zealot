@@ -152,7 +152,7 @@ GEM
     connection_pool (3.0.3)
     crass (1.0.9)
     date (3.6.0)
-    debug (1.11.1)
+    debug (1.11.2)
       irb (~> 1.10)
       reline (>= 0.3.8)
     debug_inspector (1.2.0)
@@ -175,7 +175,7 @@ GEM
       railties (>= 6.1)
     drb (2.3.0)
     dry-cli (1.4.1)
-    erb (6.0.7)
+    erb (6.1.0)
     erubi (1.13.1)
     et-orbi (1.4.2)
       tzinfo
@@ -263,7 +263,7 @@ GEM
     image_processing (2.1.0)
     image_size (3.4.0)
     interception (0.5)
-    io-console (0.9.5)
+    io-console (0.9.6)
     iostruct (0.5.0)
     irb (1.19.0)
       pp (>= 0.6.0)
@@ -549,7 +549,7 @@ GEM
     rb-fsevent (0.11.2)
     rb-inotify (0.11.1)
       ffi (~> 1.0)
-    rbs (4.2.0)
+    rbs (4.3.0)
       logger
       prism (>= 1.6.0)
       tsort
@@ -559,8 +559,8 @@ GEM
       rbs (>= 4.0.0)
       tsort
     regexp_parser (2.13.4)
-    reline (0.7.0)
-      io-console (~> 0.5)
+    reline (0.8.0)
+      io-console (~> 0.9)
     request_store (1.7.0)
       rack (>= 1.4)
     responders (3.2.1)
@@ -754,7 +754,7 @@ DEPENDENCIES
   binding_of_caller
   bootsnap (>= 1.21.1)
   carrierwave (~> 3.1.4)
-  debug (~> 1.11.1)
+  debug (~> 1.11.2)
   devise (~> 5.0.4)
   devise-i18n (~> 1.16.1)
   devise-passwordless (~> 1.1.0)
