@@ -69,7 +69,7 @@ gem 'omniauth-github', '~> 2.0.1'
 
 ## UDID
 gem 'openssl', '~> 3.3.3'
-gem 'plist', '~> 3.7.2'
+gem 'plist', '~> 3.7.3'
 
 ## OS
 gem 'sys-filesystem', '~> 1.6.0'
