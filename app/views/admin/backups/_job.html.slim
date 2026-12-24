@@ -11,6 +11,9 @@
       .d-badge.d-badge-sm.d-badge-ghost = job_progress(job.status)
       - if job.status[:stage].present?
          .d-badge.d-badge-sm.d-badge-ghost = job_stage(job.status[:stage])
+      - if (elapsed = job_elapsed_time(job))
+        .d-badge.d-badge-sm.d-badge-ghost.d-tooltip data-tip=l(job.job.performed_at, format: :nice)
+          = t('admin.backups.show.running_for', time: elapsed)
     - else
       .d-badge.d-badge-sm.d-badge-ghost
         = job.job.status

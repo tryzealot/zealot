@@ -61,7 +61,7 @@ ruby:
           i.fa-solid.fa-ghost
           = t('.missing_file')
 
-      - if current_user&.manage?(app: @app)
+      - if policy(@app).edit?
         - if !@debug_file.processing? && @debug_file.file?
           = button_link_to t('.reprocess'), reprocess_app_debug_file_path(@app, @debug_file), 'repeat', \
             class: 'd-btn md:d-btn-lg d-btn-primary', data: { turbo_method: :post }

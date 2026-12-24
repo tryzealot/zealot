@@ -1,7 +1,6 @@
 # frozen_string_literal: true
 
 class SchemePolicy < ApplicationPolicy
-
   def index?
     app_user?
   end
@@ -11,23 +10,23 @@ class SchemePolicy < ApplicationPolicy
   end
 
   def new?
-    any_manage?
+    record_in_org? && manage?
   end
 
   def create?
-    any_manage?
+    record_in_org? && manage?
   end
 
   def edit?
-    any_manage?
+    record_in_org? && manage?
   end
 
   def update?
-    any_manage?
+    record_in_org? && manage?
   end
 
   def destroy?
-    any_manage?
+    record_in_org? && manage?
   end
 
   class Scope < Scope
@@ -39,10 +38,11 @@ class SchemePolicy < ApplicationPolicy
   private
 
   def app_user?
-    any_manage? || app_collaborator?(user, record.app)
-  end
+    return false unless record_in_org?
+    return true if guest_mode? || admin? || manage?
+    return true if app_collaborator?
+    return true if organization_role_present?
 
-  def any_manage?
-    manage? || manage?(app: record.app)
+    false
   end
 end

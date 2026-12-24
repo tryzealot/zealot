@@ -19,6 +19,12 @@ require 'action_cable/engine'
 # you've limited to :test, :development, or :production.
 Bundler.require(*Rails.groups)
 
+# Load local vendored Zealot Pro Engine in development if not already loaded as a gem
+unless defined?(Zealot::Pro)
+  pro_entry = File.expand_path('../vendor/lib/zealot-pro/lib/zealot/pro.rb', __dir__)
+  require pro_entry if File.exist?(pro_entry)
+end
+
 module Zealot
   class Application < Rails::Application
     VERSION = '7.0.0'

@@ -3,6 +3,7 @@
 class ReleasesController < ApplicationController
   include AppArchived
 
+  skip_before_action :authenticate_tenant_user!, only: %i[index show auth]
   before_action :authenticate_login!, except: %i[index show auth]
   before_action :set_channel
   before_action :set_release, only: %i[show auth destroy]
@@ -87,11 +88,11 @@ class ReleasesController < ApplicationController
   protected
 
   def authenticate_login!
-    authenticate_user! unless app_limited? || Setting.guest_mode
+    authenticate_user! unless app_limited? || guest_access_active?
   end
 
   def authenticate_app!
-    return if app_limited? || @channel.password.present? || user_signed_in? || Setting.guest_mode
+    return if app_limited? || @channel.password.present? || user_signed_in? || guest_access_active?
   end
 
   def app_limited?
@@ -130,7 +131,7 @@ class ReleasesController < ApplicationController
         end
       when 'Release'
         @title = t('releases.messages.errors.not_found_release')
-        if (current_user || Setting.guest_mode)
+        if user_signed_in_or_guest_mode?
           @link_title = t('releases.messages.errors.reidrect_channel_detal')
           @link_href = friendly_channel_overview_path(@channel)
         else

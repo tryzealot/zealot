@@ -11,6 +11,7 @@ html lang="#{I18n.locale}" data-theme=active_theme
     == favicon_link_tag vite_asset_path('images/zealot-icon.png')
     == favicon_link_tag vite_asset_path('images/zealot-icon-dark.png'), media: "(prefers-color-scheme: dark)"
 
+    == vite_stylesheet_tag 'critical', 'data-turbolinks-track': 'reload' if Rails.env.development?
     == vite_stylesheet_tag 'application', 'data-turbolinks-track': 'reload'
     == vite_javascript_tag 'application', defer: true, type: :module, 'data-turbolinks-track': 'reload'
     == yield :header_tags

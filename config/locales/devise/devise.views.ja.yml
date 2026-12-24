@@ -2,6 +2,6 @@ ja:
   devise:
     registrations:
       edit:
-        danger_zone: 危険ゾーン
+        danger_zone: 危険な操作
         cancel_my_account: アカウントを削除
         cancel_my_account_warning: 本当にアカウントを削除してもよろしいですか？

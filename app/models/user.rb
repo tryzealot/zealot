@@ -5,6 +5,7 @@ class User < ApplicationRecord
 
   include UserSettings
   include UserRoles
+  include Zealot::UserOrganization
 
   extend UserOmniauth
   devise :database_authenticatable, :registerable, :confirmable, :rememberable, :trackable, 
@@ -16,19 +17,58 @@ class User < ApplicationRecord
   enum :appearance, enum_appearances
   enum :timezone, enum_timezones
 
-  has_and_belongs_to_many :apps
+  attr_writer :system_admin, :allow_demo_reset_destroy
+
   has_many :collaborators, dependent: :destroy
+  has_many :apps, through: :collaborators
   has_many :metadatum, dependent: :destroy
   has_many :providers, class_name: 'UserProvider', dependent: :destroy
 
   scope :avaiables, -> (id) { where.not(id: id) }
 
+  # Demo mode deliberately clears every account, including the last System
+  # Admin that normal deletion protects. Keep the bypass explicit in one
+  # method so no ordinary destroy path can opt out by accident.
+  def self.destroy_all_for_demo_reset!
+    transaction do
+      find_each do |user|
+        user.allow_demo_reset_destroy = true
+        user.destroy!
+      end
+    end
+  end
+
   validates :username, presence: true
   validates :email, presence: true
+  validate :developer_role_is_legacy, if: :will_save_change_to_role?
+  validate :cannot_demote_last_system_admin, if: :will_save_change_to_role?
+  before_destroy :cannot_destroy_last_system_admin
+  before_validation :apply_system_admin, if: -> { !@system_admin.nil? }
 
   after_initialize :set_default_role, if: :new_record?
   after_initialize :set_user_default_settings, if: :new_record?
   after_initialize :generate_user_token, if: :new_record?
+
+  # Virtual attribute for the /admin/users System Admin toggle. The API keeps
+  # using `role`; the form maps the checkbox onto admin/member.
+  def system_admin
+    return @system_admin unless @system_admin.nil?
+
+    admin?
+  end
+
+  def last_system_admin?
+    return false unless persisted?
+    return false unless role_in_database == 'admin'
+
+    self.class.admins.where.not(id: id).none?
+  end
+
+  # The global role as the product exposes it: a legacy developer is a member.
+  # The stored enum value is retained for Pro backfill/downgrade.
+  def normalized_role
+    developer? ? 'member' : role
+  end
 
   def create_app(**params)
     role_params = params.delete(:roles) || {}
@@ -57,7 +97,38 @@ class User < ApplicationRecord
   private
 
   def set_default_role
-    self.role ||= Setting.preset_role || :member
+    self.role ||= :member
+  end
+
+  def apply_system_admin
+    desired_admin = ActiveModel::Type::Boolean.new.cast(@system_admin)
+    return if desired_admin == admin?
+
+    # A legacy global developer stays stored until the separate app-grant
+    # backfill or an explicit promotion. The read paths normalize it to member;
+    # this form must not consume the legacy value on an unrelated save.
+    self.role = desired_admin ? :admin : :member
+  end
+
+  def developer_role_is_legacy
+    return unless developer?
+
+    errors.add(:role, :legacy_developer)
+  end
+
+  def cannot_demote_last_system_admin
+    return if admin?
+    return unless last_system_admin?
+
+    errors.add(:role, :last_system_admin)
+  end
+
+  def cannot_destroy_last_system_admin
+    return if @allow_demo_reset_destroy
+    return unless last_system_admin?
+
+    errors.add(:base, :last_system_admin)
+    throw(:abort)
   end
 
   def set_user_default_settings

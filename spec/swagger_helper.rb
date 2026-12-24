@@ -262,7 +262,7 @@ RSpec.configure do |config|
               locale: { type: :string, enum: User.locales.keys, example: User.locales.keys[0] },
               appearance: { type: :string, enum: User.appearances.keys, example: User.appearances.keys[0] },
               timezone: { type: :string, enum: User.timezones.keys, example: User.timezones.keys[0] },
-              role: { type: :string, enum: User.roles.keys, example: User.roles.keys[0] },
+              role: { type: :string, enum: %w[member admin], example: 'member' },
             }
           },
 
@@ -364,14 +364,6 @@ RSpec.configure do |config|
               custom_fields: { type: :array, items: { '$ref': '#/components/schemas/ReleaseCustomField' }, description: I18n.t('api.definitions.release_options.properties.custom_fields')},
             }
           },
-          CollaboratorOptions: {
-            description: I18n.t('api.definitions.collaborator_options.description'),
-            type: :object,
-            required: %i[ role ],
-            properties: {
-              role: { type: :string, enum: Collaborator.roles.keys, description: I18n.t('api.definitions.collaborator_options.properties.role') }
-            }
-          },
           UserOptions: {
             description: I18n.t('api.definitions.user_options.description'),
             type: :object,
@@ -383,7 +375,7 @@ RSpec.configure do |config|
               locale: { type: :string, enum: User.locales.keys, description: I18n.t('api.definitions.user_options.properties.locale') },
               appearance: { type: :string, enum: User.appearances.keys, description: I18n.t('api.definitions.user_options.properties.appearance') },
               timezone: { type: :string, enum: User.timezones.keys, description: I18n.t('api.definitions.user_options.properties.timezone') },
-              role: { type: :string, default: :user, enum: User.roles.keys, description: I18n.t('api.definitions.user_options.properties.role') },
+              role: { type: :string, default: :member, enum: %w[member admin], description: I18n.t('api.definitions.user_options.properties.role') },
             }
           },
           DebugFileOptions: {
@@ -395,6 +387,14 @@ RSpec.configure do |config|
               file: { type: :file, description: I18n.t('api.definitions.debug_file_options.properties.file') },
               release_version: { type: :string, description: I18n.t('api.definitions.debug_file_options.properties.release_version') },
               build_version: { type: :string, description: I18n.t('api.definitions.debug_file_options.properties.build_version') },
+            }
+          },
+          CollaboratorOptions: {
+            description: I18n.t('api.definitions.collaborator_options.description'),
+            type: :object,
+            required: %i[ role ],
+            properties: {
+              role: { type: :string, enum: Collaborator.roles.keys, description: I18n.t('api.definitions.collaborator_options.properties.role') }
             }
           }
         },

@@ -70,30 +70,10 @@ export default class extends Controller {
 
     Zealot.log(`Setting good_job theme to: ${theme}`)
     try {
+      // GoodJob 4.24.2+ listens for storage events and applies the stored
+      // theme to its dashboard iframe automatically.
       localStorage.setItem("good_job-theme", theme)
     } catch (_) {}
-
-    this.syncGoodJobDashboard(theme)
-  }
-
-  syncGoodJobDashboard(theme) {
-    this.element.querySelectorAll("iframe").forEach((frame) => {
-      let doc
-      try {
-        doc = frame.contentDocument
-      } catch (_) {
-        return // cross-origin iframe
-      }
-
-      if (!doc || doc.readyState !== "complete") {
-        return // not loaded yet, it will read `good_job-theme` itself
-      }
-
-      const button = doc.querySelector(`[data-theme-value-param="${theme}"]`)
-      if (button) {
-        button.click()
-      }
-    })
   }
 
   previewTheme(event) {

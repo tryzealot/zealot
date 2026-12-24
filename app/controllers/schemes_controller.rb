@@ -3,7 +3,7 @@
 class SchemesController < ApplicationController
   include AppArchived
   
-  before_action :authenticate_user! unless Setting.guest_mode
+  before_action :authenticate_user!, unless: -> { guest_access_active? }
   before_action :set_app
   before_action :set_scheme, except: %i[index create new]
   before_action :process_scheme_params, only: %i[create]
@@ -11,7 +11,7 @@ class SchemesController < ApplicationController
   def index
     @title = t('schemes.title')
     @schemes = @app.schemes.includes(:channels)
-    authorize @app, :index?
+    authorize @app, :show?
   end
 
   def show
@@ -81,7 +81,7 @@ class SchemesController < ApplicationController
   end
 
   def set_app
-    @app = App.find(params[:app_id])
+    @app = org_scope(App).find(params[:app_id])
     raise_if_app_archived!(@app) unless %w[index show].include?(action_name)
   end
 

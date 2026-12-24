@@ -10,7 +10,7 @@ ruby:
       .d-badge.d-badge-ghost = files.total_count
     div class="flex items-center gap-2"
       span class="text-sm font-semibold text-base-content/60" = type_label
-      - if current_user&.manage?(app: @app)
+      - if policy(@app).edit?
         = button_link_to '', new_app_debug_file_path(@app, device_type: platform), 'plus-square', \
           base_fa: 'fa-regular', class: 'd-btn d-btn-square d-btn-ghost d-btn-sm d-tooltip d-tooltip-left', \
           data: { tip: "#{t('debug_files.index.upload')} (#{type_label})" }

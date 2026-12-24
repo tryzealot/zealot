@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 class Download::ReleasesController < ApplicationController
+  skip_before_action :authenticate_tenant_user!
   before_action :set_release
 
   rescue_from ActiveRecord::RecordNotFound, with: :render_not_found_entity_response

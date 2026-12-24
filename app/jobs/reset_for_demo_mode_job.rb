@@ -34,7 +34,7 @@ class ResetForDemoModeJob < ApplicationJob
     # Admin
     Setting.destroy_all
     AppleKey.destroy_all
-    User.destroy_all
+    User.destroy_all_for_demo_reset!
   end
 
   def reset_table_auto_sequences

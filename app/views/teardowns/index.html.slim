@@ -14,7 +14,7 @@
         class: 'd-btn d-btn-success'
 
 ruby: 
-  manage_role = @metadata.any? { |md| current_user&.manage?(app: md.app) || current_user == md.user }
+  any_teardown_deletable = @metadata.any? { |md| teardown_deletable?(md) }
 
 .space-y-4
   - if @metadata.present?
@@ -29,10 +29,10 @@ ruby:
           div class="hidden sm:block sm:col-span-2" = t('.platform')
           div class="hidden sm:block sm:col-span-2" = t('.uploader')
           div class="hidden sm:block sm:col-span-3" = t('.uploaded_at')
-          - if user_signed_in? && manage_role
+          - if user_signed_in? && any_teardown_deletable
             div class="hidden sm:flex sm:col-span-1 justify-end"
         - @metadata.each do |md|
-          == render 'metadata', metadata: md, manage_role: manage_role
+          == render 'metadata', metadata: md
 
       - if @metadata.total_pages > 1
         .card-footer.flex.justify-end

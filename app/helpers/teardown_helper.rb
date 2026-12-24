@@ -11,11 +11,13 @@ module TeardownHelper # rubocop:disable Metrics/ModuleLength
     app ? app_teardown_path(app, metadata) : teardown_path(metadata)
   end
 
-  def teardown_owner?(metadata)
+  # True when the visitor may delete this teardown: the uploader, a holder of a
+  # write grant on its app, or a System Admin. This is the Pundit destroy rule,
+  # so a legacy global `developer` role no longer authorizes the control.
+  def teardown_deletable?(metadata)
     return false unless current_user
-    return true if current_user.manage?
 
-    metadata.user == current_user
+    policy(metadata).destroy?
   end
 
   def android_v1_signature?(certificates)

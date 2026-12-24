@@ -5,16 +5,13 @@
   = @title
 
 - content_for :section_rightpanel do
-  - if current_user&.manage? && @scope != 'archived'
+  - if policy(App).create? && @scope != 'archived'
     = button_link_to t('apps.new.title'), new_app_path, 'plus-square', base_fa: 'fa-regular', \
       class: 'd-btn d-btn-success', data: { turbo_frame: 'modal' }
 
 == render 'apps/toolbar'
 
 - if @apps.present?
-  ul#apps class="d-list mt-3"
-    - @apps.each do |app|
-      == render 'apps/app', app: app
+  == render 'apps/app_list', apps: @apps
 - else
-  div#apps class="mt-3"
-    == render 'apps/empty_apps'
+  == render 'apps/empty_apps'

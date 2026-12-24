@@ -99,7 +99,7 @@ module Apps
     private
 
     def set_app
-      @app = App.find(params[:app_id])
+      @app = respond_to?(:org_scope) ? org_scope(App).find(params[:app_id]) : App.find(params[:app_id])
     end
 
     def load_web_hooks

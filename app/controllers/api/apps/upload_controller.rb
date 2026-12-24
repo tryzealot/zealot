@@ -110,9 +110,22 @@ class Api::Apps::UploadController < Api::BaseController
     permitted = params.permit :name
     permitted[:name] ||= @app_parser.name
 
-    app = App.find_or_create_by permitted
-    app.create_owner(current_user)
-    authorize app
+    app = org_scope(App).find_or_initialize_by(name: permitted[:name])
+    if app.new_record?
+      if app.respond_to?(:organization_id=) && current_org.respond_to?(:persisted?) && current_org.persisted?
+        app.organization_id = current_org.id
+      end
+      # Authorize creation before the owner grant, or a member with app
+      # creation enabled could make itself owner and bypass the policy.
+      authorize app, :create?
+      app.save!
+      app.create_owner(current_user)
+    else
+      # The upload targets an existing app: this is a write to that app, not
+      # another creation. Never grant ownership of an app found by name.
+      authorize app, :update?
+    end
+
     app
   end
 

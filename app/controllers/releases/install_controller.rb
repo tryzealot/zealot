@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 class Releases::InstallController < ApplicationController
+  skip_before_action :authenticate_tenant_user!
 
   rescue_from ActiveRecord::RecordNotFound, with: :render_not_found_entity_response
 

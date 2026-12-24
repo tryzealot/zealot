@@ -8,7 +8,7 @@
           - if metadata.build_version.present?
             |  (#{metadata.build_version})
     .block.sm:hidden
-      == render 'teardowns/actions', metadata: metadata, manage_role: manage_role
+      == render 'teardowns/actions', metadata: metadata
 
   div class="flex items-center justify-between sm:contents"
     div class="col-span-6 sm:col-span-2 truncate text-xs sm:text-sm" 
@@ -20,4 +20,4 @@
     = time_ago_in_words(metadata.created_at)
 
   div class="hidden sm:flex sm:col-span-1 justify-end"
-    == render 'teardowns/actions', metadata: metadata, manage_role: manage_role
+    == render 'teardowns/actions', metadata: metadata

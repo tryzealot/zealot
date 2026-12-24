@@ -3,7 +3,6 @@
 class ApplicationJob < ActiveJob::Base
   include Rails.application.routes.url_helpers
   include ActionView::Helpers::TranslationHelper
-  include ActiveJob::Status
 
   protected
 
@@ -23,7 +22,6 @@ class ApplicationJob < ActiveJob::Base
     return if user_id.blank?
 
     options[:type] = type
-    options[:status] = status
 
     target = :notifications
     html = ApplicationController.render(FlashComponent.new(message, **options), layout: false)

@@ -4,6 +4,7 @@
   "scripts": {
     "dev": "vite dev",
     "build": "vite build",
+    "test": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --test test/js/*.test.mjs",
     "crowdin": "crowdin"
   },
   "dependencies": {

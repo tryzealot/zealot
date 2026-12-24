@@ -8,7 +8,7 @@
         - if channel.password.present?
           span class="d-badge d-badge-sm d-badge-ghost text-success opacity-80 ms-2"
             i.fa-solid.fa-lock
-      - if current_user&.manage?(app: app)
+      - if policy(app).edit?
         div class="flex gap-2"
           - if !app.archived
             = button_link_to '', edit_app_scheme_channel_path(app.id, scheme.id, channel.id), 'edit', \

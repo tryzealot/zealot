@@ -1,10 +1,12 @@
 # frozen_string_literal: true
 
 class ApplicationPolicy
-  attr_reader :user, :record
+  attr_reader :user, :org, :record
 
   def initialize(user, record)
-    @user = user
+    # user may be a context (Struct with :user, :org) from pundit_user or a raw user
+    @user = user.respond_to?(:user) ? user.user : user
+    @org  = (user.respond_to?(:org) && user.org) || Current.organization
     @record = record
   end
 
@@ -40,39 +42,113 @@ class ApplicationPolicy
     Pundit.policy_scope!(user, record.class)
   end
 
-  delegate :admin?, :developer?, :manage?, :member?, to: :user, allow_nil: true
+  def admin?
+    effective_role == 'admin' || effective_role == 'owner'
+  end
+
+  # Global account and installation administration belongs to the System
+  # Admin only; an organization or app role must never elevate a caller here.
+  def system_admin?
+    user.respond_to?(:admin?) && user.admin?
+  end
+
+  def developer?
+    effective_role == 'developer'
+  end
+
+  def member?
+    effective_role == 'member'
+  end
+
+  # Policy-level write predicate built from the effective role. This is
+  # deliberately not a User predicate: there is no global `User#manage?`
+  # shortcut, so a legacy global developer writes only through an app grant.
+  def manage?
+    admin? || developer?
+  end
+
+  delegate :guest?, to: :user, allow_nil: true
 
   class Scope
-    attr_reader :user, :scope
+    attr_reader :user, :org, :scope
 
     def initialize(user, scope)
-      @user = user
+      @user = user.respond_to?(:user) ? user.user : user
+      @org  = (user.respond_to?(:org) && user.org) || Current.organization
       @scope = scope
     end
 
     def resolve
       scope.all
     end
+
+    protected
+
+    def org_scope
+      return scope unless scope.respond_to?(:where)
+      return scope unless org&.respond_to?(:id) && org.respond_to?(:persisted?) && org.persisted?
+
+      model = scope.respond_to?(:klass) ? scope.klass : scope
+      if model.respond_to?(:column_names) && model.column_names.include?('organization_id')
+        scope.where(organization_id: org.id)
+      else
+        scope
+      end
+    end
   end
 
   protected
 
-  def app_collaborator?(user, app, role: nil, exclude: false)
-    model = Collaborator.where(user: user, app: app)
-    return model.exists? unless role
-    
-    exclude ? model.where.not(role: role).exists? : model.where(role: role).exists?
+  # The role in effect for this request. Delegates to the deep RoleResolver
+  # to synthesize System Admin, Organization Role, and App Collaborator.
+  def effective_role
+    Zealot::Resolvers::RoleResolver.resolve(
+      user: user,
+      record: record,
+      organization: org
+    )
   end
 
   def user_signed_in_or_guest_mode?
-    guest_mode? || user_signed_in?
+    return true if user_signed_in?
+    return true if guest? && guest_mode?
+
+    false
   end
 
   def guest_mode?
-    Setting.guest_mode
+    Zealot::Resolvers::GuestAccess.active?(organization: org)
   end
 
   def user_signed_in?
-    user.present?
+    user.present? && !user.try(:guest?)
+  end
+
+  # In CE (or a downgraded Pro install) app-owned resources are visible only to
+  # collaborators. Licensed multi-org grants default-org members read access,
+  # so that case is handled by the policy that opts into it.
+  def app_collaborator?
+    app = record.is_a?(App) ? record : (record.respond_to?(:app) ? record.app : nil)
+    return false unless app && user.respond_to?(:id) && user.id
+
+    app.collaborators.exists?(user_id: user.id)
+  end
+
+  def organization_role_present?
+    Zealot::Resolvers::RoleResolver.organization_role(user: user, organization: org).present?
+  end
+
+  # App-owned records must belong to the resolved persisted organization when
+  # the tenant is database-backed; CE's singleton organization is not persisted
+  # and therefore does not filter records.
+  def record_in_org?
+    return true unless org&.respond_to?(:persisted?) && org.persisted?
+    return true if record.is_a?(Class)
+
+    app = record.is_a?(App) ? record : (record.respond_to?(:app) ? record.app : nil)
+    return false unless app
+    return true unless app.respond_to?(:organization_id)
+
+    app.organization_id == org.id
   end
 end

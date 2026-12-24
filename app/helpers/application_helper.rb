@@ -44,10 +44,31 @@ module ApplicationHelper # rubocop:disable Metrics/ModuleLength
     params[:action] == 'new' || params[:action] == 'create'
   end
 
+  # True when the visitor may browse the public UI. Falls back to the warden-free
+  # path because turbo stream broadcasts render this from a job, where
+  # current_user and params are unavailable.
   def user_signed_in_or_guest_mode?(user = nil)
+    # Auth pages (sign-in, sign-up, password, confirmation) never show the app
+    # chrome. `current_user` returns a GuestUser when guest mode is on, which
+    # would otherwise make `signed_in` true and bypass this exclusion, so the
+    # devise check must come first.
+    return false if devise_page?
+
     user ||= safe_current_user
-    signed_in = user.present? || safe_user_signed_in?
-    signed_in || (Setting.guest_mode && !devise_page?)
+    return true if user.present? && !(user.respond_to?(:guest?) && user.guest?)
+    return true if safe_user_signed_in?
+
+    guest_access_active?
+  end
+
+  # Views may render from a background broadcast where the controller's
+  # Organizable helpers are unavailable; there the global switch is the only
+  # context available, matching the old fallback.
+  def guest_access_active?
+    organization = respond_to?(:current_org) ? current_org : nil
+    Zealot::Resolvers::GuestAccess.active?(organization: organization)
+  rescue StandardError
+    false
   end
 
   def safe_current_user
@@ -78,12 +99,45 @@ module ApplicationHelper # rubocop:disable Metrics/ModuleLength
     active = '' if active == false
 
     link_class = "d-is-drawer-close:d-tooltip d-is-drawer-close:d-tooltip-right py-2 #{active} #{link_class}"
+    data = { tip: text }.merge(options.delete(:data) || {})
     tag.li(class: li_class) do
-      link_to path, class: link_class.squish, data: { tip: text }, **options do
+      link_to path, class: link_class.squish, data: data, **options do
         concat(tag.i(class: icon))
         concat(tag.span(text, class: 'text-base d-is-drawer-close:hidden'))
       end
     end
+  end
+
+  # Navigation for organization-member management. A System Admin may manage
+  # every organization's members, so the global role read here is the allowed
+  # System Admin check; everyone else gets the entry through a membership row.
+  # This is not app authorization and never grants app write access.
+  def can_manage_org_members?
+    return false unless user_signed_in?
+    return true if current_user.admin?
+
+    if current_org.respond_to?(:organization_memberships)
+      current_org.organization_memberships.where(user_id: current_user.id).exists?
+    else
+      true
+    end
+  end
+
+  def organization_members_path(**options)
+    if respond_to?(:members_path) && defined?(Zealot::Pro) && Zealot::Pro.enabled?(:multi_org)
+      members_path(**options)
+    else
+      new_organization_path(org_slug: nil, **options)
+    end
+  end
+
+  # Extension seam for the System Admin section. Community Edition has no
+  # extra entries; an engine prepends a module and appends descriptors of the
+  # shape `{ icon:, path:, text:, active: }` (`active` is optional and falls
+  # back to the path). The block only renders for a System Admin, so an
+  # extension never broadens who can see the admin navigation.
+  def sidebar_admin_extension_links
+    []
   end
 
   # The app the current request belongs to, used to switch the sidebar to the app context.
@@ -245,6 +299,33 @@ module ApplicationHelper # rubocop:disable Metrics/ModuleLength
     "#{Setting.repo_url}/commit/#{ref}"
   end
 
+  # The docs site publishes English and Simplified Chinese only. The app's
+  # `zh-CN` locale maps to Docusaurus' `zh-Hans` path; any other application
+  # locale lands on the English page instead of a broken route.
+  DOCS_LOCALE_PREFIXES = { 'zh-CN' => '/zh-Hans' }.freeze
+
+  def pro_upgrade_url
+    "#{docs_origin}#{docs_locale_prefix}/pro?#{pro_upsell_campaign('pro-upsell')}"
+  end
+
+  # The direct pricing link carries its own campaign so in-app visitors who
+  # skip the landing page stay distinguishable from the /pro funnel.
+  def pro_pricing_url
+    "#{docs_origin}#{docs_locale_prefix}/pricing?#{pro_upsell_campaign('pro-upsell-direct')}"
+  end
+
+  def docs_origin
+    'https://zealot.ews.im'
+  end
+
+  def docs_locale_prefix
+    DOCS_LOCALE_PREFIXES.fetch(I18n.locale.to_s, '')
+  end
+
+  def pro_upsell_campaign(name)
+    "utm_source=zealot-ce&utm_medium=in-app&utm_campaign=#{name}"
+  end
+
   def powered_by
     safe_join([
       'Powered by', 
@@ -281,8 +362,11 @@ module ApplicationHelper # rubocop:disable Metrics/ModuleLength
   def drawer_status_key
     'zealot-drawer-status'
   end
-
   def mobile_device?
     request.user_agent&.match?(/Mobile|webOS|iPhone|iPad|iPod|Android|BlackBerry|IEMobile|Opera Mini/i)
+  end
+
+  def app_scope_page?
+    @breadcrumbs.present? #&& @breadcrumbs.first[:type] == :app
   end
 end

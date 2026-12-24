@@ -5,8 +5,9 @@ class TeardownService
 
   attr_reader :file
 
-  def initialize(file)
+  def initialize(file, organization: nil)
     @file = file
+    @organization = organization
   end
 
   def call
@@ -20,7 +21,7 @@ class TeardownService
 
   def process
     checksum = checksum(file)
-    metadata = Metadatum.find_or_initialize_by(checksum: checksum)
+    metadata = find_or_initialize_metadata(checksum)
     return metadata if metadata.persisted?
 
     parser = AppInfo.parse(file)
@@ -50,6 +51,23 @@ class TeardownService
 
     metadata.save!
     metadata
+  end
+
+  def find_or_initialize_metadata(checksum)
+    org_id = persisted_organization_id
+    return Metadatum.find_or_initialize_by(checksum: checksum) unless org_id
+
+    existing = Metadatum.find_by(checksum: checksum, organization_id: org_id)
+    return existing if existing
+
+    Metadatum.new(checksum: checksum, organization_id: org_id)
+  end
+
+  def persisted_organization_id
+    return unless Metadatum.column_names.include?('organization_id')
+
+    org = @organization
+    org.id if org.respond_to?(:persisted?) && org.persisted?
   end
 
   def process_app_common(parser, metadata)

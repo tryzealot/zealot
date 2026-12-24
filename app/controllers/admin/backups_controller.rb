@@ -33,9 +33,11 @@ class Admin::BackupsController < ApplicationController
       return redirect_back_or_to admin_backups_path, alert: alert
     end
 
-    @backup.perform_job(current_user.id)
-    flash.now[:notice] = t('.success', key: @backup.key)
-    redirect_back_or_to admin_backups_path
+    if @backup.perform_job(current_user.id)
+      redirect_back_or_to admin_backups_path, notice: t('.success', key: @backup.key)
+    else
+      redirect_back_or_to admin_backups_path, alert: t('.failure', key: @backup.key)
+    end
   end
 
   def download_archive

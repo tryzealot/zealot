@@ -42,17 +42,21 @@ module Admin::BackupHelper
   end
 
   def job_stage(stage)
-    I18n.t(stage, scope: 'admin.backups.show.steps', default: "")
+    I18n.t(stage, scope: 'admin.backups.show.steps', default: stage.to_s.humanize)
   end
 
   def job_progress(status)
-    value = if status[:progress] && status[:total]
-              status[:progress] / status[:total].to_f * 100
-            else
-              0
-            end
+    progress = status[:progress].to_f
+    total = status[:total].to_f
+    total = 100 if total <= 0
 
-    number_to_percentage(value, precision: 0)
+    number_to_percentage(progress / total * 100, precision: 0)
+  end
+
+  def job_elapsed_time(job)
+    return if job.job.performed_at.blank?
+
+    distance_of_time_in_words_to_now(job.job.performed_at)
   end
 
   private

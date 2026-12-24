@@ -7,23 +7,23 @@ class ReleasePolicy < ApplicationPolicy
   end
 
   def new?
-    any_manage?
+    record_in_org? && manage?
   end
 
   def create?
-    any_manage?
+    record_in_org? && manage?
   end
 
   def edit?
-    any_manage?
+    record_in_org? && manage?
   end
 
   def update?
-    any_manage?
+    record_in_org? && manage?
   end
 
   def destroy?
-    any_manage?
+    record_in_org? && manage?
   end
 
   def auth?
@@ -38,15 +38,20 @@ class ReleasePolicy < ApplicationPolicy
 
   private
 
+  # A release has no organization_id of its own; ownership comes from the app
+  # through channel and scheme. Keep the same tenant boundary as AppPolicy.
+  def record_in_org?
+    return true unless org&.respond_to?(:persisted?) && org.persisted?
+    return false unless record.respond_to?(:app)
+
+    app = record.app
+    return false unless app
+    return true unless app.respond_to?(:organization_id)
+
+    app.organization_id == org.id
+  end
+
   def enabled_auth?
     record.channel.password.present?
-  end
-
-  def any_manage?
-    manage? || manage?(app: app)
-  end
-
-  def app
-    @app ||= record.app
   end
 end

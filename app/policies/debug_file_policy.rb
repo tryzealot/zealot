@@ -11,27 +11,27 @@ class DebugFilePolicy < ApplicationPolicy
   end
 
   def new?
-    app_manage?
+    record_in_org? && manage?
   end
 
   def create?
-    app_manage?
+    record_in_org? && manage?
   end
 
   def edit?
-    any_manage?
+    record_in_org? && manage?
   end
 
   def update?
-    any_manage?
+    record_in_org? && manage?
   end
 
   def destroy?
-    any_manage?
+    record_in_org? && manage?
   end
 
   def reprocess?
-    any_manage?
+    record_in_org? && manage?
   end
 
   def device?
@@ -51,18 +51,11 @@ class DebugFilePolicy < ApplicationPolicy
   private
 
   def app_user?
-    guest_mode? || any_manage? || app_collaborator?(user, app)
-  end
+    return false unless record_in_org?
+    return true if guest_mode? || admin? || manage?
+    return true if app_collaborator?
+    return true if organization_role_present?
 
-  def any_manage?
-    manage? || (app && manage?(app: app))
-  end
-
-  def app_manage?
-    any_manage? || app_collaborator?(user, user.apps.map(&:id))
-  end
-
-  def app
-    @app ||= record.app
+    false
   end
 end

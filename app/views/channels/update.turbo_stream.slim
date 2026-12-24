@@ -1,4 +1,7 @@
+= turbo_stream.update dom_id(@channel, :title) do
+  = @title
 = turbo_stream.replace dom_id(@channel, :app), partial: 'apps/channel', locals: { channel: @channel, scheme: @scheme, app: @scheme.app }
+= turbo_stream.replace dom_id(@scheme.app, :sidebar_schemes), partial: 'shared/sidebar/schemes', locals: { app: @scheme.app }
 = turbo_stream.append :notifications, partial: 'layouts/notifications'
 
 = turbo_stream.replace @channel, partial: 'channels/channel', locals: { \

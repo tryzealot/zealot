@@ -4,6 +4,8 @@ class UdidController < ApplicationController
   include DeviceAttributes
   include Qrcode
 
+  skip_before_action :authenticate_tenant_user!
+
   before_action :set_device_xml, only: :create
   before_action :set_device_metadata, only: %i[show edit update register]
   before_action :render_profile, only: :install

@@ -11,7 +11,7 @@
       tr
         td class="font-bold opacity-60" = t('channels.show.slug')
         td class="break-all" = channel.slug
-      - if current_user&.manage?(app: app)
+      - if policy(app).edit?
         tr
           td class="font-bold opacity-60" = t('channels.show.password')
           td = channel.password.blank? ? t('channels.show.none') : channel.password
@@ -33,7 +33,7 @@
         td class="font-bold opacity-60" = t('channels.show.channel_key')
         td class="break-all" = channel.key
 
-  - if current_user&.manage?(app: app) && !app.archived
+  - if policy(app).edit? && !app.archived
     .card-footer class="p-0"
       = link_to t('channels.show.edit_channel'), \
         edit_app_scheme_channel_path(channel.scheme.app, channel.scheme, channel), \
