@@ -15,7 +15,7 @@ class ApplicationController < ActionController::Base
   # Define custom flash types
   add_flash_types :warn
 
-  skip_before_action :verify_authenticity_token
+  skip_before_action :verify_authenticity_token, only: :raise_not_found
 
   around_action :switch_locale
   around_action :switch_timezone, if: :current_user

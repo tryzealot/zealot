@@ -34,23 +34,14 @@ class ChannelPolicy < ApplicationPolicy
   end
 
   def versions?
-    return false unless record_in_org?
-    return true if enabled_auth?
-
     app_user?
   end
 
   def branches?
-    return false unless record_in_org?
-    return true if enabled_auth?
-
     app_user?
   end
 
   def release_types?
-    return false unless record_in_org?
-    return true if enabled_auth?
-
     app_user?
   end
 
@@ -61,10 +52,6 @@ class ChannelPolicy < ApplicationPolicy
   end
 
   private
-
-  def enabled_auth?
-    record.password.present?
-  end
 
   def app_user?
     return false unless record_in_org?

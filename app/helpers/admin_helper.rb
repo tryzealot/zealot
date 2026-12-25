@@ -12,9 +12,7 @@ module AdminHelper
   end
 
   def secure_key?(data)
-    return false unless data.is_a?(Hash)
-
-    Setting.demo_mode && data.keys.any? { |key| secure?(key) }
+    Setting.demo_mode && Setting.sensitive_hash?(data)
   end
 
   # Masking used to be gated on `Setting.demo_mode`, which defaults to false, so
@@ -34,18 +32,7 @@ module AdminHelper
   # this page printed every secret verbatim. Probing with an actual
   # ParameterFilter works for both shapes instead of assuming one.
   def secure?(key)
-    # Check if the key is blank or matches a specific value
-    return false if key.blank? || key == 'token_expiry_in_minutes'
-
-    name = key.to_s
-    filtered = parameter_filter.filter(name => PROBE_VALUE)
-    filtered[name] != PROBE_VALUE
-  end
-
-  def parameter_filter
-    @parameter_filter ||= ActiveSupport::ParameterFilter.new(
-      Rails.application.config.filter_parameters
-    )
+    Setting.sensitive_key?(key)
   end
 
   def filtered_token(chars)

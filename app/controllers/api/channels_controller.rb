@@ -49,12 +49,12 @@ class Api::ChannelsController < Api::BaseController
   protected
 
   def set_scheme
-    @scheme = Scheme.find(params[:scheme_id])
+    @scheme = org_scope(Scheme).find(params[:scheme_id])
     authorize @scheme
   end
 
   def set_channel
-    @channel = Channel.find(params[:id])
+    @channel = org_scope(Channel).find(params[:id])
     authorize @channel
   end
 

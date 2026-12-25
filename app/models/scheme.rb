@@ -2,6 +2,9 @@
 
 class Scheme < ApplicationRecord
   include RecentlyReleasesCacheable
+  include ImmutableOwnership
+
+  immutable_ownership_keys :app_id
 
   default_scope { order(id: :asc) }
 

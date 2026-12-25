@@ -5,8 +5,9 @@ class TeardownService
 
   attr_reader :file
 
-  def initialize(file, organization: nil)
+  def initialize(file, user: nil, app: nil, release: nil, organization: nil)
     @file = file
+    @ownership = { user: user, app: app, release: release }
     @organization = organization
   end
 
@@ -49,6 +50,7 @@ class TeardownService
       parser.clear!
     end
 
+    metadata.assign_initial_ownership(**@ownership, organization_id: persisted_organization_id)
     metadata.save!
     metadata
   end
@@ -66,8 +68,7 @@ class TeardownService
   def persisted_organization_id
     return unless Metadatum.column_names.include?('organization_id')
 
-    org = @organization
-    org.id if org.respond_to?(:persisted?) && org.persisted?
+    @organization.id if @organization.respond_to?(:persisted?) && @organization.persisted?
   end
 
   def process_app_common(parser, metadata)

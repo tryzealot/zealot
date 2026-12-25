@@ -4,12 +4,13 @@ class UdidController < ApplicationController
   include DeviceAttributes
   include Qrcode
 
-  skip_before_action :authenticate_tenant_user!
+  skip_before_action :authenticate_tenant_user!, only: %i[index qrcode install create show]
+  skip_before_action :verify_authenticity_token, only: :create
 
   before_action :set_device_xml, only: :create
-  before_action :set_device_metadata, only: %i[show edit update register]
-  before_action :render_profile, only: :install
   before_action :set_apple_key, only: %i[edit update]
+  before_action :set_device_metadata, only: %i[show edit update]
+  before_action :render_profile, only: :install
 
   # GET /udid
   def index
@@ -57,17 +58,13 @@ class UdidController < ApplicationController
 
   # POST /udid/:udid/register
   def register
-    apple_key = AppleKey.find(device_params[:apple_keys])
-    name = device_params[:name]
-    udid = device_params[:udid]
-    platform = device_params[:platform].downcase.include?('iphone') ? 'IOS' : 'MAC_OS'
-    name = [ 'Zealot', platform, SecureRandom.hex(4) ].compact.join('-') if name.blank? # Max 50 chars
-
-    new_device = apple_key.register_device(udid, name, platform)
+    apple_key = authorize_device_registration!
+    new_device = register_device_on(apple_key)
     if new_device.errors.present?
       logger.debug "Register failed with errors: #{new_device.errors.full_messages}"
       error_message = new_device.errors.messages[:name].join(' / ')
       flash.now[:warn] = error_message if error_message.present?
+      set_device_metadata
       return render :show, status: :unprocessable_entity
     end
 
@@ -114,6 +111,18 @@ class UdidController < ApplicationController
 
   def set_device_metadata
     @title = t('udid.show.title')
+    if action_name == 'show' && !can_manage_udid_devices?
+      @device = nil
+      @channels = nil
+      @apple_keys = nil
+      @all_apple_keys = []
+      @channel_total = 0
+      @release_total = 0
+      @apple_key_total = 0
+      @result = @device_status = :new_device
+      return
+    end
+
     @device = Device.find_by(udid: params[:udid])
     @channels = @device&.channels
     @apple_keys = @device&.apple_keys
@@ -123,6 +132,10 @@ class UdidController < ApplicationController
     @release_total = @device&.releases&.count || 0
     @apple_key_total = @all_apple_keys.size
     @result = device_status
+  end
+
+  def can_manage_udid_devices?
+    user_signed_in? && policy(Device).show? && policy(AppleKey).show?
   end
 
   def device_status
@@ -138,6 +151,19 @@ class UdidController < ApplicationController
   def set_apple_key
     @apple_key = AppleKey.find(params[:apple_key])
     authorize @apple_key
+  end
+
+  def authorize_device_registration!
+    apple_key = AppleKey.find(device_params[:apple_keys])
+    authorize apple_key, :update?
+    authorize Device, :create?
+    apple_key
+  end
+
+  def register_device_on(apple_key)
+    platform = device_params[:platform].downcase.include?('iphone') ? 'IOS' : 'MAC_OS'
+    name = device_params[:name].presence || ['Zealot', platform, SecureRandom.hex(4)].compact.join('-')
+    apple_key.register_device(device_params[:udid], name, platform)
   end
 
   def device_params

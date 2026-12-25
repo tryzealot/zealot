@@ -26,7 +26,7 @@ class CollaboratorsController < ApplicationController
   def create
     raise_if_app_archived!(@app)
 
-    @collaborator = @app.collaborators.new(collaborator_params)
+    @collaborator = @app.collaborators.new(create_collaborator_params)
     authorize @collaborator
 
     @collaborator.owner = true if @app.collaborators.count.zero?
@@ -50,7 +50,7 @@ class CollaboratorsController < ApplicationController
   # PATCH/PUT /apps/:app_id/collaborators/:id
   def update
     raise_if_app_archived!(@app)
-    return render :edit, status: :unprocessable_entity unless @collaborator.update(collaborator_params)
+    return render :edit, status: :unprocessable_entity unless @collaborator.update(update_collaborator_params)
 
     notice = t('activerecord.success.update', key: t('collaborators.default.title'))
     flash.now[:notice] = notice
@@ -89,7 +89,11 @@ class CollaboratorsController < ApplicationController
     authorize @collaborator
   end
 
-  def collaborator_params
-    params.require(:collaborator).permit(:user_id, :app_id, :role)
+  def create_collaborator_params
+    params.require(:collaborator).permit(:user_id, :role)
+  end
+
+  def update_collaborator_params
+    params.require(:collaborator).permit(:role)
   end
 end

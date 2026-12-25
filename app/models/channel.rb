@@ -2,6 +2,9 @@
 
 class Channel < ApplicationRecord
   include RecentlyReleasesCacheable
+  include ImmutableOwnership
+
+  immutable_ownership_keys :scheme_id
 
   default_scope { order(id: :asc) }
 

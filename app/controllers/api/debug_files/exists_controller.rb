@@ -1,45 +1,46 @@
 # frozen_string_literal: true
 
 class Api::DebugFiles::ExistsController < Api::BaseController
-  before_action :validate_channel_key, only: :version
+  before_action :validate_channel_key
   skip_after_action :verify_authorized, only: %i[version binary uuid]
 
-  # GET /api/debug_files/exist/version
+  # GET /api/debug_files/exists/version
   def version
     determine_params!
 
     where_params = channel_params.merge(
-      app_id: @channel.app.id,
       device_type: @channel.device_type
     )
 
-    unless DebugFile.exists?(where_params)
-      raise ActiveRecord::RecordNotFound, t('api.debug_files.download.default.not_found')
-    end
+    debug_file = @channel.app.debug_files.find_by(where_params)
+    raise ActiveRecord::RecordNotFound, t('api.debug_files.download.default.not_found') unless debug_file
 
-    render json: DebugFile.find_by(where_params)
+    render json: debug_file, serializer: Api::DebugFileSerializer
   end
 
-  # GET /api/debug_files/exist/binary
+  # GET /api/debug_files/exists/binary
   def binary
     checksum = params[:checksum]
     raise ActionController::ParameterMissing, 'checksum' if checksum.blank?
 
-    debug_file = DebugFile.find_by(checksum: checksum)
+    debug_file = @channel.app.debug_files.find_by(checksum: checksum)
     raise ActiveRecord::RecordNotFound, t('api.debug_files.download.default.not_found') unless debug_file
 
-    render json: debug_file
+    render json: debug_file, serializer: Api::DebugFileSerializer
   end
 
-  # GET /api/debug_files/exist/uuid
+  # GET /api/debug_files/exists/uuid
   def uuid
     uuid = params[:uuid]
     raise ActionController::ParameterMissing, 'uuid' if uuid.blank?
 
-    metadata = DebugFileMetadatum.find_by(uuid: uuid)
+    metadata = DebugFileMetadatum.joins(:debug_file).find_by(
+      uuid: uuid,
+      debug_files: { app_id: @channel.app.id }
+    )
     raise ActiveRecord::RecordNotFound, t('api.debug_files.download.default.not_found') unless metadata
 
-    render json: metadata.debug_file
+    render json: metadata.debug_file, serializer: Api::DebugFileSerializer
   end
 
   private
@@ -51,6 +52,6 @@ class Api::DebugFiles::ExistsController < Api::BaseController
   end
 
   def channel_params
-    params.permit(:app_id, :device_type, :release_version, :build_version)
+    params.permit(:release_version, :build_version)
   end
 end

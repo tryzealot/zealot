@@ -53,7 +53,7 @@ class Api::DebugFilesController < Api::BaseController
   protected
 
   def set_debug_file
-    @debug_file = DebugFile.find(params[:id])
+    @debug_file = org_scope(DebugFile).find(params[:id])
     authorize @debug_file
   end
 

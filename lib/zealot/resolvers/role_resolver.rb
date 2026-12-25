@@ -21,8 +21,9 @@ module Zealot
         # Pro request; API controllers leave it unset, so fall back to the
         # membership row. CE has neither, because `multi_org` is not licensed.
         def organization_role(user:, organization:)
-          role = Current.role
-          return role.to_s if role.present?
+          if Current.role.present? && Current.user == user && Current.organization == organization
+            return Current.role.to_s
+          end
 
           return nil unless multi_org_enabled?
           return nil unless defined?(Zealot::Pro)

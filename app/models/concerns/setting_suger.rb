@@ -8,7 +8,19 @@ module SettingSuger
   end
 
   def readonly?
+    return false if var.blank?
+
     self.class.get_field(var.to_sym).try(:[], :readonly) === true
+  end
+
+  def editable?
+    return false if readonly?
+    return true if var.blank?
+
+    current_val = value.nil? ? value_or_default : value
+    return false if Setting.demo_mode && Setting.sensitive_hash?(current_val)
+
+    true
   end
 
   def default?

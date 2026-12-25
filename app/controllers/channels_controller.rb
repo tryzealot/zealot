@@ -73,7 +73,7 @@ class ChannelsController < ApplicationController
   end
 
   def destroy_releases
-    channel = Channel.friendly.find(params[:name] || params[:id])
+    channel = org_scope(Channel).friendly.find(params[:name] || params[:id])
     authorize channel
 
     raise_if_app_archived!(channel.app)
@@ -91,17 +91,11 @@ class ChannelsController < ApplicationController
   protected
 
   def set_scheme
-    @scheme = Scheme.find(params[:scheme_id])
-    if current_org.respond_to?(:persisted?) && current_org.persisted? && App.column_names.include?('organization_id')
-      raise ActiveRecord::RecordNotFound unless @scheme.app.organization_id == current_org.id
-    end
+    @scheme = org_scope(Scheme).find(params[:scheme_id])
   end
 
   def set_channel
-    @channel = Channel.friendly.find(params[:id] || params[:channel])
-    if current_org.respond_to?(:persisted?) && current_org.persisted? && App.column_names.include?('organization_id')
-      raise ActiveRecord::RecordNotFound unless @channel.scheme.app.organization_id == current_org.id
-    end
+    @channel = org_scope(Channel).friendly.find(params[:id] || params[:channel])
     authorize @channel
 
     @app = @channel.scheme.app
@@ -111,7 +105,7 @@ class ChannelsController < ApplicationController
 
   def channel_params
     params.require(:channel).permit(
-      :scheme_id, :name, :device_type, :bundle_id,
+      :name, :device_type, :bundle_id,
       :slug, :password, :git_url, :download_filename_type
     )
   end

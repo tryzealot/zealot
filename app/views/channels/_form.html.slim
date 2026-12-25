@@ -4,7 +4,6 @@ ruby:
 = simple_form_for channel, url: form_url, data: { action: 'turbo:submit-end->modal#close' } do |f|
   = f.error_notification
 
-  = f.input :scheme_id, as: :hidden, input_html: { value: params[:scheme_id] }
   div class="grid grid-cols-1 md:grid-cols-2 gap-6"
     div 
       = f.input :name, required: true

@@ -1,8 +1,12 @@
 # frozen_string_literal: true
 
 class Collaborator < ApplicationRecord
+  include ImmutableOwnership
+
   self.table_name = 'apps_users'
   self.primary_key = %i[user_id app_id]
+
+  immutable_ownership_keys :user_id, :app_id
 
   belongs_to :user
   belongs_to :app

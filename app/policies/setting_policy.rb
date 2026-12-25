@@ -14,15 +14,21 @@ class SettingPolicy < ApplicationPolicy
   end
 
   def update?
-    system_admin?
+    system_admin? && editable_record?
   end
 
   def edit?
-    system_admin?
+    system_admin? && editable_record?
   end
 
   def destroy?
-    system_admin?
+    system_admin? && editable_record?
+  end
+
+  private
+
+  def editable_record?
+    !record.respond_to?(:editable?) || record.editable?
   end
 
 

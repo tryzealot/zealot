@@ -6,6 +6,9 @@ class Release < ApplicationRecord
   include ReleaseUrl
   include ReleaseAuth
   include RecentlyReleasesCacheable
+  include ImmutableOwnership
+
+  immutable_ownership_keys :channel_id
 
   mount_uploader :file, AppFileUploader
   mount_uploader :icon, AppIconUploader

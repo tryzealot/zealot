@@ -14,12 +14,16 @@ class MetadatumPolicy < ApplicationPolicy
     user_signed_in?
   end
 
+  def create?
+    record_in_org? && user_signed_in?
+  end
+
   # Workspace-wide teardown management. The teardown list and the dashboard
   # count call this with the Metadatum class, not a row, so it answers only
   # "may this visitor see every teardown?". Per-row ownership and app grants
   # stay in show?/destroy?.
   def update?
-    user_signed_in? && admin?
+    record_in_org? && user_signed_in? && admin?
   end
 
   def destroy?
@@ -33,12 +37,6 @@ class MetadatumPolicy < ApplicationPolicy
   end
 
   private
-
-  def record_in_org?
-    return true unless org&.respond_to?(:persisted?) && org.persisted? && record.respond_to?(:organization_id)
-
-    record.organization_id.nil? || record.organization_id == org.id
-  end
 
   def owner?
     record.user == user

@@ -13,26 +13,7 @@ module Organizable
   end
 
   def org_scope(relation)
-    return relation unless relation.respond_to?(:where)
-    return relation unless current_org.respond_to?(:id) &&
-                          current_org.respond_to?(:persisted?) &&
-                          current_org.persisted?
-
-    # Determine model class (works for ActiveRecord::Relation and model Class)
-    model = if relation.respond_to?(:klass)
-      relation.klass
-    elsif relation.is_a?(Class)
-      relation
-    else
-      nil
-    end
-
-    # Only apply organization scoping when the model actually has organization_id column
-    if model && model.respond_to?(:column_names) && model.column_names.include?('organization_id')
-      relation.where(organization_id: current_org.id)
-    else
-      relation
-    end
+    Zealot::TenantScope.relation(relation, organization: current_org)
   end
 
   def default_url_options

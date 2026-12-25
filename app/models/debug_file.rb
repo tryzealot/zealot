@@ -2,6 +2,9 @@
 
 class DebugFile < ApplicationRecord
   include Rails.application.routes.url_helpers
+  include ImmutableOwnership
+
+  immutable_ownership_keys :app_id
 
   default_scope { order(id: :desc) }
 

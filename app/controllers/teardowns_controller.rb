@@ -33,8 +33,13 @@ class TeardownsController < ApplicationController
   end
 
   def create
+    authorize Metadatum, :create?
+    authorize @app, :update? if @app
+
     @title = t('.title')
     parse_app
+  rescue Pundit::NotAuthorizedError
+    raise
   rescue => e
     logger.error "Teardown error: #{e}"
     flash.now[:alert] = case e
@@ -106,10 +111,13 @@ class TeardownsController < ApplicationController
       raise ActionController::RoutingError, t('teardowns.messages.errors.choose_supported_file_type')
     end
 
-    metadata = TeardownService.new(file, organization: teardown_organization).call
-    metadata.update_attribute(:user_id, current_user.id) if user_signed_in?
-    metadata.update_attribute(:app_id, @app.id) if @app
-    assign_teardown_organization(metadata)
+    metadata = TeardownService.new(
+      file,
+      user: (current_user if user_signed_in?),
+      app: @app,
+      organization: teardown_organization
+    ).call
+    authorize metadata, :show?
 
     redirect_to teardown_path_for(metadata)
   end
@@ -119,16 +127,6 @@ class TeardownsController < ApplicationController
     return app_org if app_org.respond_to?(:persisted?) && app_org.persisted?
 
     current_org
-  end
-
-  def assign_teardown_organization(metadata)
-    return unless metadata.respond_to?(:organization_id=)
-
-    org = teardown_organization
-    return unless org.respond_to?(:persisted?) && org.persisted?
-    return if metadata.organization_id.present? && metadata.organization_id != org.id
-
-    metadata.update_attribute(:organization_id, org.id)
   end
 
   def teardown_params

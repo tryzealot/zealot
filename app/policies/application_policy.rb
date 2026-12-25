@@ -79,21 +79,13 @@ class ApplicationPolicy
     end
 
     def resolve
-      scope.all
+      org_scope
     end
 
     protected
 
     def org_scope
-      return scope unless scope.respond_to?(:where)
-      return scope unless org&.respond_to?(:id) && org.respond_to?(:persisted?) && org.persisted?
-
-      model = scope.respond_to?(:klass) ? scope.klass : scope
-      if model.respond_to?(:column_names) && model.column_names.include?('organization_id')
-        scope.where(organization_id: org.id)
-      else
-        scope
-      end
+      Zealot::TenantScope.relation(scope, organization: org)
     end
   end
 
@@ -142,13 +134,8 @@ class ApplicationPolicy
   # the tenant is database-backed; CE's singleton organization is not persisted
   # and therefore does not filter records.
   def record_in_org?
-    return true unless org&.respond_to?(:persisted?) && org.persisted?
     return true if record.is_a?(Class)
 
-    app = record.is_a?(App) ? record : (record.respond_to?(:app) ? record.app : nil)
-    return false unless app
-    return true unless app.respond_to?(:organization_id)
-
-    app.organization_id == org.id
+    Zealot::TenantScope.belongs_to?(record, organization: org)
   end
 end

@@ -142,6 +142,21 @@ module SettingHelper
       REPO_URL
     end
 
+    def sensitive_key?(key)
+      return false if key.blank? || key.to_s == 'token_expiry_in_minutes'
+
+      name = key.to_s
+      probe = 'setting-sensitive-probe'
+      filter = ActiveSupport::ParameterFilter.new(Rails.application.config.filter_parameters)
+      filter.filter(name => probe)[name] != probe
+    end
+
+    def sensitive_hash?(data)
+      return false unless data.is_a?(Hash)
+
+      data.keys.any? { |key| sensitive_key?(key) }
+    end
+
     def default_domain
       site_https ? 'localhost' : "localhost:#{ENV['ZEALOT_PORT'] || 3000}"
     end

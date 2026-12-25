@@ -31,6 +31,9 @@ class Api::BaseController < ActionController::API
   def validate_user_token
     @current_user = User.find_by(token: params[:token])
     raise ActionCable::Connection::Authorization::UnauthorizedError, t('api.unauthorized_token') unless @current_user
+
+    Current.user = @current_user
+    Current.organization ||= current_org
   end
 
   def validate_channel_key

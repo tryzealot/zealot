@@ -19,7 +19,7 @@ class Api::ReleasesController < Api::BaseController
   protected
 
   def set_release
-    @release = Release.find(params[:id])
+    @release = org_scope(Release).find(params[:id])
     authorize @release
   end
 

@@ -7,6 +7,8 @@ class Metadatum < ApplicationRecord
   # through their release.
   belongs_to :app, optional: true
 
+  validate :ownership_cannot_be_overwritten, on: :update
+
   enum :platform, {
     ios: 'ios',
     appletv: 'appletv',
@@ -41,5 +43,27 @@ class Metadatum < ApplicationRecord
 
   def app
     super || release&.app
+  end
+
+  def assign_initial_ownership(user: nil, app: nil, release: nil, organization_id: nil)
+    self.user = user if user.present? && user_id.blank?
+    self.app = app if app.present? && app_id.blank?
+    self.release = release if release.present? && release_id.blank?
+    return unless organization_id.present? && respond_to?(:organization_id=) && self.organization_id.blank?
+
+    self.organization_id = organization_id
+  end
+
+  private
+
+  def ownership_cannot_be_overwritten
+    attrs = %i[user_id app_id]
+    attrs << :organization_id if has_attribute?(:organization_id)
+
+    attrs.each do |attr|
+      next unless attribute_was(attr).present? && will_save_change_to_attribute?(attr)
+
+      errors.add(attr, :immutable, message: 'cannot be overwritten once assigned')
+    end
   end
 end

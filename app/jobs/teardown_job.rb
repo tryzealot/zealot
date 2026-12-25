@@ -9,7 +9,13 @@ class TeardownJob < ApplicationJob
 
     return unless file = determine_file!
 
-    metadata = TeardownService.new(file.path, organization: teardown_organization).call
+    user = User.find_by(id: @user_id) if @user_id.present?
+    metadata = TeardownService.new(
+      file.path,
+      user: user,
+      release: release,
+      organization: teardown_organization
+    ).call
     unless metadata
       logger.error "Unable to parse metadata with release: #{@release_id}"
       return
@@ -38,21 +44,22 @@ class TeardownJob < ApplicationJob
   def update_release_resources(metadata)
     return if release.blank?
 
-    attrs = { release: release }
-    attrs[:user_id] = @user_id if @user_id.present?
-    metadata.update(attrs)
+    attrs = {}
+    attrs[:release] = release if metadata.release_id.blank?
+    attrs[:user_id] = @user_id if @user_id.present? && metadata.user_id.blank?
+    metadata.update(attrs) if attrs.present?
     assign_organization(metadata)
     release.update(release_type: metadata.release_type) if release.release_type.blank?
   end
 
   def assign_organization(metadata)
     return unless metadata.respond_to?(:organization_id=)
+    return if metadata.organization_id.present?
 
     org = teardown_organization
     return unless org.respond_to?(:persisted?) && org.persisted?
-    return if metadata.organization_id.present? && metadata.organization_id != org.id
 
-    metadata.update_attribute(:organization_id, org.id)
+    metadata.update(organization_id: org.id)
   end
 
   def teardown_organization
