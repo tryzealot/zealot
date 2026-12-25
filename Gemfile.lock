@@ -264,7 +264,7 @@ GEM
     jb (0.9.1)
       actionview (>= 4.2)
       railties (>= 4.2)
-    json (3.3.0)
+    json (3.3.1)
     json-jwt (1.17.2)
       activesupport (>= 4.2)
       aes_key_wrap
