@@ -387,7 +387,7 @@ GEM
       rack (>= 1.2, < 4)
       snaky_hash (~> 2.0, >= 2.0.9)
       version_gem (~> 1.1, >= 1.1.17)
-    omniauth (2.4.2)
+    omniauth (2.4.3)
       hashie (>= 3.5.2)
       logger
       rack (>= 2.2.8)
@@ -767,7 +767,7 @@ DEPENDENCIES
   lograge (~> 0.16.0)
   mini_magick (~> 5.4)
   minitest (= 6.1.0)
-  omniauth (~> 2.4.2)
+  omniauth (~> 2.4.3)
   omniauth-feishu (~> 0.1.8)
   omniauth-github (~> 2.0.1)
   omniauth-gitlab (~> 4.2.0)
