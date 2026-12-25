@@ -74,7 +74,7 @@
           - @file_permissions[:permissions].each do |permission|
             tr
               td.break-all = permission[:path]
-              td style="width: 20px"
+              td.w-5
                 - if permission[:health]
                   i.fa-solid.fa-check.text-success
                 - else

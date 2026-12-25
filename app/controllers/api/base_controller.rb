@@ -6,6 +6,7 @@ class Api::BaseController < ActionController::API
   include ExceptionHandler
   include UserRole
   include Customize
+  include Organizable
 
   respond_to :json
 
@@ -16,6 +17,7 @@ class Api::BaseController < ActionController::API
   rescue_from TypeError, with: :render_unmatched_bundle_id_serror
   rescue_from ActiveRecord::RecordNotFound, with: :render_not_found_entity_response
   rescue_from ActiveRecord::RecordInvalid, with: :record_invalid
+  rescue_from ActiveRecord::RecordNotDestroyed, with: :record_invalid
   rescue_from ActionCable::Connection::Authorization::UnauthorizedError,
               with: :render_unauthorized_user_key
   rescue_from ActiveRecord::RecordNotSaved, ArgumentError, NoMethodError,

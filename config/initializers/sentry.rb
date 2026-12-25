@@ -43,8 +43,13 @@ if !ActiveModel::Type::Boolean.new.cast(ENV['ZEALOT_SENTRY_DISABLE'] || false)
       'Errno::ENOSPC',
     ]
 
+    bot_user_agent_regex = /bot|spider|crawl|scanner/i
     default_trace_rate = ENV.fetch('ZEALOT_SENTRY_TRACES_SAMPLE_RATE', '0.02').to_f
     config.traces_sampler = lambda do |sampling_context|
+      env = sampling_context[:env] || {}
+      user_agent = env['HTTP_USER_AGENT'].to_s
+      return 0.0 if user_agent.match?(bot_user_agent_regex)
+
       transaction_context = sampling_context[:transaction_context]
       name = transaction_context[:name] || ''
 
@@ -57,7 +62,13 @@ if !ActiveModel::Type::Boolean.new.cast(ENV['ZEALOT_SENTRY_DISABLE'] || false)
     config.before_send = lambda do |event, _hint|
       headers = event.request&.headers || {}
       user_agent = headers['User-Agent'] || headers['HTTP_USER_AGENT'] || ''
-      return nil if user_agent.match?(/bot|spider|crawl|scanner/i)
+      return nil if user_agent.match?(bot_user_agent_regex)
+
+      event
+    end
+
+    config.before_send_transaction = lambda do |event, _hint|
+      return nil if event.transaction.to_s.end_with?('#raise_not_found')
 
       event
     end

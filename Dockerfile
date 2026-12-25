@@ -9,10 +9,10 @@ ARG BUILD_PACKAGES="build-base libxml2 libxslt git"
 ARG DEV_PACKAGES="ruby-dev libffi-dev libxml2-dev libxslt-dev yaml-dev postgresql-dev nodejs npm pnpm zlib-dev imagemagick-dev libwebp-dev libpng-dev tiff-dev gcompat"
 ARG RUBY_PACKAGES="tzdata"
 
-ARG REPLACE_CHINA_MIRROR="true"
+ARG REPLACE_CHINA_MIRROR="false"
 ARG ORIGINAL_REPO_URL="dl-cdn.alpinelinux.org"
 ARG MIRROR_REPO_URL="mirrors.ustc.edu.cn"
-ARG RUBYGEMS_SOURCE="https://gems.ruby-china.com"
+ARG RUBYGEMS_SOURCE="https://mirrors.ustc.edu.cn/rubygems/"
 ARG NPM_REGISTRY="https://registry.npmmirror.com"
 ARG APP_ROOT="/app"
 
@@ -79,7 +79,7 @@ FROM ruby:${RUBY_VERSION}-alpine
 ARG REPLACE_CHINA_MIRROR="true"
 ARG ORIGINAL_REPO_URL="dl-cdn.alpinelinux.org"
 ARG MIRROR_REPO_URL="mirrors.ustc.edu.cn"
-ARG RUBYGEMS_SOURCE="https://gems.ruby-china.com/"
+ARG RUBYGEMS_SOURCE="https://mirrors.ustc.edu.cn/rubygems/"
 ARG PACKAGES="tzdata curl logrotate postgresql-client postgresql-dev imagemagick imagemagick-dev libwebp-dev libpng-dev tiff-dev openssl openssl-dev caddy gcompat xz"
 ARG APP_ROOT=/app
 ARG S6_OVERLAY_VERSION="3.2.3.2"

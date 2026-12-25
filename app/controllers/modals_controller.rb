@@ -1,6 +1,11 @@
 # frozen_string_literal: true
 
 class ModalsController < ApplicationController
+  # Help dialogs (certificate warning, install issue, sponsor) are triggered
+  # from public release pages and navigation, so they must render without a
+  # session even when guest mode is off.
+  skip_before_action :authenticate_tenant_user!
+
   before_action :available_only
   before_action :prepare_modal
 

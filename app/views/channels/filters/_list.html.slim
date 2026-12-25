@@ -1,3 +1,4 @@
+- can_destroy_releases = policy(channel).destroy_releases?
 - if releases.present?
   = form_with model: channel, url: destroy_releases_channel_path(channel), method: :delete, \
     data: { controller: 'bulk-operation' } do |f|
@@ -5,7 +6,7 @@
       table class="d-table"
         thead
           tr
-            - if current_user&.manage?(app: channel.app) && !channel.app.archived
+            - if can_destroy_releases && !channel.app.archived
               th class="w-1"
                 input type="checkbox" data-bulk-operation-target="checkboxAll"
             th = t('channels.show.version')
@@ -19,7 +20,7 @@
         tbody
           - releases.each_with_index do |release, index|
             tr
-              - if current_user&.manage?(app: channel.app) && !channel.app.archived
+              - if can_destroy_releases && !channel.app.archived
                 td
                   input [type="checkbox" name="channel[release_ids][]" value="#{release.id}"
                         data-bulk-operation-target="checkbox" data-action="bulk-operation#switchDeleteButton"]
@@ -43,9 +44,9 @@
                 div class="d-tooltip d-tooltip-left" data-tip=l(release.created_at, format: :nice)
                   span class="opacity-80" = time_ago_in_words(release.created_at)
 
-    - if @releases.total_pages > 1 || (current_user&.manage?(app: channel.app) && !channel.app.archived)
+    - if @releases.total_pages > 1 || (can_destroy_releases && !channel.app.archived)
       .card-footer class="pt-4 flex justify-between border-t border-base-300"
-        - if current_user&.manage?(app: channel.app)
+        - if can_destroy_releases
           button[
             type="submit" 
             class="d-btn d-btn-error d-tooltip d-tooltip-right" 

@@ -7,6 +7,9 @@
 - content_for :section_rightpanel do
   == render 'action_buttons', backup: @backup
 
-.space-y-5 
+.space-y-5
+  = turbo_stream_from @backup, :completed_jobs
+  = turbo_stream_from @backup, :inprocessing_jobs
+
   == render "job_completed", backup: @backup, backup_files: @backup_files
   == render "job_inprocess", backup: @backup, performing_jobs: @performing_jobs

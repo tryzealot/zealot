@@ -188,13 +188,13 @@ ja:
         description: iOS、Android、macOS、Windows、Linux アプリをアップロード
       versions:
         title: バージョンビルド一覧取得
-        description: 単一チャンネルのアップロード済みバージョンおよび下位バージョン一覧を照会
+        description: 単一チャンネルのアップロード済みバージョンおよびビルドバージョン一覧を照会
       version_exist:
         title: バージョンビルド存在確認
         description: |
           指定されたクエリによりリリースが存在するか確認します。以下の 2 組の組み合わせに対応しています:
 
-          - `bundle_id`、`release_version`、`build_verion`
+          - `bundle_id`、`release_version`、`build_version`
           - `bundle_id`、`git_commit`
       latest:
         title: 最新ビルド取得
@@ -311,7 +311,7 @@ ja:
           単一の iOS または Android デバッグファイルをダウンロードします。
 
           `channel_key` と `release_version` を必須条件とし、`build_version`
-          パラメータを渡さない場合、`order` を使用してソート条件に一致する最初のデバッグファイルアドレスを取得できます。ソート方法:
+          パラメータを渡さない場合、`order` を使用してソート条件に一致する最初のデバッグファイルの URL を取得できます。ソート方法:
 
           - `version`: 最新バージョン
           - `upload_date`: 最終アップロード日時

@@ -117,7 +117,7 @@
         "tags": [
           "アプリ"
         ],
-        "description": "指定されたクエリによりリリースが存在するか確認します。以下の 2 組の組み合わせに対応しています:\n\n- `bundle_id`、`release_version`、`build_verion`\n- `bundle_id`、`git_commit`\n",
+        "description": "指定されたクエリによりリリースが存在するか確認します。以下の 2 組の組み合わせに対応しています:\n\n- `bundle_id`、`release_version`、`build_version`\n- `bundle_id`、`git_commit`\n",
         "operationId": "versionExistApps",
         "parameters": [
           {
@@ -197,7 +197,7 @@
         "tags": [
           "アプリ"
         ],
-        "description": "単一チャンネルのアップロード済みバージョンおよび下位バージョン一覧を照会",
+        "description": "単一チャンネルのアップロード済みバージョンおよびビルドバージョン一覧を照会",
         "operationId": "listAppVersions",
         "parameters": [
           {
@@ -1090,7 +1090,7 @@
         "tags": [
           "デバッグファイル"
         ],
-        "description": "単一の iOS または Android デバッグファイルをダウンロードします。\n\n`channel_key` と `release_version` を必須条件とし、`build_version`\nパラメータを渡さない場合、`order` を使用してソート条件に一致する最初のデバッグファイルアドレスを取得できます。ソート方法:\n\n- `version`: 最新バージョン\n- `upload_date`: 最終アップロード日時\n",
+        "description": "単一の iOS または Android デバッグファイルをダウンロードします。\n\n`channel_key` と `release_version` を必須条件とし、`build_version`\nパラメータを渡さない場合、`order` を使用してソート条件に一致する最初のデバッグファイルの URL を取得できます。ソート方法:\n\n- `version`: 最新バージョン\n- `upload_date`: 最終アップロード日時\n",
         "operationId": "downloadDebugFiles",
         "parameters": [
           {
@@ -2866,7 +2866,6 @@
             "type": "string",
             "enum": [
               "member",
-              "developer",
               "admin"
             ],
             "example": "member"
@@ -3121,24 +3120,6 @@
           }
         }
       },
-      "CollaboratorOptions": {
-        "description": "アプリコラボレーターフォームデータ",
-        "type": "object",
-        "required": [
-          "role"
-        ],
-        "properties": {
-          "role": {
-            "type": "string",
-            "enum": [
-              "member",
-              "developer",
-              "admin"
-            ],
-            "description": "ロール名"
-          }
-        }
-      },
       "UserOptions": {
         "description": "ユーザーフォームデータ",
         "type": "object",
@@ -3323,10 +3304,9 @@
           },
           "role": {
             "type": "string",
-            "default": "user",
+            "default": "member",
             "enum": [
               "member",
-              "developer",
               "admin"
             ],
             "description": "ユーザーロール"
@@ -3356,6 +3336,24 @@
           "build_version": {
             "type": "string",
             "description": "ビルドバージョン（Android の ProGuard ファイルでは必須）"
+          }
+        }
+      },
+      "CollaboratorOptions": {
+        "description": "アプリコラボレーターフォームデータ",
+        "type": "object",
+        "required": [
+          "role"
+        ],
+        "properties": {
+          "role": {
+            "type": "string",
+            "enum": [
+              "member",
+              "developer",
+              "admin"
+            ],
+            "description": "ロール名"
           }
         }
       }

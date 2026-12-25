@@ -12,7 +12,6 @@ class Backup < ApplicationRecord
   validate :correct_schedule
 
   before_save :strip_enabled_apps
-  after_save :update_worker_scheduler
 
   before_destroy :remove_storage
 
@@ -20,8 +19,10 @@ class Backup < ApplicationRecord
     App.where(id: enabled_apps)
   end
 
-  def perform_job(user_id)
-    BackupJob.perform_later(id, user_id)
+  def perform_job(user_id, at: nil)
+    job = BackupJob
+    job = job.set(wait_until: at) unless at.nil?
+    job.perform_later(id, user_id)
   end
 
   def find_file(filename)
@@ -42,8 +43,7 @@ class Backup < ApplicationRecord
 
   def performing_jobs
     GoodJob::Job.unfinished
-      .where(job_class: 'BackupJob')
-      .where("serialized_params#>>'{arguments,0}' = ?", id.to_s)
+      .labeled("zealot_backup:#{id}")
       .order(created_at: :desc)
       .map { |good_job| performing_job(good_job) }
   end
@@ -64,21 +64,18 @@ class Backup < ApplicationRecord
 
   def remove_background_jobs(job_id = nil)
     status = ActiveJob::Status.get(job_id)
-    if status.present?
-      backup_file = status[:file]
-      destroy_directory(backup_file)
-      status.delete
-    end
-
     job = GoodJob::Job.find_by(id: job_id)
+    unfinished = job.present? && job.finished_at.blank?
+    running = unfinished && job.performed_at.present?
+
+    if status.present?
+      destroy_directory(status[:file]) if unfinished && status[:file].present?
+      status.delete unless running
+    end
     return unless job
 
-    if job.finished_at.blank?
-      begin
-        job.discard_job('Cancelled by admin')
-      rescue StandardError
-        job.force_discard_job('Cancelled by admin') rescue nil
-      end
+    if unfinished
+      discard_background_job(job, running: running)
     else
       job.destroy
     end
@@ -88,24 +85,21 @@ class Backup < ApplicationRecord
     @backup_path ||= Rails.root.join(Setting.backup[:path], key)
   end
 
-  def schedule_job
-    data = []
-    data << 'database' if enabled_database
-    data << "#{enabled_apps.size} apps" if enabled_apps
-
-    {
-      description: "Backup zealot #{data.join(' | ')} data",
-      cron: Fugit.parse(schedule).to_cron_s,
-      class:'BackupJob',
-      args: [ id ]
-    }
-  end
-
-  def schedule_key
-    @scheduler_key ||= "zealot_backup_#{key}".to_sym
-  end
-
   private
+
+  def discard_background_job(job, running:)
+    if running
+      job.force_discard_job('Cancelled by admin')
+    else
+      job.discard_job('Cancelled by admin')
+    end
+  rescue StandardError
+    begin
+      job.force_discard_job('Cancelled by admin')
+    rescue StandardError
+      nil
+    end
+  end
 
   def correct_schedule
     parser = Fugit.do_parse(self.schedule)
@@ -122,36 +116,5 @@ class Backup < ApplicationRecord
 
   def remove_storage
     FileUtils.rm_rf(backup_path)
-  end
-
-  def update_worker_scheduler
-    # FIXME: This class exists, must rename new one, may be SchedulerExt?
-    # code: lib/good_lib/good_job_ext.rb
-    #
-    # scheduler = GoodJob::Scheduler.new
-    # has_cron = scheduler.key?(schedule_key)
-    # return if has_cron && enabled
-
-    # if enabled
-    #   scheduler.add(schedule_key, schedule_job) unless has_cron
-    # else
-    #   scheduler.remove(schedule_key) if has_cron
-    # end
-
-    configuration = GoodJob.configuration
-    cron = configuration.cron
-    has_cron = cron.key?(schedule_key)
-    return if has_cron && enabled
-
-    if enabled && !has_cron
-      cron[schedule_key] = schedule_job
-    elsif !enabled && has_cron
-      cron.delete(schedule_key)
-    end
-
-    # NOTE: no needs
-    # capsule = GoodJob::Capsule.new(configuration: configuration)
-    # GoodJob.capsule = capsule
-    # capsule.restart
   end
 end

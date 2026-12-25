@@ -4,7 +4,7 @@
     == render 'activity', app: app, scheme: scheme, channel: channel, releases: releases
     == render 'metadata', app: app, scheme: scheme, channel: channel
 
-    - if current_user&.manage?(app: app)
+    - if policy(app).edit?
       == render 'web_hooks', channel: channel
 
   div class="md:col-span-4 space-y-6"

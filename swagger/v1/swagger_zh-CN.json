@@ -2866,7 +2866,6 @@
             "type": "string",
             "enum": [
               "member",
-              "developer",
               "admin"
             ],
             "example": "member"
@@ -3121,24 +3120,6 @@
           }
         }
       },
-      "CollaboratorOptions": {
-        "description": "应用成员表单字段结构",
-        "type": "object",
-        "required": [
-          "role"
-        ],
-        "properties": {
-          "role": {
-            "type": "string",
-            "enum": [
-              "member",
-              "developer",
-              "admin"
-            ],
-            "description": "应用内成员权限"
-          }
-        }
-      },
       "UserOptions": {
         "description": "用户表单字段结构",
         "type": "object",
@@ -3323,10 +3304,9 @@
           },
           "role": {
             "type": "string",
-            "default": "user",
+            "default": "member",
             "enum": [
               "member",
-              "developer",
               "admin"
             ],
             "description": "用户权限"
@@ -3356,6 +3336,24 @@
           "build_version": {
             "type": "string",
             "description": "内部版本号 （Android 类型需要填写）"
+          }
+        }
+      },
+      "CollaboratorOptions": {
+        "description": "应用成员表单字段结构",
+        "type": "object",
+        "required": [
+          "role"
+        ],
+        "properties": {
+          "role": {
+            "type": "string",
+            "enum": [
+              "member",
+              "developer",
+              "admin"
+            ],
+            "description": "应用内成员权限"
           }
         }
       }

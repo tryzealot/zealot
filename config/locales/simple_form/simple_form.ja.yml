@@ -33,7 +33,7 @@ ja:
         file: アプリファイル
       collaborator:
         user: ユーザー
-        role: 権限
+        role: ロール
       scheme:
         name: スキーム名
         new_build_callout: 新規ビルド通知バナー

@@ -2866,7 +2866,6 @@
             "type": "string",
             "enum": [
               "member",
-              "developer",
               "admin"
             ],
             "example": "member"
@@ -3121,24 +3120,6 @@
           }
         }
       },
-      "CollaboratorOptions": {
-        "description": "App's collaborator form data",
-        "type": "object",
-        "required": [
-          "role"
-        ],
-        "properties": {
-          "role": {
-            "type": "string",
-            "enum": [
-              "member",
-              "developer",
-              "admin"
-            ],
-            "description": "Role name"
-          }
-        }
-      },
       "UserOptions": {
         "description": "User form data",
         "type": "object",
@@ -3323,10 +3304,9 @@
           },
           "role": {
             "type": "string",
-            "default": "user",
+            "default": "member",
             "enum": [
               "member",
-              "developer",
               "admin"
             ],
             "description": "User role"
@@ -3356,6 +3336,24 @@
           "build_version": {
             "type": "string",
             "description": "Build version (requires if Android's Proguard file)"
+          }
+        }
+      },
+      "CollaboratorOptions": {
+        "description": "App's collaborator form data",
+        "type": "object",
+        "required": [
+          "role"
+        ],
+        "properties": {
+          "role": {
+            "type": "string",
+            "enum": [
+              "member",
+              "developer",
+              "admin"
+            ],
+            "description": "Role name"
           }
         }
       }

@@ -56,21 +56,19 @@ class Channel < ApplicationRecord
   # 2. Or from newer versions to comapre and return
   # *) Given version always convert semver styled value
   def find_since_version(bundle_id, release_version, build_version)
-    current_release = releases.select(:id).find_by(
-      bundle_id: bundle_id,
+    release_scope = releases
+    release_scope = release_scope.where(bundle_id: bundle_id) if bundle_id.present?
+
+    current_release = release_scope.select(:id).find_by(
       release_version: release_version,
       build_version: build_version
     )
 
     prepared_releases = if current_release
-      releases.where('id > ?', current_release.id).order(id: :desc)
+      release_scope.where('id > ?', current_release.id).order(id: :desc)
     else
       newer_versions = release_versions.select { |version| ge_version(version, release_version) }
-      releases.where(
-          bundle_id: bundle_id,
-          release_version: newer_versions,
-        )
-        .order(id: :desc)
+      release_scope.where(release_version: newer_versions).order(id: :desc)
     end
 
     prepared_releases.select { |release|

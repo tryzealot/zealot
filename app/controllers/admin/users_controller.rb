@@ -59,7 +59,11 @@ class Admin::UsersController < ApplicationController
     end
     authorize @user
 
-    @user.destroy
+    unless @user.destroy
+      return redirect_to admin_users_path, status: :see_other,
+        alert: @user.errors.full_messages.to_sentence
+    end
+
     notice = t('activerecord.success.destroy', key: t('admin.users.title'))
     redirect_to admin_users_path, status: :see_other, notice: notice
   end
@@ -109,6 +113,6 @@ class Admin::UsersController < ApplicationController
   end
 
   def user_params
-    params.require(:user).permit(:username, :email, :password, :role, :locale, :appearance, :timezone)
+    params.require(:user).permit(:username, :email, :password, :system_admin, :locale, :appearance, :timezone)
   end
 end

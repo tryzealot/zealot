@@ -11,6 +11,7 @@ cache/*
 # rails
 log
 tmp
+storage/*
 doc
 spec
 db/*.sqlite3
@@ -20,6 +21,8 @@ public/packs/*
 public/uploads/*
 public/system/*
 vendor/bundle/*
+vendor/lib/*
+Gemfile.pro
 node_modules/*
 config/master*.key
 config/credentials.yml*

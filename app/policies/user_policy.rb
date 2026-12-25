@@ -3,23 +3,23 @@
 class UserPolicy < ApplicationPolicy
 
   def index?
-    admin?
+    system_admin?
   end
 
   def show?
-    admin?
+    system_admin?
   end
 
   def create?
-    admin?
+    system_admin?
   end
 
   def update?
-    admin?
+    system_admin?
   end
 
   def destroy?
-    admin?
+    system_admin?
   end
 
   def me?
@@ -27,19 +27,19 @@ class UserPolicy < ApplicationPolicy
   end
 
   def search?
-    admin?
+    system_admin?
   end
 
   def lock?
-    admin?
+    system_admin?
   end
 
   def unlock?
-    admin?
+    system_admin?
   end
 
   def resend_confirmation?
-    admin?
+    system_admin?
   end
   class Scope < Scope
     def resolve

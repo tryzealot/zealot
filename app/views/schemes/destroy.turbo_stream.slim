@@ -1,5 +1,6 @@
 = turbo_stream.append :notifications, partial: 'layouts/notifications'
 = turbo_stream.remove dom_id(@scheme, :app)
+= turbo_stream.replace dom_id(@app, :sidebar_schemes), partial: 'shared/sidebar/schemes', locals: { app: @app }
 
 - if @app.schemes.count.zero?
   = turbo_stream.replace :schemes, partial: 'apps/empty_scheme', locals: { app: @app }

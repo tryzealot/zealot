@@ -3,6 +3,7 @@
 class Releases::QrcodeController < ApplicationController
   include Qrcode
 
+  skip_before_action :authenticate_tenant_user!
   before_action :set_release
 
   # Show the QR code for the release

@@ -14,9 +14,9 @@ class Api::AppsController < Api::BaseController
     render json: @apps, each_serializer: Api::AppSerializer, include: 'schemes.channels'
   end
 
-  # GET /api/apps/arquived
+  # GET /api/apps/archived
   def archived
-    @apps = manage_user? ? App.archived : current_user.apps.archived
+    @apps = scoped_apps(App.archived)
     @apps.present? ? authorize(@apps.first) : skip_authorization
 
     render json: @apps, each_serializer: Api::AppSerializer, include: 'schemes.channels'
@@ -25,7 +25,7 @@ class Api::AppsController < Api::BaseController
   # GET /api/apps/:id
   def show
     relationship = ['schemes.channels']
-    relationship << 'collaborators' if manage_user?(app: @app)
+    relationship << 'collaborators' if policy(@app).update?
 
     render json: @app, serializer: Api::AppSerializer, include: relationship
   end
@@ -33,6 +33,9 @@ class Api::AppsController < Api::BaseController
   # POST /api/apps
   def create
     @app = App.new(app_params)
+    if @app.respond_to?(:organization_id=) && current_org.respond_to?(:persisted?) && current_org.persisted?
+      @app.organization_id = current_org.id
+    end
     authorize @app
 
     @app.save!
@@ -52,24 +55,43 @@ class Api::AppsController < Api::BaseController
   # DELETE /api/apps/:id
   def destroy
     @app.destroy!
-    render json: { mesage: 'OK' }
+    render json: { message: 'OK' }
   end
 
   protected
 
   def app_scopes
-    case params[:scope]
+    base = case params[:scope]
     when 'archived'
-      manage_user? ? App.archived : current_user.apps.archived
+      App.archived
     when 'active'
-      manage_user? ? App.active : current_user.apps.active
+      App.active
     else
-      manage_user? ? App.all : current_user.apps.all
+      App.all
     end
+    scoped_apps(base)
+  end
+
+  def scoped_apps(base)
+    scope = if policy(App).manage? || organization_role_present?
+              base
+            elsif current_user.respond_to?(:apps)
+              base.merge(current_user.apps)
+            else
+              App.none
+            end
+    org_scope(scope)
+  end
+
+  def organization_role_present?
+    Zealot::Resolvers::RoleResolver.organization_role(
+      user: current_user,
+      organization: current_org
+    ).present?
   end
 
   def set_app
-    @app = App.find(params[:id])
+    @app = org_scope(App).find(params[:id])
     authorize @app
   end
 
