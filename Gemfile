@@ -48,12 +48,6 @@ gem 'mini_magick', '~> 5.4'
 # `bundle install` runs fail on Ruby 4.0 (ostruct is no longer a default gem).
 gem 'rake', '~> 13.2'
 gem 'rails-settings-cached', '~> 2.10.0'
-pro_gemfile = File.expand_path('Gemfile.pro', __dir__)
-if File.exist?(pro_gemfile)
-  eval_gemfile pro_gemfile
-else
-  gem 'app-info', '~> 3.4.1'
-end
 gem 'faraday', '~> 2.16.0'
 gem 'rqrcode', '~> 3.2.0'
 
@@ -134,4 +128,12 @@ group :development, :test do
 
   gem 'rspec-rails'
   gem 'rswag-specs'
+end
+
+# Load the pro Gemfile if it exists, otherwise use the default app-info gem
+pro_gemfile = File.expand_path('Gemfile.pro', __dir__)
+if File.exist?(pro_gemfile)
+  eval_gemfile pro_gemfile
+else
+  gem 'app-info', '~> 3.4.2'
 end

@@ -90,14 +90,14 @@ GEM
     addressable (2.10.0)
       public_suffix (>= 2.0.2, < 8.0)
     aes_key_wrap (1.1.0)
-    android_parser (2.7.1)
+    android_parser (2.8.0)
       rexml (> 3.0)
       rubyzip (>= 3.4.0)
     anonymous_loader (0.1.5)
       version_gem (~> 1.1, >= 1.1.17)
-    app-info (3.4.1)
+    app-info (3.4.2)
       CFPropertyList (>= 2.3.4, < 3.1.0)
-      android_parser (>= 2.7.1, < 3.0)
+      android_parser (>= 2.8.0, < 3.0)
       base64 (~> 0.2.0)
       google-protobuf (>= 4.27.5, < 5.0.0)
       icns (~> 0.2.0)
@@ -737,7 +737,7 @@ PLATFORMS
 DEPENDENCIES
   active_model_serializers (~> 0.10.16)
   activejob-status (~> 1.0.2)
-  app-info (~> 3.4.1)
+  app-info (~> 3.4.2)
   awesome_print
   better_errors
   binding_of_caller
