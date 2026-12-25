@@ -33,7 +33,7 @@ class Api::BaseController < ActionController::API
     raise ActionCable::Connection::Authorization::UnauthorizedError, t('api.unauthorized_token') unless @current_user
 
     Current.user = @current_user
-    Current.organization ||= current_org
+    Current.organization = resolve_organization
   end
 
   def validate_channel_key

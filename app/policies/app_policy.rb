@@ -59,12 +59,6 @@ class AppPolicy < ApplicationPolicy
 
   private
 
-  def record_in_org?
-    return true unless org&.respond_to?(:persisted?) && org.persisted? && record.respond_to?(:organization_id)
-
-    record.organization_id == org.id
-  end
-
   def app_user?
     return true if guest_mode?
     return true if admin?

@@ -154,9 +154,9 @@ class UdidController < ApplicationController
   end
 
   def authorize_device_registration!
+    authorize Device, :create?
     apple_key = AppleKey.find(device_params[:apple_keys])
     authorize apple_key, :update?
-    authorize Device, :create?
     apple_key
   end
 

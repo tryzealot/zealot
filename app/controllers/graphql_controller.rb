@@ -2,7 +2,7 @@
 
 class GraphqlController < ApplicationController
   skip_before_action :authenticate_tenant_user!
-  skip_before_action :verify_authenticity_token
+  skip_before_action :verify_authenticity_token, only: :execute
   prepend_before_action :validate_bearer_token!
 
   def execute

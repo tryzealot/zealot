@@ -57,7 +57,7 @@ class Metadatum < ApplicationRecord
   private
 
   def ownership_cannot_be_overwritten
-    attrs = %i[user_id app_id]
+    attrs = %i[user_id app_id release_id]
     attrs << :organization_id if has_attribute?(:organization_id)
 
     attrs.each do |attr|
