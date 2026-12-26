@@ -2,66 +2,80 @@
 
 class AppPolicy < ApplicationPolicy
   def index?
-    app_user?
+    user_signed_in_or_guest_mode?
   end
 
   def show?
-    app_user?
+    record_in_org? && app_user?
   end
 
   def create?
-    any_manage?
+    manage? || member_can_create_apps?
+  end
+
+  # `AppsController#new` authorizes with Pundit's `new?`, so it shares the
+  # create rule instead of falling back to `manage?`.
+  def new?
+    create?
   end
 
   def edit?
-    any_manage?
+    record_in_org? && manage?
   end
 
   def update?
-    any_manage?
+    record_in_org? && manage?
   end
 
   def destroy?
-    any_manage?
+    record_in_org? && admin?
   end
 
   def new_owner?
-    admin? || app_owner?
+    record_in_org? && admin?
   end
 
   def update_owner?
-    admin? || app_owner?
+    record_in_org? && admin?
   end
 
   def archive?
-    any_manage?
+    record_in_org? && admin?
   end
 
   def archived?
-    any_manage?
+    record_in_org? && admin?
   end
 
   def unarchive?
-    any_manage?
+    record_in_org? && admin?
   end
 
   class Scope < Scope
     def resolve
-      scope.all
+      org_scope
     end
   end
 
   private
 
   def app_user?
-    guest_mode? || any_manage? || app_collaborator?(user, record)
+    return true if guest_mode?
+    return true if admin?
+    return true if manage?
+    return true if app_collaborator?
+    return true if organization_role_present?
+
+    false
   end
 
-  def any_manage?
-    manage? || manage?(app: record)
-  end
+  def member_can_create_apps?
+    return false unless member?
+    # Pro's matrix keeps an organization `member` read-only. Detect the
+    # organization-derived role rather than only `Current.role`, because the
+    # API leaves `Current.role` unset and falls back to the membership row.
+    return false if Zealot::Resolvers::RoleResolver.organization_role(user: user, organization: org).present?
 
-  def app_owner?
-    app_collaborator?(user, record, role: 'owner', exclude: true)
+    Setting.members_can_create_apps
   end
 end

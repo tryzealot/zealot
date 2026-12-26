@@ -7,16 +7,18 @@ on:
       - ".devcontainer"
       - ".vscode"
       - "LICENSE"
-      - "Procfile*"
       - "*.yaml"
       - "*.yml"
+
+permissions:
+  contents: read
 
 jobs:
   test:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
-        uses: actions/checkout@v6
+        uses: actions/checkout@v7
 
       - name: Set up QEMU
         uses: docker/setup-qemu-action@v4
@@ -47,3 +49,5 @@ jobs:
             REPLACE_CHINA_MIRROR=false
             VCS_REF=${{ github.sha }}
             BUILD_DATE=${{ steps.build_date.outputs.BUILD_DATE_TAG }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max

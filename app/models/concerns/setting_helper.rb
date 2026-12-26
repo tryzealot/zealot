@@ -30,6 +30,51 @@ module SettingHelper
       }
     end
 
+    def builtin_light_themes
+      %w[
+        light
+        cupcake
+        bumblebee
+        emerald
+        corporate
+        retro
+        cyberpunk
+        valentine
+        garden
+        lofi
+        pastel
+        fantasy
+        wireframe
+        cmyk
+        autumn
+        acid
+        lemonade
+        winter
+        nord
+        caramellatte
+        silk
+      ]
+    end
+
+    def builtin_dark_themes
+     %w[
+        dark
+        synthwave
+        halloween
+        forest
+        aqua
+        black
+        luxury
+        dracula
+        business
+        night
+        coffee
+        dim
+        sunset
+        abyss
+      ]
+    end
+
     def builtin_install_limited
       [ 'MicroMessenger', 'DingTalk' ]
     end
@@ -95,6 +140,21 @@ module SettingHelper
 
     def repo_url
       REPO_URL
+    end
+
+    def sensitive_key?(key)
+      return false if key.blank? || key.to_s == 'token_expiry_in_minutes'
+
+      name = key.to_s
+      probe = 'setting-sensitive-probe'
+      filter = ActiveSupport::ParameterFilter.new(Rails.application.config.filter_parameters)
+      filter.filter(name => probe)[name] != probe
+    end
+
+    def sensitive_hash?(data)
+      return false unless data.is_a?(Hash)
+
+      data.keys.any? { |key| sensitive_key?(key) }
     end
 
     def default_domain

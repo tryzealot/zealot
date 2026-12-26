@@ -1,30 +1,30 @@
-= turbo_frame_tag app, class: 'col-md-3' do
-  .card.widget-app
-    .actions
-      - if current_user&.manage?(app: @app)
-        - if app.archived 
-          = button_link_to '', archived_app_path(app), 'history', \
-            class: 'btn-outline btn-icon btn-sm', title: t('apps.show.unarchive_app'), \
-            data: { toggle: :tooltip, turbo_method: :delete, turbo_confirm: "#{t('apps.messages.confirm.unarchive_app', name: app.name)}" }
-        - else
-          = button_link_to '', archived_app_path(app), 'archive', \
-            class: 'btn-outline btn-icon btn-sm', title: t('apps.show.archive_app'), \
-            data: { toggle: :tooltip, turbo_method: :put, turbo_confirm: "#{t('apps.messages.confirm.archive_app', name: app.name)}" }
+= turbo_frame_tag dom_id(app, :user) do
+  li class="d-list-row items-center hover:bg-base-200"
+    .flex-shrink-0
+      = link_to app_path(app), data: { turbo_frame: '_top' } do
+        = app_icon(app.recently_release)
+    div class="min-w-0"
+      div class="flex items-center gap-2"
+        = link_to app.name, app_path(app), class: 'min-w-0 truncate text-lg font-bold', title: app.name, data: { turbo_frame: '_top' }
+        - if @scope == 'all' && app.archived
+          small class="d-badge d-badge-sm d-badge-warning shrink-0" = t('apps.show.archived')
+        - if policy(app).archive?
+          div class="ml-auto shrink-0"
+            - if app.archived
+              = button_link_to '', archived_app_path(app, scope: @scope, search: params[:search], sort: @sort), 'history', \
+                class: 'd-btn d-btn-square d-btn-ghost d-btn-sm d-tooltip d-tooltip-left', \
+                data: { tip: t('apps.show.unarchive_app'), turbo_method: :delete, turbo_confirm: "#{t('apps.messages.confirm.unarchive_app', name: app.name)}" }
+            - else
+              = button_link_to '', archived_app_path(app, scope: @scope, search: params[:search], sort: @sort), 'archive', \
+                class: 'd-btn d-btn-square d-btn-ghost d-btn-sm d-tooltip d-tooltip-left', \
+                data: { tip: t('apps.show.archive_app'), turbo_method: :put, turbo_confirm: "#{t('apps.messages.confirm.archive_app', name: app.name)}" }
 
-    .card-body.p-0
-      .text-center.mt-3
-        = link_to app_icon(app.recently_release, class: 'app-icon shadow-sm rounded-circle'), app_path(app), data: { turbo: false }
-      h3.profile-username.text-center
-        = link_to app.name, app_path(app), data: { turbo: false }
-      p.created-time.text-muted.text-center title="#{l(app.created_at, format: :nice)}" data-bs-toggle="tooltip" data-bs-custom-class="default-tooltip" data-bs-placement="bottom"
-        = t('apps.index.created_at', time: time_ago_in_words(app.created_at))
-      .d-flex.flex-column.pt-2
-        .border-top.py-2.px-3
-          b = t('apps.index.schemes')
-          span.float-end = app.total_schemes
-        .border-top.py-2.px-3
-          b = t('apps.index.channels')
-          span.float-end = app.total_channels
-        .border-top.py-2.px-3
-          b = t('apps.index.uploads')
-          span.float-end = app.total_releases
+      div class="mt-1 flex flex-wrap items-center gap-x-2 text-xs text-base-content/60 sm:text-sm"
+        span class="d-tooltip md:d-tooltip-right whitespace-nowrap" data-tip=l(app.created_at, format: :nice)
+          = t('apps.index.created_at', time: time_ago_in_words(app.created_at))
+        span class="text-base-content/30" = '·'
+        span class="whitespace-nowrap" = "#{app.total_schemes} #{t('apps.index.schemes')}"
+        span class="text-base-content/30" = '·'
+        span class="whitespace-nowrap" = "#{app.total_channels} #{t('apps.index.channels')}"
+        span class="text-base-content/30" = '·'
+        span class="whitespace-nowrap" = "#{app.total_releases} #{t('apps.index.uploads')}"

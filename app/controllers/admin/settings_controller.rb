@@ -2,7 +2,6 @@
 
 class Admin::SettingsController < ApplicationController
   before_action :set_setting, only: %i[ edit update destroy ]
-  before_action :verify_editable_setting, only: %i[ edit destroy ]
   after_action :clear_cache_value, only: %i[ update destroy ]
 
   def index
@@ -68,19 +67,11 @@ class Admin::SettingsController < ApplicationController
   end
 
   def setting_param
-    params[:setting].permit!
+    params.require(:setting).permit(:value, :type)
   end
 
   def clear_cache_value
     Rails.cache.delete(@setting.var)
     Rails.cache.delete('preset_schemes')
-  end
-
-  def verify_editable_setting
-    readonly = @setting.readonly? === true
-    demo_guest_with_secure_key = helpers.secure_key?(@setting.value)
-    if readonly || demo_guest_with_secure_key
-      raise Pundit::NotAuthorizedError.new({ query: :edit, record: @setting})
-    end
   end
 end

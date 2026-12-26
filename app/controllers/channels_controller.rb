@@ -3,17 +3,13 @@
 class ChannelsController < ApplicationController
   include AppArchived
 
-  before_action :authenticate_user! unless Setting.guest_mode
   before_action :set_scheme, except: %i[show destroy_releases]
   before_action :set_channel, only: %i[show edit update destroy]
 
   def show
-    @web_hook = @channel.web_hooks.new
-    @releases = @channel.releases
-                        .page(params.fetch(:page, 1))
-                        .per(params.fetch(:per_page, Setting.per_page))
-                        .order(id: :desc)
-    @versions = @channel.release_versions(5)
+    per_page = params.fetch(:per_page, Setting.per_page).to_i
+    page = params.fetch(:page, 1).to_i
+    @releases = @channel.recently_releases(per_page, page: page)
   end
 
   def new
@@ -53,6 +49,9 @@ class ChannelsController < ApplicationController
     raise_if_app_archived!(@scheme.app)
 
     @channel.update(channel_params)
+
+    # Re-fetch to get any changes made by callbacks
+    @title = @channel.app_name
     notice = t('activerecord.success.update', key: "#{@channel.scheme.name} #{@channel.name} #{t('channels.title')}")
     flash.now[:notice] = notice
     respond_to do |format|
@@ -74,7 +73,7 @@ class ChannelsController < ApplicationController
   end
 
   def destroy_releases
-    channel = Channel.friendly.find(params[:name] || params[:id])
+    channel = org_scope(Channel).friendly.find(params[:name] || params[:id])
     authorize channel
 
     raise_if_app_archived!(channel.app)
@@ -92,11 +91,11 @@ class ChannelsController < ApplicationController
   protected
 
   def set_scheme
-    @scheme = Scheme.find(params[:scheme_id])
+    @scheme = org_scope(Scheme).find(params[:scheme_id])
   end
 
   def set_channel
-    @channel = Channel.friendly.find(params[:id] || params[:channel])
+    @channel = org_scope(Channel).friendly.find(params[:id] || params[:channel])
     authorize @channel
 
     @app = @channel.scheme.app
@@ -106,7 +105,7 @@ class ChannelsController < ApplicationController
 
   def channel_params
     params.require(:channel).permit(
-      :scheme_id, :name, :device_type, :bundle_id,
+      :name, :device_type, :bundle_id,
       :slug, :password, :git_url, :download_filename_type
     )
   end

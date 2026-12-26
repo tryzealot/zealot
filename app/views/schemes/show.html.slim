@@ -1,0 +1,8 @@
+- content_for :title do
+  = "#{@scheme.name} · #{@title}"
+
+- content_for :section_title do
+  = @scheme.name
+
+#schemes class="grid grid-cols-1 gap-4 mb-4 items-start"
+  == render 'apps/scheme', scheme: @scheme, app: @app

@@ -1,22 +1,58 @@
 # frozen_string_literal: true
 
 module TeardownHelper # rubocop:disable Metrics/ModuleLength
-  def teardown_owner?(metadata)
-    return false unless current_user
-    return true if current_user.manage?
+  # The teardown list and its records are reachable both globally and inside an
+  # app, so the target depends on where the page was opened.
+  def teardowns_index_path(app: nil)
+    app ? app_teardowns_path(app) : teardowns_path
+  end
 
-    metadata.user == current_user
+  def teardown_path_for(metadata, app: nil)
+    app ? app_teardown_path(app, metadata) : teardown_path(metadata)
+  end
+
+  # True when the visitor may delete this teardown: the uploader, a holder of a
+  # write grant on its app, or a System Admin. This is the Pundit destroy rule,
+  # so a legacy global `developer` role no longer authorizes the control.
+  def teardown_deletable?(metadata)
+    return false unless current_user
+
+    policy(metadata).destroy?
   end
 
   def android_v1_signature?(certificates)
     !certificates.any? { |cert| cert.key?('scheme') }
   end
 
+  # Signatures stored before app-info 3.4.0 only carry scheme, verified and
+  # certificates, so the availability falls back to the certificates presence.
+  def signature_available?(signature)
+    return signature['available'] unless signature['available'].nil?
+
+    signature['certificates'].present?
+  end
+
+  def signature_state(signature)
+    return :not_found unless signature_available?(signature)
+    return :unsupported if signature['scheme'].to_i == 1
+    return :verified if signature['verified'] == true
+
+    :invalid
+  end
+
+  def signature_state_class(state)
+    case state
+    when :verified then 'text-success'
+    when :invalid then 'text-error'
+    else 'text-warning'
+    end
+  end
+
   def certificate_name(dn)
     dn.map { |k, v| "#{k}=#{v}" }.join(', ')
   end
 
-  def expired_date_tips(expired_date, colorful: true, prefix: nil)
+  def expired_date_tips(expired_date, colorful: true, tooltip_position: nil)
     time = Time.parse(expired_date)
     duration = ActiveSupport::Duration.build(time - Time.now)
     time_in_words = distance_of_time_in_words(time, Time.now)
@@ -25,16 +61,24 @@ module TeardownHelper # rubocop:disable Metrics/ModuleLength
     message = t('teardowns.show.expired_in', time: time_in_words)
 
     if duration.value < 0
-      style_name = 'text-danger'
+      style_name = 'text-error'
       message = t('teardowns.show.already_expired', time: time_in_words)
     elsif duration.value == 0
-      style_name = 'text-danger'
+      style_name = 'text-error'
       message = t('teardowns.show.expired')
     else
       style_name = (duration.value <= 3.months.to_i) ? 'text-warning' : 'text-success'
     end
 
-    content_tag(:span, "#{prefix}#{message}", class: colorful ? [style_name, 'fw-bolder'] : [])
+    tooltip = ['d-tooltip', tooltip_position ? "d-tooltip-#{tooltip_position}" : nil].compact
+    tip = t('releases.show.certificate_expired_date', date: l(Time.zone.parse(expired_date), format: :nice))
+
+    options = {
+      class: colorful ? tooltip.concat([style_name, 'font-bold']) : tooltip,
+      data: { tip: tip }
+    }
+
+    content_tag(:span, message, **options)
   end
 
   def android_version_info(api_version)

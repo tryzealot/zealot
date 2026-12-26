@@ -2,27 +2,33 @@
 
 class SettingPolicy < ApplicationPolicy
   def show?
-    admin?
+    system_admin?
   end
 
   def create?
-    admin?
+    system_admin?
   end
 
   def new?
-    admin?
+    system_admin?
   end
 
   def update?
-    admin?
+    system_admin? && editable_record?
   end
 
   def edit?
-    admin?
+    system_admin? && editable_record?
   end
 
   def destroy?
-    admin?
+    system_admin? && editable_record?
+  end
+
+  private
+
+  def editable_record?
+    !record.respond_to?(:editable?) || record.editable?
   end
 
 

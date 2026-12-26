@@ -6,6 +6,13 @@
 :80
 root * /{$ZEALOT_PATH:app}/public
 encode zstd gzip
+
+@protected {
+	path /uploads/* /backup/*
+	not path_regexp ^/uploads/apps/.+/icons/
+}
+respond @protected 404
+
 file_server
 log {
 	output file /{$ZEALOT_PATH:app}/log/caddy.log {
@@ -25,17 +32,15 @@ log {
 reverse_proxy @zealot {
 	to localhost:3000
 
-	# health_uri /api/health
-	# health_interval 2s
-	# health_timeout 10s
-
 	header_up X-Forwarded-Proto https
+	header_up X-Accel-Mapping "/{$ZEALOT_PATH:app}/public/=/ "
 
 	@accel header X-Accel-Redirect *
 	handle_response @accel {
 		rewrite * {http.reverse_proxy.header.X-Accel-Redirect}
 		rewrite * {rp.header.X-Accel-Redirect}
-		method  * GET
+		header +X-Accel-Buffering "no"
+		method * GET
 		file_server
 	}
 }
@@ -55,9 +60,15 @@ handle_errors {
 	# }
 
 	# show loading page if backend is down
-	@backend_down `{err.message}.contains("connect: connection refused") && {http.request.header.Accept}.matches(".*text/html.*")`
+	@backend_down `{err.message}.contains("connect: connection refused") && {http.request.method}.matches("GET|HEAD") && {http.request.header.Accept}.matches(".*text/html.*")`
 	handle @backend_down {
 		rewrite * /loading.html
+		header {
+			Cache-Control "no-store, max-age=0, must-revalidate"
+			Pragma "no-cache"
+			Retry-After "3"
+			X-Robots-Tag "noindex, nofollow"
+		}
 		file_server {
 			status 200
 		}
@@ -66,6 +77,11 @@ handle_errors {
 	@5xx `{err.status_code} >= 500 && {err.status_code} < 600`
 	handle @5xx {
 		rewrite * /errors/{err.status_code}.html
+		header {
+			Cache-Control "no-store, max-age=0, must-revalidate"
+			Pragma "no-cache"
+			X-Robots-Tag "noindex, nofollow"
+		}
 		file_server
 	}
 }

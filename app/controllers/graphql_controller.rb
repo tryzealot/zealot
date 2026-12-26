@@ -1,7 +1,9 @@
 # frozen_string_literal: true
 
 class GraphqlController < ApplicationController
-  before_action :validate_bearer_token!
+  skip_before_action :authenticate_tenant_user!
+  skip_before_action :verify_authenticity_token, only: :execute
+  prepend_before_action :validate_bearer_token!
 
   def execute
     variables = prepare_variables(params[:variables])
@@ -9,6 +11,7 @@ class GraphqlController < ApplicationController
     operation_name = params[:operationName]
     context = {
       current_user: current_user,
+      current_org: current_org,
     }
     result = ZealotSchema.execute(query, variables: variables, context: context, operation_name: operation_name)
     render json: result

@@ -10,22 +10,41 @@ module AppsHelper
   end
 
   def app_scheme_columns(schemes_total)
-    case schemes_total
-    when 1 then 12
-    when 2 then 6
-    else 4
+    md_cols = schemes_total >= 2 ? 2 : 1
+    lg_cols = schemes_total >= 4 ? 3 : schemes_total
+    xl_cols = schemes_total >= 4 ? 4 : schemes_total
+
+    "grid grid-cols-1 md:grid-cols-#{md_cols} lg:grid-cols-#{lg_cols} xl:grid-cols-#{xl_cols}"
+  end
+
+  # Archived apps have their own URL, so a link to that collection keeps the
+  # path a visitor and the sidebar can both recognise. Every other scope stays
+  # a query on the app list.
+  def app_list_path(scope: nil, **options)
+    scope.to_s == 'archived' ? archived_apps_path(**options) : apps_path(scope: scope, **options)
+  end
+
+
+  APP_DEFAULT_ICON = 'images/zealot-icon.png'
+  def app_icon_tag(release, **options)
+    if release&.icon && release.icon.file && release.icon.file.exists?
+      image_tag release.icon_url, **options
+    else
+      vite_image_tag APP_DEFAULT_ICON, **options
     end
   end
 
+  APP_ICON_CLASS = ['app-icon']
   def app_icon(release, options = {})
+    images_class = options.delete(:class).to_s.split(' ')
+    images_class = (APP_ICON_CLASS + images_class).uniq
     unless release&.icon && release.icon.file && release.icon.file.exists?
-      return image_tag('zealot-icon.png', **options)
+      options[:class] = images_class.push('app-empty-icon').join(' ')
+      return vite_image_tag APP_DEFAULT_ICON, **options
     end
-
-    options[:data] ||= {}
-    options[:data][:release_id] ||= release.id
-    options[:data][:channel_id] ||= release.channel.slug
-    image_tag(release.icon_url, **options)
+    
+    options[:class] = images_class.join(' ')
+    image_tag release.icon_url, **options
   end
 
   def native_codes(release)
@@ -71,7 +90,7 @@ module AppsHelper
       link_to(
         branch,
         friendly_channel_branches_path(release.channel, name: branch),
-        data: { turbo: false }
+        data: { turbo_frame: '_top' }
       )
     end
   end
@@ -82,7 +101,11 @@ module AppsHelper
 
     title = release_type_name(release_type)
     if params[:name] != release_type && user_signed_in_or_guest_mode?
-      link_to(title, friendly_channel_release_types_path(release.channel, name: release_type), data: { turbo: false })
+      link_to(
+        title, 
+        friendly_channel_release_types_path(release.channel, name: release_type), 
+        data: { turbo_frame: '_top' }
+      )
     else
       title
     end
@@ -95,12 +118,18 @@ module AppsHelper
     channel.name == platform ? channel.name : "#{channel.name} (#{platform_name(channel.device_type)})"
   end
 
+  # Channel names repeat across schemes (e.g. an "Android" channel in every
+  # scheme), so the scheme has to lead the label to tell them apart.
+  def channel_filter_label(channel)
+    "#{channel.scheme.name} · #{channel_platform(channel)}"
+  end
+
   def changelog_render(changelog, **options)
     source = options.delete(:source) || :markdown
     case source
     when :markdown
       content_tag(:div, **options) do
-        raw Kramdown::Document.new(changelog).to_html
+        sanitize(Kramdown::Document.new(changelog, input: 'GFM').to_html)
       end
     else
       simple_format changelog, **options
@@ -108,21 +137,18 @@ module AppsHelper
   end
 
   def app_qrcode_tag(release)
-    if current_user&.appearance != 'auto' || Setting.site_appearance != 'auto'
-      theme = current_user&.appearance || Setting.site_appearance
-      return image_tag channel_release_qrcode_path(@release.channel, @release,
-        size: :large, theme: theme)
+    appearance = active_appearance
+    if (appearance) != 'auto'
+      return image_tag channel_release_qrcode_path(
+        release.channel, release,
+        size: :lg, theme: appearance, format: :svg)
     end
 
     content_tag(:picture) do
-      qrcode_uri = channel_release_qrcode_path(release.channel, release, size: :large, theme: :dark)
+      qrcode_uri = channel_release_qrcode_path(release.channel, release, size: :lg, theme: :dark, format: :svg)
       content_tag(:source, media: "(prefers-color-scheme: dark)",  srcset: qrcode_uri) do
-        image_tag channel_release_qrcode_path(release.channel, release, size: :large)
+        image_tag channel_release_qrcode_path(release.channel, release, size: :lg, format: :svg)
       end
     end
-  end
-
-  def archived_path?
-    current_page?(controller: 'apps/archives')
   end
 end

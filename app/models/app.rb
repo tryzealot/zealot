@@ -1,10 +1,13 @@
 # frozen_string_literal: true
 
 class App < ApplicationRecord
+  include RecentlyReleasesCacheable
+  include Zealot::AppOrganization
+
   # default_scope { order(id: :asc) }
 
-  has_and_belongs_to_many :users
   has_many :collaborators, dependent: :destroy
+  has_many :users, through: :collaborators
   has_many :schemes, dependent: :destroy
   has_many :debug_files, dependent: :destroy
 
@@ -19,6 +22,22 @@ class App < ApplicationRecord
   }
   scope :archived, -> { where(archived: true) }
   scope :active, -> { where(archived: false).or(where(archived: nil)) }
+
+  # Collections an app list can be browsed through. `all` is a view over the
+  # whole collection rather than a state an app can be in.
+  SCOPES = %w[active archived all].freeze
+
+  def self.normalize_scope(value)
+    value.to_s.presence_in(SCOPES) || SCOPES.first
+  end
+
+  scope :by_scope, ->(value) {
+    case value.to_s
+    when 'archived' then archived
+    when 'all' then all
+    else active
+    end
+  }
 
   validates :name, presence: true
 
@@ -120,11 +139,7 @@ class App < ApplicationRecord
 
   private
 
-  def recently_release_cache_key
-    @recently_release_cache_key ||= "app_#{id}_recently_release"
-  end
-
-  def delete_app_recently_releases_cache
-    Rails.cache.delete(recently_release_cache_key)
+  def recently_release_app_id
+    id
   end
 end

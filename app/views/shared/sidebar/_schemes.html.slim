@@ -1,0 +1,28 @@
+- presenter = sidebar_presenter(app)
+- schemes = presenter.schemes.to_a
+
+li id=dom_id(app, :sidebar_schemes) class="d-is-drawer-close:hidden"
+  ul class="w-full"
+    - if schemes.any?
+      - schemes.each do |scheme|
+        li
+          details open="open"
+            summary class="cursor-pointer py-1 text-sm font-medium" = scheme.name
+            ul class="ml-2 border-l border-base-300 pl-2"
+              - if scheme.channels.any?
+                - scheme.channels.each do |channel|
+                  li
+                    = link_to channel.name, friendly_channel_overview_path(channel), \
+                      class: "block py-1 text-sm #{active_class(sidebar_channel_active_paths(channel))}"
+              - else
+                li
+                  = link_to t('apps.sidebar.view_scheme'), app_scheme_path(app, scheme), \
+                    class: "block py-1 text-sm text-base-content/60"
+    - else
+      li class="py-1 text-sm text-base-content/40" = t('apps.sidebar.empty_schemes')
+
+    - if presenter.can_create_scheme?
+      li
+        = link_to new_app_scheme_path(app), class: 'flex items-center gap-1 py-1 text-sm', data: { turbo_frame: :modal } do
+          i class="fa-regular fa-plus-square"
+          span = t('apps.show.new_scheme')

@@ -1,6 +1,11 @@
 # frozen_string_literal: true
 
 class Channel < ApplicationRecord
+  include RecentlyReleasesCacheable
+  include ImmutableOwnership
+
+  immutable_ownership_keys :scheme_id
+
   default_scope { order(id: :asc) }
 
   include FriendlyId
@@ -36,6 +41,7 @@ class Channel < ApplicationRecord
   validates :slug, uniqueness: true
   validates :device_type, presence: true, inclusion: { in: self.device_types.keys }
   validates :download_filename_type, presence: true, inclusion: { in: self.download_filename_types.keys }
+  validate :bundle_id_format_valid
 
   before_validation :set_default_download_filename_type, on: :create
 
@@ -43,8 +49,8 @@ class Channel < ApplicationRecord
     releases.last
   end
 
-  def recently_releases(limit = Setting.per_page)
-    releases.limit(limit).order(id: :desc)
+  def recently_releases(limit = Setting.per_page, page: 1)
+    releases.page(page).per(limit).order(id: :desc)
   end
 
   # Find new releases by given arguments, following rules:
@@ -53,21 +59,19 @@ class Channel < ApplicationRecord
   # 2. Or from newer versions to comapre and return
   # *) Given version always convert semver styled value
   def find_since_version(bundle_id, release_version, build_version)
-    current_release = releases.select(:id).find_by(
-      bundle_id: bundle_id,
+    release_scope = releases
+    release_scope = release_scope.where(bundle_id: bundle_id) if bundle_id.present?
+
+    current_release = release_scope.select(:id).find_by(
       release_version: release_version,
       build_version: build_version
     )
 
     prepared_releases = if current_release
-      releases.where('id > ?', current_release.id).order(id: :desc)
+      release_scope.where('id > ?', current_release.id).order(id: :desc)
     else
       newer_versions = release_versions.select { |version| ge_version(version, release_version) }
-      releases.where(
-          bundle_id: bundle_id,
-          release_version: newer_versions,
-        )
-        .order(id: :desc)
+      release_scope.where(release_version: newer_versions).order(id: :desc)
     end
 
     prepared_releases.select { |release|
@@ -77,7 +81,11 @@ class Channel < ApplicationRecord
   end
 
   def app_name
-    "#{app.name} #{scheme.name} #{name}"
+    "#{app.name} #{channel_name}"
+  end
+
+  def channel_name
+    "#{scheme.name} #{name}"
   end
 
   def release_versions(limit = 10)
@@ -113,9 +121,7 @@ class Channel < ApplicationRecord
   end
 
   def perform_web_hook(event_name, user_id)
-    web_hooks.where(event_name => 1).find_each do |web_hook|
-      AppWebHookJob.perform_later event_name, web_hook, self, user_id
-    end
+    WebHookService.call(event_name, channel: self, user: User.find_by(id: user_id))
   end
 
   def enabled_web_hooks
@@ -141,6 +147,15 @@ class Channel < ApplicationRecord
 
   private
 
+  def bundle_id_format_valid
+    return if bundle_id.blank? || bundle_id == '*'
+
+    # Only allow alphanumeric, dots, underscores, hyphens, and single asterisks as wildcards
+    unless bundle_id.match?(/\A[a-zA-Z0-9._\-*]+\z/)
+      errors.add(:bundle_id, :invalid, message: 'only supports * wildcard or alphanumeric characters')
+    end
+  end
+
   def generate_default_values
     self.key = Digest::MD5.hexdigest(File.join(SecureRandom.uuid, name))
     self.slug = Digest::SHA1.base64digest(key).gsub(%r{[+\/=]}, '')[0..4] if slug.blank?
@@ -156,5 +171,9 @@ class Channel < ApplicationRecord
 
   def set_default_download_filename_type
     self.download_filename_type ||= DEFAULT_DOWNLOAD_FILENAME_TYPE
+  end
+
+  def recently_release_app_id
+    app.id
   end
 end

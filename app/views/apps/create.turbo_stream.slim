@@ -1,2 +1,6 @@
-= turbo_stream.append :apps, @app
+/ The list page has ul#apps; the empty page has div#apps. Each stream matches
+/ only one of them, so the first app turns the empty state into the same list
+/ markup a later append produces.
+= turbo_stream.append_all 'ul#apps', @app
+= turbo_stream.replace_all 'div#apps', partial: 'apps/app_list', locals: { apps: [@app] }
 = turbo_stream.append :notifications, partial: 'layouts/notifications'

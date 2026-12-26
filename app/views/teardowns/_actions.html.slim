@@ -1,0 +1,6 @@
+- if teardown_deletable?(metadata)
+  = button_link_to '', teardown_path_for(metadata, app: @app), 'trash-alt', \
+    class: 'd-btn d-btn-sm text-error', data: { \
+      turbo_method: :delete, \
+      turbo_confirm: t('modals.confirm.body'), \
+    }

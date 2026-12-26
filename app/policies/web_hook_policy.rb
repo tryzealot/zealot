@@ -1,20 +1,24 @@
 # frozen_string_literal: true
 
 class WebHookPolicy < ApplicationPolicy
+  def show?
+    system_admin?
+  end
+
   def test?
-    manage?
+    system_admin?
   end
 
   def console?
-    manage?
+    system_admin?
   end
 
   def enable?
-    manage?
+    system_admin?
   end
 
   def disable?
-    manage?
+    system_admin?
   end
 
   class Scope < Scope

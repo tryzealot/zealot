@@ -3,7 +3,8 @@
 class AppIconUploader < ApplicationUploader
   include CarrierWave::MiniMagick
 
-  process convert: :png, if: :not_png?
+  force_extension :png
+  process :convert_to_png
 
   def store_dir
     "#{base_store_dir}/apps/a#{model.app.id}/r#{model.id}/icons"
@@ -17,10 +18,15 @@ class AppIconUploader < ApplicationUploader
     %i(png webp jpeg jpg bmp)
   end
 
-  # @param [ActionDispatch::Http::UploadedFile] file
-  def not_png?(file)
+  def convert_to_png
+    return unless not_png?
+
+    convert(:png)
+  end
+
+  def not_png?
     return false if file.nil?
 
-    File.extname(file.path) != '.png'
+    File.extname(file.path).casecmp('.png').nonzero?
   end
 end

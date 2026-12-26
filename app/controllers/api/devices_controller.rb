@@ -15,7 +15,8 @@ class Api::DevicesController < Api::BaseController
   protected
 
   def set_device
-    @device = Device.find_or_create_by(udid: params[:id])
+    @device = Device.find_or_initialize_by(udid: params[:id])
+    authorize @device
   end
 
   def device_params

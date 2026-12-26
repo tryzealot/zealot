@@ -5,7 +5,10 @@ class Release < ApplicationRecord
 
   include ReleaseUrl
   include ReleaseAuth
-  include ReleaseParser
+  include RecentlyReleasesCacheable
+  include ImmutableOwnership
+
+  immutable_ownership_keys :channel_id
 
   mount_uploader :file, AppFileUploader
   mount_uploader :icon, AppIconUploader
@@ -29,6 +32,7 @@ class Release < ApplicationRecord
   before_save   :strip_branch
 
   after_create  :retained_build_job
+  after_create  :delete_app_recently_releases_cache
 
   delegate :scheme, to: :channel
   delegate :app, to: :scheme
@@ -39,32 +43,6 @@ class Release < ApplicationRecord
   def self.version_by_channel(channel_slug, release_id)
     channel = Channel.friendly.find(channel_slug)
     channel.releases.find(release_id)
-  end
-
-  # 上传 app
-  def self.upload_file(params, parser: nil, source: 'web')
-    Release.new(params) do |release|
-      release.parse!(parser, source)
-    end
-  end
-
-  def self.find_since_version(release_version, build_version)
-    current_release = select(:id).find_by(
-      release_version: release_version,
-      build_version: build_version
-    )
-
-    prepared_releases = if current_release
-      where('id > ?', current_release.id).order(id: :desc)
-    else
-      newer_versions = channel.release_versions.select { |version| ge_version(version, release_version) }
-      where(elease_version: newer_versions,).order(id: :desc)
-    end
-
-    prepared_releases.select { |release|
-      ge_version(release.release_version, release_version) &&
-        gt_version(release.build_version, build_version)
-    }
   end
 
   def app_name
@@ -101,14 +79,23 @@ class Release < ApplicationRecord
 
   def array_changelog(default_template: true)
     return empty_changelog(default_template) if changelog.blank?
-    return [{'message' => changelog.to_s}] unless changelog.is_a?(Array) || changelog.is_a?(Hash)
 
-    changelog
+    case changelog
+    when Array
+      changelog.map do |commit|
+        commit.is_a?(Hash) ? commit : { 'message' => commit.to_s }
+      end
+    when Hash
+      [changelog]
+    else
+      [{ 'message' => changelog.to_s }]
+    end
   end
 
   def text_changelog(default_template: true, head_line: false, field: 'message')
     array_changelog(default_template: default_template).each_with_object([]) do |line, obj|
-      message = head_line ? line[field].split("\n")[0] : line[field]
+      value = line[field]&.to_s || ''
+      message = head_line ? value.split("\n")[0] : value
       obj << "- #{message}"
     end.join("\n")
   end
@@ -144,9 +131,8 @@ class Release < ApplicationRecord
     }]
   end
 
-  def outdated?
+  def latest_version
     lastest = channel.releases.last
-
     return lastest if lastest.id > id
   end
 
@@ -224,16 +210,16 @@ class Release < ApplicationRecord
   end
 
   def debug_file
-    debug_files = DebugFile.where(app: app, release_version: release_version, build_version: build_version)
-    return if debug_files.blank?
+    return if bundle_id.blank?
 
-    debug_files.select do |debug_file|
-      if ios?
-        debug_file.metadata.where("data->>'identifier' = ?", bundle_id).count > 0
-      elsif android?
-        debug_file.metadata.where(object: bundle_id).count > 0
-      end
-    end.first
+    scope = DebugFile.where(app: app, release_version: release_version, build_version: build_version)
+                     .joins(:metadata)
+
+    if ios?
+      scope.where("debug_file_metadata.data->>'identifier' = ?", bundle_id).first
+    elsif android?
+      scope.where(debug_file_metadata: { object: bundle_id }).first
+    end
   end
 
   private
@@ -249,7 +235,8 @@ class Release < ApplicationRecord
 
   def convert_changelog
     if json_string?(changelog)
-      self.changelog = JSON.parse(changelog)
+      parsed = JSON.parse(changelog)
+      self.changelog = parsed.is_a?(Hash) ? [parsed] : parsed
     elsif changelog.blank?
       self.changelog = []
     elsif changelog.is_a?(String)
@@ -258,21 +245,30 @@ class Release < ApplicationRecord
         next if message.blank?
 
         message = message[1..-1].strip if message.start_with?('-')
-        hash << { message: message }
+        hash << { 'message' => message }
       end
       self.changelog = hash
+    elsif changelog.is_a?(Array)
+      self.changelog = changelog
+    elsif changelog.is_a?(Hash)
+      self.changelog = [changelog]
     else
-      self.changelog ||= []
+      self.changelog = [{ 'message' => changelog.to_s }]
     end
   end
 
   def convert_custom_fields
     if json_string?(custom_fields)
-      self.custom_fields = JSON.parse(custom_fields)
+      parsed = JSON.parse(custom_fields)
+      self.custom_fields = parsed.is_a?(Hash) ? [parsed] : parsed
     elsif custom_fields.blank?
       self.custom_fields = []
+    elsif custom_fields.is_a?(Array)
+      self.custom_fields = custom_fields
+    elsif custom_fields.is_a?(Hash)
+      self.custom_fields = [custom_fields]
     else
-      self.custom_fields ||= []
+      self.custom_fields = []
     end
   end
 
@@ -313,9 +309,11 @@ class Release < ApplicationRecord
   end
 
   def json_string?(value)
-    JSON.parse(value)
-    true
-  rescue
+    return false unless value.is_a?(String)
+
+    parsed = JSON.parse(value)
+    parsed.is_a?(Array) || parsed.is_a?(Hash)
+  rescue JSON::ParserError, TypeError
     false
   end
 
@@ -340,5 +338,9 @@ class Release < ApplicationRecord
 
   def default_filename
     version_datetime_filename
+  end
+
+  def recently_release_app_id
+    app.id
   end
 end

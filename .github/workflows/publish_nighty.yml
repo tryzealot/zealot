@@ -7,12 +7,10 @@ on:
       - ".github/workflows/publish_codespace.yml"
       - ".github/workflows/publish_release.yml"
       - ".github/workflows/publish_preview.yml"
+      - ".github/workflows/cleanup_ghcr_nightly.yml"
       - "*.md"
       - ".*"
       - "LICENSE"
-      - "Guardfile"
-      - Aptfile
-      - "Procfile*"
       - "*.yaml"
     branches:
       - develop
@@ -35,7 +33,7 @@ jobs:
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v6
+        uses: actions/checkout@v7
 
       - name: Set up QEMU
         uses: docker/setup-qemu-action@v4
@@ -86,3 +84,5 @@ jobs:
             VCS_REF=${{ github.sha }}
             TAG=${{ env.DOCKER_TAG }}
             BUILD_DATE=${{ fromJSON(steps.metadata.outputs.json).labels['org.opencontainers.image.created'] }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max

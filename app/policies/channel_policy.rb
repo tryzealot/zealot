@@ -1,7 +1,6 @@
 # frozen_string_literal: true
 
 class ChannelPolicy < ApplicationPolicy
-
   def index?
     app_user?
   end
@@ -11,44 +10,38 @@ class ChannelPolicy < ApplicationPolicy
   end
 
   def new?
-    any_manage?
+    record_in_org? && manage?
   end
 
   def create?
-    any_manage?
+    record_in_org? && manage?
   end
 
   def edit?
-    any_manage?
+    record_in_org? && manage?
   end
 
   def update?
-    any_manage?
+    record_in_org? && manage?
   end
 
   def destroy?
-    any_manage?
+    record_in_org? && manage?
   end
 
   def destroy_releases?
-    any_manage?
+    record_in_org? && manage?
   end
 
   def versions?
-    return true if enabled_auth?
-
     app_user?
   end
 
   def branches?
-    return true if enabled_auth?
-
     app_user?
   end
 
   def release_types?
-    return true if enabled_auth?
-
     app_user?
   end
 
@@ -60,19 +53,12 @@ class ChannelPolicy < ApplicationPolicy
 
   private
 
-  def enabled_auth?
-    record.password.present?
-  end
-
   def app_user?
-    guest_mode? || any_manage? || app_collaborator?(user, app)
-  end
+    return false unless record_in_org?
+    return true if guest_mode? || admin? || manage?
+    return true if app_collaborator?
+    return true if organization_role_present?
 
-  def any_manage?
-    manage? || manage?(app: app)
-  end
-
-  def app
-    @app ||= record.app
+    false
   end
 end

@@ -1,44 +1,37 @@
 # frozen_string_literal: true
 
 class CollaboratorPolicy < ApplicationPolicy
+  def index?
+    record_in_org? && manage?
+  end
 
   def show?
-    any_manage?
+    record_in_org? && manage?
   end
 
   def new?
-    any_manage?
+    record_in_org? && admin?
   end
 
   def create?
-    any_manage?
+    record_in_org? && admin?
   end
 
   def edit?
-    any_manage?
+    record_in_org? && admin?
   end
 
   def update?
-    any_manage?
+    record_in_org? && admin?
   end
 
   def destroy?
-    any_manage?
+    record_in_org? && admin?
   end
 
   class Scope < Scope
     def resolve
       scope.all
     end
-  end
-
-  private
-
-  def any_manage?
-    manage? || manage?(app: app)
-  end
-
-  def app
-    @app ||= record.app
   end
 end

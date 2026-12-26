@@ -15,11 +15,11 @@ module UserSettings
     end
 
     def enum_appearances
-      Setting.builtin_appearances
+      Setting.builtin_appearances.keys.index_with(&:to_s)
     end
 
     def options_appearances
-      enum_appearances
+      Setting.builtin_appearances
     end
 
     def enum_timezones

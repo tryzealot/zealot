@@ -22,6 +22,10 @@ class Setting < RailsSettings::Base
     field :site_appearance, default: (ENV['ZEALOT_APPEARANCE'] || builtin_appearances.keys[0].to_s),
           type: :string, display: true,
           validates: { presence: true, inclusion: { in: builtin_appearances.keys.map(&:to_s) } }
+    field :site_light_theme, default: builtin_light_themes[0], type: :string, display: true,
+          validates: { presence: true, inclusion: { in: builtin_light_themes } }
+    field :site_dark_theme, default: builtin_dark_themes[0], type: :string, display: true,
+          validates: { presence: true, inclusion: { in: builtin_dark_themes } }
     field :admin_email, default: (ENV['ZEALOT_ADMIN_EMAIL'] || 'admin@zealot.com'), type: :string, readonly: true
     field :admin_password, default: (ENV['ZEALOT_ADMIN_PASSWORD'] || 'ze@l0t'), type: :string, readonly: true
   end
@@ -29,8 +33,9 @@ class Setting < RailsSettings::Base
   scope :presets do
     field :preset_schemes, default: builtin_schemes, type: :array, display: true,
           validates: { json: { format: :array } }
-    field :preset_role, default: 'member', type: :string, display: true,
-          validates: { presence: true, inclusion: { in: builtin_roles.keys.map(&:to_s) } }
+    field :preset_role, default: 'member', type: :string, display: false,
+          validates: { presence: true, inclusion: { in: %w[member] } }
+    field :members_can_create_apps, default: true, type: :boolean, display: true
     field :per_page, default: ENV.fetch('ZEALOT_PER_PAGE', '25').to_i, type: :integer, display: true,
           validates: { presence: true, numericality: { only_integer: true } }
     field :max_per_page, default: ENV.fetch('ZEALOT_MAX_PER_PAGE', '100').to_i, type: :integer, display: true,

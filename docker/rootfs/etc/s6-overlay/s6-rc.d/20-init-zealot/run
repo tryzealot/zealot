@@ -1,0 +1,11 @@
+#!/bin/sh
+
+cd /app
+
+rm -f tmp/pids/.pid
+mkdir -p tmp/pids tmp/cache tmp/uploads tmp/sockets log
+mkdir -p public/backup public/uploads
+
+echo "=========================="
+echo "  Welcome to Zealot 7.0   "
+echo "=========================="

@@ -16,8 +16,11 @@ class Api::ChannelsController < Api::BaseController
   def create
     raise_if_app_archived!(@scheme.app)
 
-    @channel = @scheme.channels.create!(channel_params)
+    @channel = @scheme.channels.build
     authorize @channel
+
+    @channel.assign_attributes(channel_params)
+    @channel.save!
 
     render json: @channel
   end
@@ -40,18 +43,18 @@ class Api::ChannelsController < Api::BaseController
     raise_if_app_archived!(@channel.app)
 
     @channel.destroy!
-    render json: { mesage: 'OK' }
+    render json: { message: 'OK' }
   end
 
   protected
 
   def set_scheme
-    @scheme = Scheme.find(params[:scheme_id])
+    @scheme = org_scope(Scheme).find(params[:scheme_id])
     authorize @scheme
   end
 
   def set_channel
-    @channel = Channel.find(params[:id])
+    @channel = org_scope(Channel).find(params[:id])
     authorize @channel
   end
 

@@ -3,37 +3,40 @@
 class MetadatumPolicy < ApplicationPolicy
 
   def show?
-    user_signed_in_or_guest_mode? || (user_signed_in? && (owner? || any_manage? || app_member?))
+    return false unless record_in_org?
+    return true if user_signed_in?
+    return true if guest? && guest_mode?
+
+    false
   end
 
   def new?
     user_signed_in?
   end
 
+  def create?
+    record_in_org? && user_signed_in?
+  end
+
+  # Workspace-wide teardown management. The teardown list and the dashboard
+  # count call this with the Metadatum class, not a row, so it answers only
+  # "may this visitor see every teardown?". Per-row ownership and app grants
+  # stay in show?/destroy?.
+  def update?
+    record_in_org? && user_signed_in? && admin?
+  end
+
   def destroy?
-    user_signed_in? && (owner? || any_manage? || app_member?)
+    record_in_org? && user_signed_in? && (owner? || manage?)
   end
 
   class Scope < Scope
     def resolve
-      scope.all
+      org_scope
     end
   end
 
   private
-
-  def any_manage?
-    return true if manage?
-    return false unless app = record.app
-
-    manage?(app: app)
-  end
-
-  def app_member?
-    return false unless app = record.app
-
-    app_collaborator?(user, app)
-  end
 
   def owner?
     record.user == user

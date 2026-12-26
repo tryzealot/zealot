@@ -19,12 +19,20 @@ require 'action_cable/engine'
 # you've limited to :test, :development, or :production.
 Bundler.require(*Rails.groups)
 
+# Load local vendored Zealot Pro Engine in development if not already loaded as a gem
+unless defined?(Zealot::Pro)
+  pro_entry = File.expand_path('../vendor/lib/zealot-pro/lib/zealot/pro.rb', __dir__)
+  require pro_entry if File.exist?(pro_entry)
+end
+
 module Zealot
   class Application < Rails::Application
-    VERSION = '6.2.2'
+    VERSION = '7.0.0'
 
     # Initialize configuration defaults for originally generated Rails version.
-    config.load_defaults 7.0
+    config.load_defaults 8.1
+
+    config.secret_key_base = ENV['SECRET_KEY_BASE'] || ENV['SECRET_TOKEN']
 
     # Set default timezone
     config.time_zone = ENV['TIME_ZONE'] || 'Asia/Shanghai'
@@ -33,7 +41,7 @@ module Zealot
     # Set default locale
     locale = ENV['DEFAULT_LOCALE']&.to_sym
     # config.i18n.load_path += Dir[Rails.root.join('config', 'locales', '**', '*.{rb,yml}')]
-    config.i18n.available_locales = %i[zh-CN en]
+    config.i18n.available_locales = %i[zh-CN en ja]
     config.i18n.default_locale = config.i18n.available_locales.include?(locale) ? locale : :'zh-CN'
 
     # Enable locale fallbacks for I18n (makes lookups for any locale fall back to
@@ -63,8 +71,7 @@ module Zealot
     # end
 
     # Auto load path
-    config.autoload_paths += Dir["#{config.root}/lib"]
-    config.eager_load_paths += Dir["#{config.root}/lib"]
+    config.autoload_lib(ignore: %w[assets tasks templates])
 
     ################################################################
     # Don't generate those files.

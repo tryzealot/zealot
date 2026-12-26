@@ -1,5 +1,5 @@
 ruby:
-  color = @code >= 500 ? 'text-danger' : 'text-warning'
+  color = @code >= 500 ? 'text-error' : 'text-warning'
 
 - content_for :title do
   = @title
@@ -7,7 +7,6 @@ ruby:
 - content_for :section_title do
   = "#{@code} #{@title}"
 
-.row
-  .col-md-12
-    == render "errors/body"
-    == render 'errors/debug'
+.space-y-4
+  == render "errors/body"
+  == render 'errors/debug'

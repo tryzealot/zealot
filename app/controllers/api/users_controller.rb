@@ -19,6 +19,8 @@ class Api::UsersController < Api::BaseController
 
   # GET /api/users/me
   def me
+    authorize current_user
+
     render json: current_user
   end
 
@@ -35,8 +37,11 @@ class Api::UsersController < Api::BaseController
 
   # POST /api/users
   def create
-    @user = User.create!(user_params)
+    @user = User.new
     authorize @user
+
+    @user.assign_attributes(user_params)
+    @user.save!
 
     render json: @user
   end
@@ -44,13 +49,13 @@ class Api::UsersController < Api::BaseController
   # POST /api/users/:id/lock
   def lock
     @user.lock_access!(send_instructions: false)
-    render json: { mesage: 'OK' }, status: :accepted
+    render json: { message: 'OK' }, status: :accepted
   end
 
   # DELETE /api/users/:id/unlock
   def unlock
     @user.unlock_access!
-    render json: { mesage: 'OK' }, status: :accepted
+    render json: { message: 'OK' }, status: :accepted
   end
 
   # PUT /api/users/:id
@@ -62,7 +67,7 @@ class Api::UsersController < Api::BaseController
   # DELETE /api/users/:id
   def destroy
     @user.destroy!
-    render json: { mesage: 'OK' }
+    render json: { message: 'OK' }
   end
 
   protected

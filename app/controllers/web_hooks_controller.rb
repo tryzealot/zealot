@@ -8,39 +8,50 @@ class WebHooksController < ApplicationController
   before_action :set_web_hook, except: [:create]
 
   def create
-    @web_hook = WebHook.new(web_hook_params)
-    authorize @web_hook
+    authorize @channel, :update?
+
+    @web_hook = WebHook.new(web_hook_params.merge(channel_id: @channel.id))
     unless @web_hook.save
       return redirect_to_channel_url status: :see_other, alert: @web_hook.errors.full_messages.join(', ')
     end
 
     @channel.web_hooks << @web_hook
-    redirect_to_channel_url notice: t('activerecord.success.create', key: t('web_hooks.title'))
+
+    flash.now[:notice] = t('activerecord.success.create', key: t('web_hooks.title'))
+    redirect_to_channel_url 
   end
 
   def destroy
-    authorize @web_hook
+    authorize @channel, :update?
     @web_hook.destroy
-    redirect_to_channel_url notice: t('activerecord.success.destroy', key: t('web_hooks.title')), status: :see_other
+
+    flash.now[:notice] = t('activerecord.success.destroy', key: t('web_hooks.title'))
+    redirect_to_channel_url status: :see_other
   end
 
   def disable
-    authorize @web_hook
+    authorize @channel, :update?
     @channel.web_hooks.delete @web_hook
-    redirect_to_channel_url notice: t('admin.web_hooks.messages.success.disable')
+
+    flash.now[:notice] = t('admin.web_hooks.messages.success.disable')
+    redirect_to_channel_url
   end
 
   def enable
-    authorize @web_hook
+    authorize @channel, :update?
     @web_hook.channels << @channel
-    redirect_to channel_url(@channel, anchor: 'enabled'), notice: t('admin.web_hooks.messages.success.enable')
+
+    flash.now[:notice] = t('admin.web_hooks.messages.success.enable')
+    redirect_to channel_url(@channel, anchor: 'enabled')
   end
 
   def test
-    authorize @web_hook
+    authorize @channel, :update?
     event = params[:event] || 'upload_events'
     AppWebHookJob.perform_later event, @web_hook, @channel, current_user.id
-    redirect_to_channel_url notice: t('admin.web_hooks.messages.success.test')
+
+    flash.now[:notice] = t('admin.web_hooks.messages.success.test')
+    redirect_to_channel_url
   end
 
   private
@@ -50,13 +61,26 @@ class WebHooksController < ApplicationController
     raise_if_app_archived!(@channel.app)
   end
 
+  # The channel route may only touch hooks of this channel. `enable` is the one
+  # exception: it takes a hook shared from another channel, but that channel
+  # still has to belong to the same app.
   def set_web_hook
     @web_hook = WebHook.find(params[:id])
+    raise ActiveRecord::RecordNotFound unless web_hook_reachable?
+  end
+
+  def web_hook_reachable?
+    if action_name == 'enable'
+      app_id = @channel.scheme.app_id
+      return @web_hook.channels.any? { |channel| channel.scheme.app_id == app_id }
+    end
+
+    @channel.web_hooks.exists?(@web_hook.id)
   end
 
   def web_hook_params
     params.require(:web_hook).permit(
-      :channel_id, :url, :body,
+      :url, :body,
       :upload_events, :changelog_events, :download_events
     )
   end

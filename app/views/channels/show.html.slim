@@ -2,8 +2,9 @@
   = @title
 
 - content_for :section_title do
-  = @title
-  small.ps-2
+  = turbo_frame_tag dom_id(@channel, :title) do
+    = @title
+  small class="pl-2 text-sm"
     = @subtitle
 
-= render @channel
+= render @channel, scheme: @channel.scheme, app: @app, releases: @releases

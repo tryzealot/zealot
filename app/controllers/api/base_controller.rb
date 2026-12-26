@@ -6,15 +6,18 @@ class Api::BaseController < ActionController::API
   include ExceptionHandler
   include UserRole
   include Customize
+  include Organizable
 
   respond_to :json
 
   around_action :switch_locale
   before_action :set_cache_headers
+  after_action :verify_authorized, except: :raise_not_found
 
   rescue_from TypeError, with: :render_unmatched_bundle_id_serror
   rescue_from ActiveRecord::RecordNotFound, with: :render_not_found_entity_response
   rescue_from ActiveRecord::RecordInvalid, with: :record_invalid
+  rescue_from ActiveRecord::RecordNotDestroyed, with: :record_invalid
   rescue_from ActionCable::Connection::Authorization::UnauthorizedError,
               with: :render_unauthorized_user_key
   rescue_from ActiveRecord::RecordNotSaved, ArgumentError, NoMethodError,
@@ -28,6 +31,9 @@ class Api::BaseController < ActionController::API
   def validate_user_token
     @current_user = User.find_by(token: params[:token])
     raise ActionCable::Connection::Authorization::UnauthorizedError, t('api.unauthorized_token') unless @current_user
+
+    Current.user = @current_user
+    Current.organization = resolve_organization
   end
 
   def validate_channel_key

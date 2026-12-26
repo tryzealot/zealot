@@ -1,17 +1,17 @@
 # frozen_string_literal: true
 
-require_relative '../../zealot/smtp_validator'
-
 namespace :zealot do
   desc 'Zealot | Upgrade zealot or setting up database'
   task upgrade: :environment do
     Rake::Task['zealot:version'].invoke
     Rake::Task['zealot:db:upgrade'].invoke
+    Rake::Task['zealot:permissions:backfill_on_upgrade'].invoke
   end
 
   desc 'Zealot | Precheck service healthly'
   task precheck: :environment do
     Rake::Task['zealot:check:smtp'].invoke
+    Rake::Task['zealot:check:pro_license'].invoke
   end
 
   desc 'Zealot | Remove all data and init demo data and user'
@@ -35,12 +35,19 @@ namespace :zealot do
         puts "SMTP is not configure, skip"
       end
     end
+
+    task pro_license: :environment do
+      next unless defined?(Zealot::Pro) && Zealot::Pro.respond_to?(:sync_on_boot!)
+
+      Zealot::Pro.sync_on_boot!
+    end
   end
 
   namespace :db do
     task upgrade: :environment do
+      context = ActiveRecord::MigrationContext.new(Rails.application.config.paths['db/migrate'].to_a)
       db_version = begin
-                     ActiveRecord::Migrator.current_version
+                     context.current_version
                    rescue ActiveRecord::NoDatabaseError
                      nil
                    end
@@ -48,7 +55,7 @@ namespace :zealot do
       if db_version.blank? || db_version.zero?
         Rake::Task['zealot:db:setup'].invoke
       else
-        Rake::Task['zealot:db:migrate'].invoke(db_version)
+        Rake::Task['zealot:db:migrate'].invoke
       end
     end
 
@@ -66,24 +73,22 @@ namespace :zealot do
     end
 
     # 升级
-    task :migrate, %i[version] => :environment do |_, args|
-      file_version_str = Dir.children(Rails.root.join('db', 'migrate'))
-                           .map { |f| File.basename(f).split('_')[0] }
-                           .max
-      file_version = Time.parse(file_version_str)
-      db_version = Time.parse(args.version.to_s)
+    task migrate: :environment do
+      migration_paths = Rails.application.config.paths['db/migrate'].to_a
+      context = ActiveRecord::MigrationContext.new(migration_paths)
 
-      if file_version == db_version
-        puts "Zealot database is up to date: #{file_version_str}"
-        next
-      end
+      max_file_version = context.migrations.map(&:version).max || 0
+      current_version = context.current_version
 
-      if file_version < db_version
-        puts "[WARNNING] Found zealot ran the previous version, database must rollback !!!"
-        puts "File version (#{file_version_str}) < Database version (#{args.version})"
-      else
-        puts "Zealot upgrade database ..."
+      if current_version > max_file_version
+        puts "[WARNING] Found zealot ran the previous version, database must rollback !!!"
+        puts "File version (#{max_file_version}) < Database version (#{current_version})"
+      elsif context.needs_migration?
+        pending_count = context.pending_migration_versions.size
+        puts "Zealot upgrade database (#{pending_count} pending migrations) ..."
         Rake::Task['db:migrate'].invoke
+      else
+        puts "Zealot database is up to date: #{current_version}"
       end
     end
   end
@@ -114,13 +119,16 @@ namespace :zealot do
       "zh-CN" => "zh-Hans",
     }
 
-    system("mkdir -p tmp/docs")
+    system("mkdir -p tmp/docs") || abort("Failed to create tmp/docs")
     Rails.configuration.i18n.available_locales.sort.each do |locale|
       puts "Generating swagger file ... #{locale}"
-      system("DEFAULT_LOCALE=#{locale} rails rswag:specs:swaggerize 2>&1 > /dev/null")
+      unless system("DEFAULT_LOCALE=#{locale} rails rswag:specs:swaggerize > /dev/null")
+        abort "Failed to generate swagger for locale #{locale}"
+      end
       # generate files for docs use
       output_file = "openapi_v1_#{locale_remapping[locale.to_s] || locale}.json"
-      system("cp -f swagger/v1/swagger_#{locale}.json tmp/docs/#{output_file}")
+      system("cp -f swagger/v1/swagger_#{locale}.json tmp/docs/#{output_file}") ||
+        abort("Failed to copy swagger file for locale #{locale}")
     end
 
     # restore

@@ -2,6 +2,7 @@
 
 class Api::Apps::LatestController < Api::BaseController
   before_action :validate_channel_key
+  skip_after_action :verify_authorized, only: :show
 
   # GET /api/apps/latest
   def show

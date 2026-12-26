@@ -3,15 +3,12 @@
 module UserRole
   extend ActiveSupport::Concern
 
+  # Controller-side counterpart of ApplicationPolicy#user_signed_in_or_guest_mode?.
+  # Signed-in accounts always pass; a GuestUser passes only when guest access
+  # is active for the resolved organization.
   def user_signed_in_or_guest_mode?
-    Setting.guest_mode || user_signed_in?
-  end
+    return true if user_signed_in?
 
-  def manage_user_or_guest_mode?(app: nil)
-    Setting.guest_mode || manage_user?(app: app)
-  end
-
-  def manage_user?(app: nil)
-    current_user&.manage? || (app && current_user&.manage?(app: app))
+    current_user.present? && current_user.respond_to?(:guest?) && current_user.guest? && guest_access_active?
   end
 end

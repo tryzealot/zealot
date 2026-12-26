@@ -34,7 +34,7 @@ module Types
     end
 
     def app(id:)
-      app = App.find(id)
+      app = org_scope(App).find(id)
       authorize!(:show, app)
       app
     end

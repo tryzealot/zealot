@@ -1,10 +1,13 @@
 en:
-  toolbox_section: Toolbox
-  admin_section: Admin
-  monitors_section: Monitor
-  user_profile: User profile
-  log_out: Log out
-  log_in: Log in
+  announcement: Version 7.0 introduces a brand new theme, with more exciting features in development!
+  layouts:
+    toolbox_section: Toolbox
+    admin_section: Admin
+    monitors_section: Monitor
+    user_profile: User profile
+    log_out: Log out
+    log_in: Log in
+    donate: Donate
   intro:
     title: Self-hosted Beta App Distribution for Android, iOS, macOS, Windows and Linux apps
     description: Continuous everything. Automate the lifecycle of your apps. Connect your CI to build in the cloud, test on thousands of real devices, distribute to beta testers and app stores. All in one place.
@@ -13,6 +16,8 @@ en:
   admin:
     users:
       title: Users
+      new_user: New user
+      system_admin: System Admin
       new:
         title: New user
       index:
@@ -24,7 +29,6 @@ en:
         role: Role
         status: Status
         last_login_time: Last login time
-        action: Action
         activated: Activated
         locked: Locked
         inactive: Inactive
@@ -35,11 +39,10 @@ en:
         title: Edit user
         active_link: Active link
         active_link_tip: If the inviting user does not receive the activation email.
-        resend: Resend activation email
+        resend: Resend email
         profile: Profile
         collaborators: Collaborators
-        api: API
-        token: 密钥
+        api_token: API Token
         lock_user: Lock
         unlock_user: Unlock
         destroy_user: Destroy
@@ -59,7 +62,6 @@ en:
         number: "#"
         url: URL
         channels: Channels
-        action: Action
         not_found: Not found any Webhook.
         create_web_hook_from_channel_inside: Create the Webhook via inside the channel of app, You can edit, destroy them here.
       show:
@@ -79,14 +81,11 @@ en:
         title: New Apple Developer
       index:
         title: :admin.apple_keys.title
-        teams:
-          one: Team
-          other: Teams
+        teams: Teams
         number: "#"
         team_name: Team name
         team_id: Team ID
         created_at: Created at
-        action: Action
         new_apple_key: :admin.apple_keys.new.title
         not_found:
           title: Not found Apple Developer.
@@ -95,9 +94,9 @@ en:
         title: :admin.apple_keys.title
         team_metadata: Team
         key_metadata: Key
-        devices: Devices (%{size})
+        devices: Devices
         sync_now: Sync now
-        last_synced_at: Last synced at %{time}
+        last_synced_at: Last synced at %{time} ago
         never_sync: Never sync
         download_private_key: Download private key
         udid: :udid.show.udid
@@ -115,10 +114,8 @@ en:
       title: Settings
       index:
         title: :admin.settings.title
-        smtp_verify: Verify
-        smtp_verify_inprocess: Verification Inprocessing
-        smtp_verify_success: Verification successful
-        smtp_verify_failed: Verification failed
+        smtp_verify: Test
+        smtp_verify_inprocess: Testing
         restart_to_apply: Restart to apply
         service_restarting: Restarting
         service_restarted: Applying
@@ -136,11 +133,15 @@ en:
       site_locale: Site Locale
       site_domain: Site domain
       site_appearance: Site Appearance
+      site_light_theme: Site Light Theme
+      site_dark_theme: Site Dark Theme
       presets: Presets
       preset_schemes: Default schemes
       preset_role: Default user role
       preset_install_limited: In-App install limited
       preset_install_limited_hint: Specific mobile applications can not be installed (E.g. WeChat, Dingtalk etc.), using keywords of User Agent to guide open the browser to install
+      members_can_create_apps: Members can create apps
+      members_can_create_apps_hint: When enabled, members can create an app and become its owner. When disabled, only administrators and developers can create apps; organization roles keep their own permissions.
       per_page: Per page
       max_per_page: Max per page
       switch_mode: Switch mode
@@ -204,7 +205,7 @@ en:
         ruby_gems: Ruby Gems
         logs: Logs
         new_version: "A new update is available "
-        dev_new_version: Found new version (dev mode)
+        dev_new_version: New version (dev)
         messages:
           file_permissions_tip: If you see a warning icon in the list above it means that the paths are not writable, which may cause Zealot to be unavailable or abnormal.
           path_not_exist: Path does not exist
@@ -221,7 +222,6 @@ en:
         schedule: Schedule
         next_schedule_at: Next schedule at
         enabled: Enabled
-        action: Action
         run_backup: Run a backup
         edit: Edit
         database: Database
@@ -236,19 +236,21 @@ en:
         run_backup: Run a backup
         backup_files: Backup files
         filename: Filename
+        sha256: SHA256
         created_at: Created at
         size: Size
-        action: Action
         download: Download
         performing_jobs: Performing jobs
         backup_id: Backup ID
         backup_status: Status
+        running_for: "Running for %{time}"
         steps:
           start: Starting
           prepare: Preparing
           dump_database: Dumping database
           dump_apps: Dumping apps
           pack: Packing
+          checksum: Generating checksum
           remove_old: Remove old backups
           cleanup: Clean up
         unknown_job_status: Unknown happened! Try again or report to zealot developer please.
@@ -264,6 +266,7 @@ en:
         title: Edit %{key} backup
       perform:
         success: Backup job %{key} was performed successfully.
+        failure: Backup job %{key} could not be queued.
       destroy_archive:
         success: Backup job %{key} was deleted successfully.
       cancel_job:
@@ -274,10 +277,6 @@ en:
       title: Jobs
       index:
         title: :admin.background_jobs.title
-    database_analytics:
-      title: Database analytics
-      index:
-        title: :admin.database_analytics.title
     logs:
       title: Service logs
       index:
@@ -286,6 +285,7 @@ en:
         error_message: "Log fetch failed, return status code: "
     services:
       smtp_verify:
+        success: SMTP mailer service configuration verified successfully
         smtp_method_only: Only SMTP mailer method is supported
         no_mailer_configuration: No mailer configuration found
   dashboard:
@@ -301,35 +301,90 @@ en:
       disk_usage: Disk usage
     timeline:
       title: Timeline
-      upload_full_version_release: uploaded a version %{release_version} (%{build_version})
-      upload_auto_version_release: uploaded a version %{version}
-      not_found: Not found any upload.
+      upload_full_version_release: Released a build %{release_version} (%{build_version})
+      upload_auto_version_release: Released a build %{version}
+      not_found: Not found any released.
+  organizations:
+    title: Organizations
+    default_name: Default
+    members:
+      title: Organization Members
+    switch: Switch Organization
+    new:
+      title: New Organization
+    upsell:
+      badge: PRO
+      title: Upgrade to Zealot Pro
+      subtitle: Unlock multi-tenant organizations and enterprise features
+      features:
+        multi_tenant:
+          title: Multi-Tenant Workspaces
+          description: Create fully isolated organizations and app spaces for teams or clients
+        members:
+          title: Roles & Permissions
+          description: Granular organization-level user assignment, roles, and access control
+        domains:
+          title: Custom Routing & Subdomains
+          description: Multi-tenant access scoped by path (/:org_slug) and dedicated subdomains
+        support:
+          title: Enterprise Support & Direct Updates
+          description: Priority technical support, and continuous updates
+      activation:
+        title: License Activation
+        step: "Configure your license key in environment variables (.env or docker-compose) and restart:"
+      purchase:
+        button: Get Zealot Pro License
+      close: Got it
+    form:
+      slug_hint: Unique identifier used for URL routing
+      subdomain_hint: Optional dedicated subdomain
   apps:
     title: Apps
+    sidebar:
+      dashboard: Dashboard
+      schemes: Schemes
+      management: Management
+      archived: Archived
+      view_scheme: View scheme
+      empty_schemes: No schemes yet
     index:
       schemes: schemes
       channels: channels
       uploads: uploads
       created_at: Created at %{time}
       searching_app: Search apps
-      not_found:
-        title: Not found app.
-        body_html: Click the button <i class="fa-regular fa-plus-square"></i> New app on the top-right.
+      scopes:
+        active: Active
+        archived: Archived
+        all: All
+      empty:
+        active:
+          title: No apps yet
+          body_html: Create your first app with the <i class="fa-regular fa-plus-square"></i> New app button.
+        archived:
+          title: No archived apps
+          body: Apps you archive show up here.
+      no_match:
+        title: No matching apps
+        body: No app matched "%{query}".
+        clear: Clear search
     show:
       new_scheme: New scheme
       edit_app: Edit app
       destroy_app: Destroy app
       archive_app: Archive app
       unarchive_app: Unarchive app
+      archived: Archived
       new_channel: New Channel
       edit_scheme: Edit Scheme
       destroy_scheme: Destroy Scheme
+      edit_channel: Edit Channel
+      destroy_channel: Destroy Channel
       retained_build: Retained builds
       disabled_new_build_callout: Disabled new build callout
       enabled_new_build_callout: Enabled new build callout
       total_builds: Total builds
-      not_found_channel_body_html: |
-        Not found any channel. Click the button to <i class="fa-regular fa-plus-square"></i> new a channel.
+      not_found_channel: Not found any channel.
       not_found_scheme:
         title: Not found any scheme.
         body_html: |
@@ -345,6 +400,13 @@ en:
 
       collaborators: Collaborators
       new_collaborator: New collaborator
+      filters:
+        title: Filter
+        scheme: Scheme
+        channel: Channel
+        all_schemes: All schemes
+        all_channels: All channels
+        reset: Reset
       username: User
       role: Role
       it_is_you: You
@@ -358,11 +420,11 @@ en:
       user_hint: You will be remove from this app after select the other user!
     archives:
       title: Archived App
+    web_hooks:
       index:
-        title: :'apps.archived.title'
         not_found:
-          title: Not found archived app
-          body_html: You can archive app if not in maintaintion or long time no response.
+          title: Not found any Webhook!
+          body_html: Click the button <i class="fa-regular fa-plus-square"></i> New Webhook
     messages:
       failture:
         not_found_app_by_version: "Not found app version: %{version}"
@@ -403,7 +465,6 @@ en:
       scheme: :schemes.title
       channel: :channels.title
       activity: Activity
-      upload_release: Upload a release
       metadata: Metadata
       device_type: Device type
       slug: Slug
@@ -431,9 +492,9 @@ en:
       major_versions: Major versions
       release_version: Release version
       total_version: Versions
-      empty_version_shortly: Nothing
       empty_version: Not found any release with this version!
       view_more: View More
+      view_app: View App
       app_detail: View App
     new:
       title:
@@ -471,9 +532,8 @@ en:
       app_touch_menu: Click menu right-top corner
       app_open_in_safari: Choose "Open in Safari" and install
       app_open_in_webbrower: Open with any browser and install
-      not_latest_release: New release found!
-      released_new_version: "%{link} %{version} uploaded at %{time} ago!"
-      view_latest_version: The latest version
+      new_build_released: New build found!
+      released_new_version: "%{version_link} released %{time} ago!"
       name: App
       version: Auto Version
       device_type: Device
@@ -488,32 +548,33 @@ en:
       source: Source
       metadata: Metadata
       certificate_expired_date: Certificate expired at %{date}
-      teardown_metadata: More metadata
+      teardown_metadata: Teardown
       install: Install
       download: Download
       installing: Installing ...
       installed: Re-Install
-      cert_expired: Can not install, certificate was expired
+      cert_expired: Certificate expired
       missing_file: Missing file
-      more: More releases
+      more: More builds
       cannot_install_cause_of_certificate_expired: Why can not install app with expired certificate?
       cannot_install_or_untrusted_enterprise_developer: Occurred "Untrusted Enterprise Developer" or app failed to install?
       last_ten_uploads: Activity
       upload_full_version_release: :'dashboard.timeline.upload_full_version_release'
       upload_auto_version_release: :'dashboard.timeline.upload_auto_version_release'
       changelog: Changelog
-      devices: "%{count} test devices (UDID)"
-      sync_devices_feature: Synchronize device name with %{link} recommended
+      devices:
+        one: Test device
+        other: Test devices
+      sync_devices_feature: Enable synchronize device
       apple_team_link: https://zealot.ews.im/docs/user-guide/administrator/apple-team
-      debug_file: "%{type} matched"
       qrcode: QR Code
-      scan_qrcode_with_any_suppprted_app: Use your phone's camera to install it
+      scan_qrcode_with_any_supported_app: Use QR code scanner to install the app
       major_versions: :channels.show.major_versions
       view_detail: Channel page
       custom_fields_invalid_json_format: Can not render custom fields, use array type not string value of JSON.
       app_was_archived: Read only for archived app.
     new:
-      title: :channels.show.upload_release
+      title: Upload new build
     install:
       show:
         not_found: Can not download, missing binary file.
@@ -524,11 +585,12 @@ en:
         - The developer is lazy without leaving anything 😂
         - Error occurred 👽
       errors:
+        upload_to_archived_app: App %{app} has been archived and new versions cannot be uploaded.
         not_found_release_and_redirect_to_channel: Not found release or had been destroyed, redirect to channel page
         not_found_release_and_redirect_to_latest_release: Not found release or had been destroyed, redirect to the latest release page
         not_found: Not found
         not_found_app: App not found or had been destroyed
-        not_found_release: Not found any release of channel
+        not_found_release: Not found any build of channel
         redirect_to_app_list: Redirect to app list
         reidrect_channel_detal: Redirect to channel page
         deleted_manually: Maybe destroy by developer.
@@ -538,17 +600,28 @@ en:
         bundle_id_not_matched: "Bundle id or package name not matched between release %{got} and rule %{expect}"
   debug_files:
     title: Debug files
+    form:
+      release_version_hint: Required when uploading Android
+      build_version_hint: Required when uploading Android
     index:
       upload: Upload a debug file
-      uploaded_at: Uploaded at %{time}
-      empty_content: Not found any debug file.
-      android_count: Proguard
-      ios_count: dSYM
-      not_found:
-        title: Not found any debug file!
-        body_html: Click the button <i class="fa-regular fa-plus-square"></i> upload a debug file on the top-right.
+      upload_with_platform: Upload a %{platform} debug file
+      uploaded_at: Uploaded %{time} ago
+      proguard: Proguard
+      dsym: dSYM
+      processing: Processing
+      parse_failed: Parse failed
+      files_count:
+        one: "%{count} file"
+        other: "%{count} files"
+      libraries_count:
+        one: "%{count} library"
+        other: "%{count} libraries"
+      empty:
+        proguard: No Proguard mapping files uploaded yet.
+        dsym: No dSYM files uploaded yet.
     show:
-      title: "%{app} %{device} %{version} Debug file"
+      title: "%{device} %{version} Debug file"
       name: App name
       version: Build number
       device_type: Platform
@@ -559,19 +632,18 @@ en:
       missing_file: Missing file
       download: Download
       reprocess: Reprocess
-      main_target: "Main target: %{value}"
+      parse_failed: Parse failed
+      main_target: Main target
       arch: Architecture
       target: Target
       uuid: UUID
       libraries:
-        one: Library (%{count})
-        other: Libraries (%{count})
+        one: Library
+        other: Libraries
       files:
-        one: File (%{count})
-        other: Files (%{count})
+        one: File
+        other: Files
     device:
-      title: "%{app} %{device} Debug file"
-      number: "#%{value}"
       processing: Processing in background, take a coffee break ...
       refresh_page:
         'If there is no change for a long time, please try to refresh this page.
@@ -614,10 +686,6 @@ en:
     title: Teardowns
     new:
       title: New teardown
-      file: File
-      choose_file: Choose file
-      file_hint: Support iPhone IPA, Android APK/AAB, macOS MobileProvision and macOS.app.zip, Windows EXE file
-      submit: Parse metadata
     create:
       create: :teardowns.new.title
     index:
@@ -634,7 +702,7 @@ en:
         title: Not found any teardown!
         body_html: Click the button <i class="fa-regular fa-plus-square"></i> New teardown
     show:
-      title: "%{name} Teardown result"
+      title: "%{name} teardown"
       expired_in: Expire in %{time}
       already_expired: Expired %{time}
       expired: Expired now!
@@ -651,30 +719,38 @@ en:
       android_target_sdk: Target SDK
       file_size: File size
       release_type: release type
-      activities:
-        one: Activity (%{count})
-        other: Activities (%{count})
-      deep_links:
-        one: Deep Link (%{count})
-        other: Deep Links (%{count})
-      features:
-        one: Feature (%{count})
-        other: Features (%{count})
-      url_schemes:
-        one: URL Scheme (%{count})
-        other: URL Schemes (%{count})
-      permissions:
-        one: Permission (%{count})
-        other: Permissions (%{count})
-      services:
-        one: Service (%{count})
-        other: Services (%{count})
       min_ios_version: Minimum iOS version
       min_tvos_version: Minimum tvOS version
       min_macos_version: Minimum OS version
-      capabilities: Capabilities
-      devise_list: "UDID (%{count})"
-      developer_certs_list: "Developer Certificates (%{count})"
+      activities:
+        one: Activity
+        other: Activities
+      deep_links:
+        one: Deep Link
+        other: Deep Links
+      features:
+        one: Feature
+        other: Features
+      url_schemes:
+        one: URL Scheme
+        other: URL Schemes
+      permissions:
+        one: Permission
+        other: Permissions
+      services:
+        one: Service
+        other: Services
+      entitlements:
+        one: Entitlement
+        other: Entitlements
+      developer_certs:
+        one: Developer Certificate
+        other: Developer Certificates
+      capabilities:
+        one: Capability
+        other: Capabilities
+
+      devise_list: "Device list (%{count})"
       cert: "Cert %{index}"
       cert_expired_at: "Expired at %{date}"
       cert_created: Created date
@@ -686,12 +762,17 @@ en:
       cert_subject: Subject
       cert_digest: Digest
       cert_length: Length
-      signature_title: "Signatures (%{count})"
+      signature_title: Signatures
       signature: "Scheme %{scheme}"
       cert_fignger: "Fingerprint %{digest}"
       signature_not_found: Not found
       signature_verified: "Verified"
-      signature_unverified: "Unverified (WIP)"
+      signature_invalid: "Verification failed"
+      signature_unsupported: "Verification unsupported"
+      certificate_lineage: Certificate lineage
+      certificate_lineage_node: "Level %{index}: %{name}"
+      certificate_lineage_flags: "Flags %{flags}"
+      certificate_lineage_algorithm: "Parent signature algorithm ID %{id}"
       mobileprovision: Mobileprovision
       uuid: UUID
       mobileprovision_name: Name (Type)
@@ -717,7 +798,7 @@ en:
         <p>
           Click the button <i class="fa-regular fa-plus-square"></i> to upload app and review it inside:
         </p>
-        <table class="table table-bordered">
+        <table class="d-table">
           <tr>
             <th>iOS</th>
             <th>Android</th>
@@ -790,7 +871,7 @@ en:
       help:
         title: Why need to install profile to fetch your UDID?
         body_html: |
-          <p>
+          <p class="list-decimal px-5">
             UDID is an abbreviation for Unique Device Identifier. The UDID is a feature provided by Apple to identify iOS devices.
             Apple uses the UDID to communicate between Apple servers and individual iOS devices. This allows Apple to associate the
             Apple ID and the Cloud ID with the corresponding iOS device. Each iOS device has an unique ID.
@@ -837,6 +918,7 @@ en:
       apple_keys: Apple Developers
       team_name: Team Name
       team_id: Team ID
+      action: Action
       register_device: Register
       related_apple_keys_not_found: Not found any Apple Team.
       related_apps_not_found_with_registered_device:
@@ -844,6 +926,8 @@ en:
 
         but your device does not have an associated application to upload yet."
       related_apps_not_found: This device may be not register or related app not uploaded yet.
+    edit:
+      information: Device Stats
     install:
       title: Fetch Device UDID Profile
       organization: Apple UDID Authorization Service
@@ -860,8 +944,17 @@ en:
     shared: Shared
     not_found: Not found any webhook
     current_channel: Current channel
-    test: Test
+    test: Send test event
     disable: Disable
+    destroy: Destroy
+    new:
+      title: :admin.web_hooks.new.title
+    edit:
+      title: :admin.web_hooks.edit.title
+    table:
+      url: URL
+      events: Events
+      channels: Channels
     messages:
       parse_done_and_refreshing: "Teardown done, refresh page ..."
   settings:
@@ -878,6 +971,7 @@ en:
     site_locale:
       zh-CN: Simplified Chinese
       en: English
+      ja: Japanese
     site_appearance:
       light: Light
       dark: Dark
@@ -913,6 +1007,9 @@ en:
           not_found: Not found debug file
 
   modals:
+    reset:
+      title: Reset confirmation
+      body: Current settings will be restored to default values, please confirm!
     confirm:
       title: Destroy confirm?
       body: Once the data is deleted it will be permanently unrecoverable or unrecoverable, please operate with caution!
@@ -924,7 +1021,7 @@ en:
     install_issue:
       title: Install issues and the solution
       body_html: |
-        <ol class="mb-0">
+        <ol class="list-decimal px-5">
           <li>
             If you manually install an app on iOS 9+, you must also manually establish trust.
             Follow the steps to install: Settings.app -> General -> Profile -> Select Profile -> Trust.
@@ -934,7 +1031,7 @@ en:
     cert_expired_issues:
       title: iOS signature certificate issues
       body_html: |
-        <ol class="mb-0">
+        <ol class="list-decimal px-5">
           <li>
             In iOS, Apple has designed a signature verification mechanism for apps developed, tested,
             and shelved in order to prevent apps from being distributed in the App Store app store.
@@ -944,6 +1041,11 @@ en:
           <li>Tell the developer to go to the Apple developer website to regenerate the signature certificate, build app and upload it.</li>
           <li>Regenerating a signed certificate will not have any effect on the previous application, i. e. once expired it will always be expired, unless re-sign the app.</li>
         </ol>
+    sponsor:
+      title: Support Zealot Project Development
+      more_channels: More channels
+      intro: Zealot is an open-source project dedicated to providing mobile app developers with a simple and easy-to-use internal distribution platform. If you find Zealot helpful in your work, we welcome your support for our development through the following channels
+      outro: Your support is the driving force for our progress! Thank you for choosing Zealot as your app distribution solution.
     tooltip:
       delete: Delete
     buttons:
@@ -1017,17 +1119,21 @@ en:
       record_not_found: Record not found
       user_not_found: User not found
       api_not_found: API not found
-      app_archived: "App %{name} was archived, can not process current action."
+      app_archived: App %{name} was archived, can not process current action.
+      cannot_lock_default_admin: Default admin user can not be locked.
   active_job:
     webhook:
       failures:
         empty_release: Not found any release to send test webhook.
+        empty_url: Webhook URL is empty.
+        send_failed: "Failed to send webhook to %{url}: %{error}"
     debug_file:
-      success: Debug file (%{id}) pare done, Refresh the web page after 3 seconds.
+      success: Debug file (%{id}) parsed.
       failures:
         not_found_file: Debug file is missing with unknown issue.
         not_matched_bundle_id: "Not found bundle id with selected app: %{bundle_id}"
         unknown_format: Unknown debug file format.
+        unknown_parse: "Unexpected error while parsing the debug file: %{message}"
     backup:
       success: "%{key} backup created successfully."
       failures:
@@ -1035,12 +1141,20 @@ en:
         dump_command: "Executing dump backup commands failed: %{message}"
         restore_command: "Executing restore backup commands failed: %{message}"
         storage_full: "Not enough disk space, please check the backup storage: %{key}"
+        unknown: "Backup failed: %{message}"
+        interrupted: "%{key} backup was interrupted and discarded."
   activerecord:
+    models:
+      organization: Organization
+      zealot/pro/organization: Organization
     attributes:
       channel:
         name: Channel name
       device:
         name: Device name
+      web_hook:
+        channel_ids: Enabled channels
+        channel_id: Enabled channels
       collaborator:
         owner: Owner
     success:
@@ -1060,7 +1174,11 @@ en:
         incorrect_json_format: Unknown JSON format
         empty_json_value: JSON value is empty
         unknown: "%{key} fail to operated"
+        legacy_developer: Developer is a legacy role and cannot be assigned
+        last_system_admin: Cannot remove the last System Admin
       models:
+        setting:
+          default_message: "Please check the following problems for '%{key}':"
         collaborator:
           attributes:
             owner:
@@ -1116,10 +1234,11 @@ en:
         register_closed: Close to register now, contact the administrator please.
         register: Register
       edit:
+        change_appearance: Change appearance
+        update_appearance: Update appearance
         change_password: Change password
         update_password: Update password
-        api: API
-        token: Token
+        api_token: API Token
     normal:
       title: Normal
       user_login_disabled: User authentication is disabled, please contact the administrator.
@@ -1156,43 +1275,54 @@ en:
           google: Google
           gitlab: Gitlab
           github: Github
+          gitea: Gitea
           openidconnect: OpenID
   helpers:
     submit:
-      user:
-        create: Create
-        update: Update
-      app:
-        create: Create
-        update: Update
-      collaborator:
-        create: Create
-        update: Update
-      scheme:
-        create: Create
-        update: Update
-      channel:
-        create: Create
-        update: Update
+      # user:
+      #   create: Create
+      #   update: Update
+      # app:
+      #   create: Create
+      #   update: Update
+      # collaborator:
+      #   create: Create
+      #   update: Update
+      # scheme:
+      #   create: Create
+      #   update: Update
+      # channel:
+      #   create: Create
+      #   update: Update
       release:
-        create: Upload
-      web_hook:
-        create: Create
-        update: Update
+        create: Upload App
+      # web_hook:
+      #   create: Create new webhook
+      #   update: Update
+      teardown:
+        submit: Teardown
+        create: Start Teardown
+        update: Update Teardown
       debug_file:
-        create: Upload
+        create: Upload Debug file
       setting:
         create: Save
-        update: Save
-      apple_key:
-        create: Create
+        update: Update
       apple_team:
         update: Update
       backup:
-        create: Create
-        update: Update
+        create: Create Backup
       device:
-        update: Update
+        update: Update Name
+      # apple_key:
+      #   create: Create
+      # apple_team:
+      #   update: Update
+      # backup:
+      #   create: Create
+      #   update: Update
+      # device:
+      #   update: Update
   views:
     pagination:
       truncate: ...

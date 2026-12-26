@@ -1,0 +1,106 @@
+name: Test Ruby
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: test-ruby-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lint:
+    name: RuboCop + boot + OpenAPI + locales
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:18-alpine
+        env:
+          POSTGRES_USER: zealot
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U zealot"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    env:
+      RAILS_ENV: test
+      ZEALOT_POSTGRES_USERNAME: zealot
+      ZEALOT_POSTGRES_PASSWORD: postgres
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Migrations are append-only
+        if: github.event_name == 'pull_request'
+        run: |
+          deleted=$(git diff --name-only --diff-filter=DR "${{ github.event.pull_request.base.sha }}" HEAD -- db/migrate/)
+          if [ -n "$deleted" ]; then
+            echo "::error::Deleting or renaming a migration leaves already-migrated databases out of sync. Add a new migration that reverses it instead."
+            echo "$deleted"
+            exit 1
+          fi
+
+      - name: Root spec/ holds only OpenAPI generators
+        run: bin/check-spec-layout
+
+      - uses: jdx/mise-action@v5
+
+      - name: JavaScript controller tests
+        run: |
+          corepack enable
+          pnpm install --frozen-lockfile
+          pnpm test
+
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            libwebp-dev libpng-dev libjpeg-dev libtiff-dev zlib1g-dev \
+            libxml2-dev libxslt1-dev libyaml-dev libffi-dev libpq-dev \
+            imagemagick
+
+      - name: Install gems
+        run: bundle install --jobs 4 --retry 3
+
+      - name: RuboCop
+        run: bin/rubocop
+
+      - name: Locale integrity
+        run: |
+          bundle exec ruby test/locale_integrity/run.rb
+          bundle exec ruby test/locale_integrity/acceptance.rb
+          bin/check-locales
+
+      - name: Zeitwerk check
+        run: bin/rails zeitwerk:check
+
+      - name: Boot smoke
+        run: |
+          bin/rails runner 'puts %(Ruby #{RUBY_VERSION} / Rails #{Rails.version})'
+
+      - name: Prepare test database
+        # db:create alone leaves the database empty, so db:migrate still replays
+        # every migration. Let it dump db/schema.rb and record schema_sha1 in
+        # ar_internal_metadata: without that checksum, rswag's
+        # maintain_test_schema! calls db:test:prepare during swaggerize, whose
+        # purge fails with PG::ObjectInUse while the parent process is connected.
+        run: |
+          bin/rails db:create
+          bin/rails db:migrate
+
+      - name: OpenAPI documents are up to date
+        run: |
+          bin/rails zealot:swaggerize
+          if ! git diff --quiet -- swagger/; then
+            echo "::error::swagger/v1/*.json is stale. Run 'bin/rails zealot:swaggerize' and commit the result."
+            git diff --stat -- swagger/
+            git diff -- swagger/ | head -200
+            exit 1
+          fi

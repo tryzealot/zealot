@@ -1,33 +1,32 @@
 {
   "name": "zealot",
-  "version": "6.2.1",
   "private": true,
-  "license": "MIT",
   "scripts": {
-    "build": "esbuild app/javascript/*.* --bundle --sourcemap --outdir=app/assets/builds --public-path=assets --format=esm --target=es2017",
-    "build:css": "sass app/assets/stylesheets/application.sass.scss:app/assets/builds/application.css --no-source-map --load-path=node_modules",
-    "post-install": "cp -r node_modules/@fortawesome/fontawesome-free/webfonts public/",
+    "dev": "vite dev",
+    "build": "vite build",
+    "test": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --test test/js/*.test.mjs",
     "crowdin": "crowdin"
   },
   "dependencies": {
-    "@fortawesome/fontawesome-free": "^7.1.0",
+    "@fortawesome/fontawesome-free": "^7.3.1",
     "@hotwired/stimulus": "^3.2.2",
-    "@hotwired/turbo-rails": "^8.0.20",
+    "@hotwired/turbo-rails": "^8.0.23",
     "@popperjs/core": "^2.11.8",
-    "@rails/actioncable": "^8.1.100",
+    "@rails/actioncable": "^8.1.401",
     "@stimulus-components/checkbox-select-all": "^6.1.0",
     "@stimulus-components/notification": "^3.0.0",
-    "admin-lte": "^4.0.0-rc4",
-    "bootstrap": "^5.3.8",
     "clipboard": "^2.0.11",
     "compare-versions": "^6.1.1",
-    "esbuild": "^0.25.11",
-    "overlayscrollbars": "^2.12.0",
-    "sass": "^1.94.2",
-    "ua-parser-js": "^2.0.6"
+    "daisyui": "^5.8.3",
+    "tailwindcss": "^4.3.5",
+    "ua-parser-js": "^2.0.11"
   },
   "devDependencies": {
-    "@crowdin/cli": "^4.11.0"
-  },
-  "packageManager": "pnpm@10.22.0"
+    "@tailwindcss/vite": "^4.3.5",
+    "@types/node": "^26.6.12",
+    "rollup": "^5.2.0",
+    "vite": "^8.4.5",
+    "vite-plugin-rails": "^0.6.0",
+    "vite-plugin-ruby": "^5.2.6"
+  }
 }

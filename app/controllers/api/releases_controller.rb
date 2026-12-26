@@ -13,13 +13,14 @@ class Api::ReleasesController < Api::BaseController
   # DELETE /releases/:id
   def destroy
     @release.destroy
-    render json: { mesage: 'OK' }
+    render json: { message: 'OK' }
   end
 
   protected
 
   def set_release
-    @release = Release.find(params[:id])
+    @release = org_scope(Release).find(params[:id])
+    authorize @release
   end
 
   def release_params

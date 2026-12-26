@@ -3,31 +3,31 @@
 class ReleasePolicy < ApplicationPolicy
 
   def show?
-    true
+    record_in_org?
   end
 
   def new?
-    any_manage?
+    record_in_org? && manage?
   end
 
   def create?
-    any_manage?
+    record_in_org? && manage?
   end
 
   def edit?
-    any_manage?
+    record_in_org? && manage?
   end
 
   def update?
-    any_manage?
+    record_in_org? && manage?
   end
 
   def destroy?
-    any_manage?
+    record_in_org? && manage?
   end
 
   def auth?
-    true
+    record_in_org?
   end
 
   class Scope < Scope
@@ -40,13 +40,5 @@ class ReleasePolicy < ApplicationPolicy
 
   def enabled_auth?
     record.channel.password.present?
-  end
-
-  def any_manage?
-    manage? || manage?(app: app)
-  end
-
-  def app
-    @app ||= record.app
   end
 end

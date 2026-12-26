@@ -5,8 +5,10 @@ class TeardownService
 
   attr_reader :file
 
-  def initialize(file)
+  def initialize(file, user: nil, app: nil, release: nil, organization: nil)
     @file = file
+    @ownership = { user: user, app: app, release: release }
+    @organization = organization
   end
 
   def call
@@ -20,7 +22,8 @@ class TeardownService
 
   def process
     checksum = checksum(file)
-    metadata = Metadatum.find_or_initialize_by(checksum: checksum)
+    metadata = find_or_initialize_metadata(checksum)
+    return metadata if metadata.persisted?
 
     parser = AppInfo.parse(file)
     if parser.format == AppInfo::Format::MOBILEPROVISION
@@ -47,8 +50,25 @@ class TeardownService
       parser.clear!
     end
 
-    metadata.save!(validate: false)
+    metadata.assign_initial_ownership(**@ownership, organization_id: persisted_organization_id)
+    metadata.save!
     metadata
+  end
+
+  def find_or_initialize_metadata(checksum)
+    org_id = persisted_organization_id
+    return Metadatum.find_or_initialize_by(checksum: checksum) unless org_id
+
+    existing = Metadatum.find_by(checksum: checksum, organization_id: org_id)
+    return existing if existing
+
+    Metadatum.new(checksum: checksum, organization_id: org_id)
+  end
+
+  def persisted_organization_id
+    return unless Metadatum.column_names.include?('organization_id')
+
+    @organization.id if @organization.respond_to?(:persisted?) && @organization.persisted?
   end
 
   def process_app_common(parser, metadata)
@@ -84,40 +104,71 @@ class TeardownService
   end
 
   def process_signature_certs(parser, metadata)
-    metadata.developer_certs = parser.signatures.each_with_object([]) do |sign, certs|
-      signature = { scheme: sign[:version] }
-      signature[:verified] = sign[:verified]
-      signature[:certificates] = sign[:certificates]&.each_with_object([]) do |cert, obj|
-        data = {
-          version: cert.version,
-          serial: {
-            number: cert.serial,
-            hex: cert.serial(16, prefix: '0x'),
-          },
-          format: cert.format,
-          digest: cert.digest,
-          algorithem: cert.algorithm,
-          subject: cert.subject(format: :to_a),
-          issuer: cert.issuer(format: :to_a),
-          created_at: cert.created_at,
-          expired_at: cert.expired_at,
-          fingerprint: {
-            md5: cert.fingerprint(:md5, delimiter: ':'),
-            sha1: cert.fingerprint(:sha1, delimiter: ':'),
-            sha256: cert.fingerprint(:sha256, delimiter: ':'),
-          }
-        }
-        data[:length] = begin
-                          cert.size
-                        rescue NotImplementedError
-                          nil
-                        end
+    metadata.developer_certs = parser.signatures.map do |sign|
+      verifier = sign[:verifier]
+      scheme = sign[:version]
 
-        obj << data
+      signature = {
+        scheme: scheme,
+        available: verifier.present?,
+        description: verifier&.description,
+        verified: signature_verified(scheme, sign[:verified]),
+        verification_errors: Array(sign[:verification_errors]).map { |error| error.transform_keys(&:to_s) },
+        digests: verifier.respond_to?(:digests) ? Array(verifier.digests&.keys).map(&:to_s) : [],
+        certificates: Array(sign[:certificates]).map { |cert| certificate_metadata(cert) }
+      }
+
+      if verifier.respond_to?(:certificate_lineage) && verifier.certificate_lineage.present?
+        signature[:certificate_lineage] = verifier.certificate_lineage.map do |node|
+          {
+            certificate: certificate_metadata(node[:certificate]),
+            flags: node[:flags],
+            signature_algorithm_id: node[:signature_algorithm_id],
+            parent_signature_algorithm_id: node[:parent_signature_algorithm_id]
+          }
+        end
       end
 
-      certs << signature
+      signature
     end
+  end
+
+  # v1 (JAR signing) has no verification implementation in app-info, so its
+  # certificates can be read but never verified.
+  def signature_verified(scheme, verified)
+    return if scheme == AppInfo::Android::Signature::Version::V1
+
+    verified
+  end
+
+  def certificate_metadata(cert)
+    data = {
+      version: cert.version,
+      serial: {
+        number: cert.serial,
+        hex: cert.serial(16, prefix: '0x'),
+      },
+      format: cert.format,
+      digest: cert.digest,
+      algorithem: cert.algorithm,
+      subject: cert.subject(format: :to_a),
+      issuer: cert.issuer(format: :to_a),
+      created_at: cert.created_at,
+      expired_at: cert.expired_at,
+      fingerprint: {
+        md5: cert.fingerprint(:md5, delimiter: ':'),
+        sha1: cert.fingerprint(:sha1, delimiter: ':'),
+        sha256: cert.fingerprint(:sha256, delimiter: ':'),
+      }
+    }
+
+    data[:length] = begin
+                      cert.size
+                    rescue NotImplementedError
+                      nil
+                    end
+
+    data
   end
 
   ###############
@@ -136,10 +187,7 @@ class TeardownService
     end
 
     if url_schemes = parser.url_schemes
-      metadata.url_schemes = url_schemes.each_with_object([]) do |option, obj|
-        next unless schemes = option[:schemes]
-        obj.concat(schemes)
-      end
+      metadata.url_schemes = flatten_url_schemes(url_schemes)
     end
   end
 
@@ -150,7 +198,20 @@ class TeardownService
   def process_macos(parser, metadata)
     process_app_common(parser, metadata)
     metadata.bundle_id = parser.bundle_id
-    # metadata.target_sdk_version = parser.target_sdk_version
+    metadata.release_type = parser.release_type
+    metadata.url_schemes = flatten_url_schemes(parser.url_schemes) if parser.url_schemes
+
+    return unless parser.mobileprovision?
+
+    mobileprovision = parser.mobileprovision
+    process_mobileprovision(mobileprovision, metadata)
+  end
+
+  def flatten_url_schemes(url_schemes)
+    url_schemes.each_with_object([]) do |option, obj|
+      next unless schemes = option[:schemes]
+      obj.concat(schemes)
+    end
   end
 
   #########################
@@ -264,12 +325,6 @@ class TeardownService
   end
 
   def checksum(file)
-    @checksum ||= lambda {
-      require 'digest'
-
-      checksum = Digest::SHA1.hexdigest(File.read(file))
-      checksum = checksum.encode('UTF-8') if checksum.respond_to?(:encode)
-      checksum
-    }.call
+    @checksum ||= Digest::SHA1.file(file).hexdigest
   end
 end
