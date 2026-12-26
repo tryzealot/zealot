@@ -129,7 +129,7 @@ module AppsHelper
     case source
     when :markdown
       content_tag(:div, **options) do
-        raw Kramdown::Document.new(changelog, input: 'GFM').to_html
+        sanitize(Kramdown::Document.new(changelog, input: 'GFM').to_html)
       end
     else
       simple_format changelog, **options

@@ -36,15 +36,14 @@ class WebHookService
       end
 
       def interpolate(template, context_hash)
-        rendered = template.to_s.dup
+        rendered = normalize_legacy_template(template.to_s)
 
         ALLOWLISTED_KEYS.each do |key|
           val = context_hash[key.to_sym] || context_hash[key] || ''
-          raw_str = val.to_s
-          escaped_for_json = raw_str.to_json[1..-2] || ''
+          escaped_for_json = val.to_s.to_json[1..-2] || ''
 
-          rendered.gsub!("{{#{key}}}", escaped_for_json)
-          rendered.gsub!("@#{key}", escaped_for_json)
+          rendered.gsub!("{{#{key}}}") { escaped_for_json }
+          rendered.gsub!("@#{key}") { escaped_for_json }
         end
 
         JSON.parse(rendered).to_json
@@ -57,6 +56,27 @@ class WebHookService
       end
 
       private
+
+      # Converts legacy Ruby-hash webhook templates (e.g. `{ event: @event }`)
+      # into valid JSON templates without evaluating Ruby.
+      def normalize_legacy_template(source)
+        stripped = source.strip
+        return stripped if stripped.empty?
+
+        JSON.parse(stripped)
+        stripped
+      rescue JSON::ParserError
+        converted = stripped.dup
+        # Quote bare Ruby symbol keys outside double-quoted strings: `event:` -> `"event":`
+        converted.gsub!(/(?<=[\{\s,])([a-zA-Z_][a-zA-Z0-9_]*)\s*:/) { "\"#{$1}\":" }
+        # Quote bare @key placeholders when used as unquoted values: `: @event` -> `: "@event"`
+        ALLOWLISTED_KEYS.each do |key|
+          converted.gsub!(/(?<=[:\[,\s])@#{key}\b/) { "\"@#{key}\"" }
+        end
+        # Remove trailing commas before closing braces/brackets
+        converted.gsub!(/,\s*([}\]])/) { $1 }
+        converted
+      end
 
       def normalize_context(context)
         (context || {}).to_h.symbolize_keys

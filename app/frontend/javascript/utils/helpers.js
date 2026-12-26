@@ -59,10 +59,18 @@ const isUserAgentLimited = (keywords) => {
   return !!matches
 }
 
+const csrfToken = () => {
+  return document.querySelector('meta[name="csrf-token"]')?.content
+}
+
 const turboStream = (path, options = {}) => {
-  const headers = options.headers || {}
+  const headers = { ...(options.headers || {}) }
   headers["Accept"] = "text/vnd.turbo-stream.html"
-  
+  const token = csrfToken()
+  if (token && !headers["X-CSRF-Token"]) {
+    headers["X-CSRF-Token"] = token
+  }
+
   return fetch(path, { ...options, headers })
     .then((response) => response.text())
     .then((html) => Turbo.renderStreamMessage(html))
@@ -74,4 +82,4 @@ const createHtmlElement = (text) => {
   return element.content.children[0]
 }
 
-export { poll, uaParser, isMacOS, isiOS, isNonAppleOS, isUserAgentLimited, turboStream, createHtmlElement }
+export { poll, uaParser, isMacOS, isiOS, isNonAppleOS, isUserAgentLimited, csrfToken, turboStream, createHtmlElement }

@@ -55,9 +55,18 @@ module Apps
       raise_if_app_archived!(@app)
       authorize @app, :update?
 
-      @web_hook.assign_attributes(web_hook_attributes)
-      assign_channels
-      unless @web_hook.errors.empty? && @web_hook.save
+      saved = false
+      WebHook.transaction do
+        @web_hook.assign_attributes(web_hook_attributes)
+        assign_channels
+        if @web_hook.errors.empty? && @web_hook.save
+          saved = true
+        else
+          raise ActiveRecord::Rollback
+        end
+      end
+
+      unless saved
         @title = t('web_hooks.edit.title')
         return render :edit, status: :unprocessable_entity
       end

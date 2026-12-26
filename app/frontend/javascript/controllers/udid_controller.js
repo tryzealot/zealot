@@ -19,11 +19,11 @@ export default class extends Controller {
 
   connect() {
     if (isiOS()) {
-      this.qrcodeTarget.classList.add("d-none")
+      this.qrcodeTarget.classList.add("hidden")
     } else if (isMacOS()) {
       this.tipTarget.innerText = this.macosTipValue
     } else {
-      this.installTarget.classList.add("d-none")
+      this.installTarget.classList.add("hidden")
       this.tipTarget.innerText = this.nonappleTipValue
     }
 

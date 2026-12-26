@@ -2,18 +2,15 @@
 
 ## Supported Versions
 
-Use this section to tell people about which versions of your project are
-currently being supported with security updates.
+Security updates are provided for the latest major release line:
 
 | Version | Supported          |
 | ------- | ------------------ |
-| 6.2.x   | :white_check_mark: |
-| < 6.1   | :x:                |
+| 7.0.x   | :white_check_mark: |
+| < 7.0   | :x:                |
 
 ## Reporting a Vulnerability
 
-Use this section to tell people how to report a vulnerability.
+Please do **not** report security vulnerabilities through public GitHub issues.
 
-Tell them where to go, how often they can expect to get an update on a
-reported vulnerability, what to expect if the vulnerability is accepted or
-declined, etc.
+Instead, submit a private report via [GitHub Security Advisories](https://github.com/tryzealot/zealot/security/advisories/new). Include reproduction steps, affected versions, and any proof-of-concept details. You can expect an initial acknowledgment within 3 business days and coordinated disclosure once a fix is ready.

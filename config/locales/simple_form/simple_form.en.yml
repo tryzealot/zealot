@@ -154,22 +154,22 @@ en:
         url: "http://example.com/web-hooks"
         body: |
           {
-            event: @event,
-            username: @username,
-            email: @email,
-            title: @title,
-            name: @app_name,
-            app_name: @app_name,
-            device_type: @device_type,
-            release_version: @release_version,
-            build_version: @build_version,
-            size: @file_size,
-            changelog: @changelog,
-            release_url: @release_url,
-            install_url: @install_url,
-            icon_url: @icon_url,
-            qrcode_url: @qrcode_url,
-            uploaded_at: @uploaded_at
+            "event": "{{event}}",
+            "username": "{{username}}",
+            "email": "{{email}}",
+            "title": "{{title}}",
+            "name": "{{app_name}}",
+            "app_name": "{{app_name}}",
+            "device_type": "{{device_type}}",
+            "release_version": "{{release_version}}",
+            "build_version": "{{build_version}}",
+            "size": "{{file_size}}",
+            "changelog": "{{changelog}}",
+            "release_url": "{{release_url}}",
+            "install_url": "{{install_url}}",
+            "icon_url": "{{icon_url}}",
+            "qrcode_url": "{{qrcode_url}}",
+            "uploaded_at": "{{uploaded_at}}"
           }
       debug_file:
         release_version: "1.0.0"

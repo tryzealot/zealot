@@ -1,5 +1,5 @@
 import { Controller } from "@hotwired/stimulus"
-import { poll } from "../../utils/helpers"
+import { poll, csrfToken } from "../../utils/helpers"
 
 const RESTART_URI = "/admin/services/restart"
 const HEALTH_CHECK_URI = "/admin/services/status"
@@ -42,8 +42,15 @@ export default class extends Controller {
   }
 
   serviceRestart() {
-    fetch(RESTART_URI, {
-        method: "POST"
+    const headers = {}
+    const token = csrfToken()
+    if (token) {
+      headers["X-CSRF-Token"] = token
+    }
+
+    return fetch(RESTART_URI, {
+        method: "POST",
+        headers
       })
       .then((response) => response.status === 200)
       .then((result) => {
@@ -57,9 +64,11 @@ export default class extends Controller {
 
   clearNotifcation() {
     const notification = document.getElementById("notifications")
+    if (!notification) return
+
     notification.classList.add("fade")
     setTimeout(function() {
-      notification.classList.add("d-none")
+      notification.classList.add("hidden")
     }, 300);
   }
 
