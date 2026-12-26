@@ -9,7 +9,7 @@
       div
         label class="d-label" for="scheme_id" = t('apps.show.filters.scheme')
         = select_tag :scheme_id,
-          options_for_select(@schemes.map { |s| [s.name, s.id] }, params[:scheme_id]),
+          options_for_select(@schemes.map { |s| [s.name, s.id] }, @selected_scheme&.id),
           include_blank: t('apps.show.filters.all_schemes'),
           class: 'd-select d-select-bordered w-full',
           onchange: "this.form.elements['channel_id'].value = ''; this.form.requestSubmit()"
@@ -17,10 +17,10 @@
       div
         label class="d-label" for="channel_id" = t('apps.show.filters.channel')
         = select_tag :channel_id,
-          options_for_select(@channels.map { |c| [channel_filter_label(c), c.id] }, params[:channel_id]),
+          options_for_select(@channels.map { |c| [channel_filter_label(c), c.id] }, @selected_channel&.id),
           include_blank: t('apps.show.filters.all_channels'),
           class: 'd-select d-select-bordered w-full',
-          onchange: "this.form.elements['scheme_id'].value = ''; this.form.requestSubmit()"
+          onchange: "this.form.requestSubmit()"
 
       .flex.justify-end
         = link_to t('apps.show.filters.reset'), app_path(@app), class: 'd-btn d-btn-ghost d-btn-sm'

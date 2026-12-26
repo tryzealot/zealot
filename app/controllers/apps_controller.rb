@@ -127,13 +127,24 @@ class AppsController < ApplicationController
 
   def set_show_activity
     @schemes = @app.schemes.includes(:channels)
-    @channels = Channel.where(id: @app.channel_ids).includes(:scheme)
+    all_channels = Channel.where(id: @app.channel_ids).includes(:scheme)
+
+    @selected_scheme = @app.schemes.find_by(id: params[:scheme_id]) if params[:scheme_id].present?
+    @selected_channel = all_channels.find_by(id: params[:channel_id]) if params[:channel_id].present?
+    @selected_scheme ||= @selected_channel&.scheme
+
+    if @selected_scheme
+      @channels = @selected_scheme.channels.includes(:scheme)
+      @selected_channel = nil if @selected_channel && @selected_channel.scheme_id != @selected_scheme.id
+    else
+      @channels = all_channels
+    end
 
     scope = Release.where(channel_id: @app.channel_ids)
-    if params[:scheme_id].present? && (scheme = @app.schemes.find_by(id: params[:scheme_id]))
-      scope = scope.where(channel_id: scheme.channels.select(:id))
-    elsif params[:channel_id].present? && (channel = @channels.find_by(id: params[:channel_id]))
-      scope = scope.where(channel_id: channel.id)
+    if @selected_channel
+      scope = scope.where(channel_id: @selected_channel.id)
+    elsif @selected_scheme
+      scope = scope.where(channel_id: @selected_scheme.channels.select(:id))
     end
 
     @releases = scope.page(params.fetch(:page, 1)).per(params.fetch(:per_page, Setting.per_page)).order(id: :desc)
