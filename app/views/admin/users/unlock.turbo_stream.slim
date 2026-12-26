@@ -1,2 +1,2 @@
-= turbo_stream.replace @user
+= turbo_stream.replace @user, partial: 'admin/users/edit', locals: { user: @user }
 = turbo_stream.append :notifications, partial: 'layouts/notifications'
