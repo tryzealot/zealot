@@ -11,7 +11,7 @@
 
       .flex-1.min-w-0
         = select_tag :channel_id,
-          options_for_select(@channels.map { |c| [channel_filter_label(c), c.id] }, @selected_channel&.id),
+          options_for_select(@channels.map { |c| [channel_filter_label(c, include_scheme: @selected_scheme.nil?), c.id] }, @selected_channel&.id),
           id: 'quick_filter_channel_id',
           include_blank: t('apps.show.filters.all_channels'),
           class: 'd-select d-select-bordered text-sm w-full',

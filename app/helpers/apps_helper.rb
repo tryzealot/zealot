@@ -119,8 +119,11 @@ module AppsHelper
   end
 
   # Channel names repeat across schemes (e.g. an "Android" channel in every
-  # scheme), so the scheme has to lead the label to tell them apart.
-  def channel_filter_label(channel)
+  # scheme), so lead with the scheme name when viewing channels across all
+  # schemes, and omit it once a single scheme is already selected.
+  def channel_filter_label(channel, include_scheme: true)
+    return channel_platform(channel) unless include_scheme
+
     "#{channel.scheme.name} · #{channel_platform(channel)}"
   end
 
