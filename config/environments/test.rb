@@ -32,8 +32,9 @@ Rails.application.configure do
   # Raise exceptions instead of rendering exception templates.
   config.action_dispatch.show_exceptions = false
 
-  # Disable request forgery protection in test environment.
-  config.action_controller.allow_forgery_protection = false
+  # Disable request forgery protection in test environment by default,
+  # while allowing E2E harnesses to opt into real CSRF enforcement.
+  config.action_controller.allow_forgery_protection = ENV['ZEALOT_ALLOW_FORGERY_PROTECTION'] == 'true'
 
   config.action_mailer.perform_caching = false
 
