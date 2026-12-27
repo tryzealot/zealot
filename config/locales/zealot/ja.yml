@@ -78,7 +78,8 @@ ja:
         resend: 有効化メールを再送信
         profile: プロフィール
         collaborators: コラボレーター
-        api_token: API トークン
+        tokens: パーソナルアクセストークン
+        no_tokens: このユーザーにはパーソナルアクセストークンがありません。
         lock_user: ロック
         unlock_user: ロック解除
         destroy_user: 削除

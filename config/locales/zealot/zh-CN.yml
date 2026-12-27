@@ -76,7 +76,8 @@ zh-CN:
         resend: 重发邮件
         profile: 个人信息
         collaborators: 应用成员
-        api_token: API 密钥
+        tokens: 个人访问令牌
+        no_tokens: 该用户还没有个人访问令牌。
         lock_user: 停用用户
         unlock_user: 启用用户
         destroy_user: 删除用户

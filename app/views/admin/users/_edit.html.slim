@@ -26,22 +26,57 @@
               ]
                 i.fa-regular.fa-clipboard
 
+        - tokens = user.personal_access_tokens.order(created_at: :desc)
         .card
           .card-header
-            h3.card-title = t('admin.users.edit.api_token')
+            h3.card-title = t('admin.users.edit.tokens')
           .card-body
-            .d-join.pt-4 data-controller="clipboard-center"
-              input.d-join-item.d-input.w-full.p-2.ps-3[
-                type="text"
-                readonly=true
-                value="#{user.token}"
-                data-clipboard-center-target="source"
-              ]
-              button.d-join-item.d-btn[
-                data-action="clipboard-center#copy"
-                data-clipboard-text="#{user.token}"
-              ]
-                i.fa-regular.fa-clipboard
+            - if tokens.empty?
+              p.text-sm.opacity-70 = t('admin.users.edit.no_tokens')
+            - else
+              .flex.flex-col.gap-3
+                - tokens.each do |token|
+                  - scope_surfaces = Array(token.scopes).map { |scope| scope.to_s.split(':').first }.uniq
+                  - row_badges = Array(developer_token_row_badges(token))
+                  .rounded-box.border.border-base-300.p-3.flex.flex-col.gap-2
+                    .flex.items-start.justify-between.gap-2
+                      .flex.flex-wrap.items-center.gap-2.min-w-0
+                        span.font-medium.break-words = token.name
+                        - if token.legacy?
+                          span.d-badge.d-badge-sm.d-badge-ghost.whitespace-nowrap = t('devise.registrations.developer.badges.legacy')
+                        - row_badges.each do |badge|
+                          - label = badge.is_a?(Hash) ? badge[:label] : badge.to_s
+                          - css_class = badge.is_a?(Hash) ? (badge[:css_class].presence || 'd-badge-neutral') : 'd-badge-neutral'
+                          span.d-badge.d-badge-sm.whitespace-nowrap class=css_class = label
+                      - if token.revoked?
+                        span.d-badge.d-badge-sm.d-badge-error.whitespace-nowrap = t('devise.registrations.developer.statuses.revoked')
+                      - elsif token.expired?
+                        span.d-badge.d-badge-sm.d-badge-ghost.whitespace-nowrap = t('devise.registrations.developer.statuses.expired')
+                      - elsif token.expiring_soon?
+                        span.d-badge.d-badge-sm.d-badge-warning.whitespace-nowrap = t('devise.registrations.developer.statuses.expiring_soon')
+                      - else
+                        span.d-badge.d-badge-sm.d-badge-success.whitespace-nowrap = t('devise.registrations.developer.statuses.active')
+                    - if token.description.present?
+                      p.text-xs.opacity-70.whitespace-pre-line.break-words = token.description
+                    .flex.flex-wrap.items-center.gap-2.text-xs
+                      code.whitespace-nowrap = "#{token.token_prefix}••••"
+                      - scope_surfaces.each do |surface|
+                        span.d-badge.d-badge-sm.d-badge-outline.whitespace-nowrap = t("devise.registrations.developer.scope_groups.#{surface}.label", default: surface.upcase)
+                    .flex.flex-col.gap-1.text-xs.opacity-70
+                      .flex.items-center.justify-between.gap-2
+                        span = t('devise.registrations.developer.columns.expires_at')
+                        span.whitespace-nowrap
+                          - if token.expires_at.present?
+                            = l(token.expires_at, format: :short)
+                          - else
+                            = t('devise.registrations.developer.never_expires')
+                      .flex.items-center.justify-between.gap-2
+                        span = t('devise.registrations.developer.columns.last_used_at')
+                        span.whitespace-nowrap
+                          - if token.last_used_at.present?
+                            = l(token.last_used_at, format: :short)
+                          - else
+                            = t('devise.registrations.developer.never_used')
 
         .card
           .card-body

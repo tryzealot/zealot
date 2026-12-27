@@ -77,7 +77,8 @@ en:
         resend: Resend email
         profile: Profile
         collaborators: Collaborators
-        api_token: API Token
+        tokens: Personal Access Tokens
+        no_tokens: This user has no personal access tokens.
         lock_user: Lock
         unlock_user: Unlock
         destroy_user: Destroy
