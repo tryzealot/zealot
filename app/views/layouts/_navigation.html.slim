@@ -40,16 +40,11 @@ div class="d-navbar border-base-300 border-b shadow-none transition-colors"
               - if current_user.admin?
                 span.d-badge.d-badge-xs.d-badge-primary.d-badge-soft.w-fit.mt-1 = t('admin.users.system_admin')
           li.my-1.border-t.border-base-200.pointer-events-none role="separator"
-          - if current_user.admin?
+          - if current_user.admin? && !admin_context?
             li
-              - if admin_context?
-                = link_to root_path, class: 'flex items-center gap-2' do
-                  i.fa-solid.fa-arrow-left.w-4.text-center
-                  span = t('layouts.back_to_workspace')
-              - else
-                = link_to admin_root_path, class: 'flex items-center gap-2' do
-                  i.fa-solid.fa-shield-halved.w-4.text-center
-                  span = t('layouts.admin_console')
+              = link_to admin_root_path, class: 'flex items-center gap-2' do
+                i.fa-solid.fa-shield-halved.w-4.text-center
+                span = t('layouts.admin_console')
           li
             = link_to edit_user_registration_path, class: 'flex items-center gap-2' do
               i.fa-regular.fa-user.w-4.text-center
