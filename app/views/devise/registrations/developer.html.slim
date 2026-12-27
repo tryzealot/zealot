@@ -1,17 +1,162 @@
 - content_for :title do
-  = t('.title')
+  = t('devise.registrations.developer.title')
+
+- created_token = flash[:created_personal_access_token]
+- expiration_options = [ \
+    [t('devise.registrations.developer.expiration_presets.days_7'), '7'], \
+    [t('devise.registrations.developer.expiration_presets.days_30'), '30'], \
+    [t('devise.registrations.developer.expiration_presets.days_60'), '60'], \
+    [t('devise.registrations.developer.expiration_presets.days_90'), '90'], \
+    [t('devise.registrations.developer.expiration_presets.year_1'), '365'], \
+    [t('devise.registrations.developer.expiration_presets.custom'), 'custom'], \
+    [t('devise.registrations.developer.expiration_presets.never'), 'never'] \
+  ]
 
 .flex.flex-col.gap-4
-  .card
-    .card-header
-      h3.card-title = t('devise.registrations.edit.api_token')
-    .card-body.py-5
+  - if created_token.present?
+    .d-alert.d-alert-success.flex.flex-col.items-stretch.gap-3 role="alert" data-testid="created-token-banner"
+      .flex.items-start.gap-2
+        i.fa-solid.fa-key.mt-1
+        .flex.flex-col.gap-1
+          strong = t('devise.registrations.developer.reveal.title', name: created_token['name'])
+          span.text-sm = t('devise.registrations.developer.reveal.warning')
       .d-join.w-full data-controller="clipboard-center"
-        input.d-join-item.d-input.w-full[
+        input.d-join-item.d-input.d-input-bordered.w-full.font-mono.text-base-content[
           type="text"
           readonly=true
-          value="#{resource.token}"
+          value=created_token['token']
           data-clipboard-center-target="source"
         ]
-        button.d-join-item.d-btn data-action="clipboard-center#copy"
+        button.d-join-item.d-btn type="button" data-action="clipboard-center#copy"
           i.fa-regular.fa-clipboard
+
+  .card
+    .card-header
+      h3.card-title = t('devise.registrations.developer.create_title')
+    .card-body
+      = form_with model: @personal_access_token, url: users_personal_access_tokens_path, method: :post, local: true, html: { class: 'flex flex-col gap-4' } do |f|
+        - if @personal_access_token.errors.any?
+          .d-alert.d-alert-error role="alert"
+            ul.list-disc.list-inside.text-sm
+              - @personal_access_token.errors.full_messages.each do |message|
+                li = message
+
+        .flex.flex-col.gap-1
+          label.text-sm.font-medium for="personal_access_token_name"
+            = t('devise.registrations.developer.fields.name')
+          = f.text_field :name,
+            id: 'personal_access_token_name',
+            class: 'd-input d-input-bordered w-full',
+            placeholder: t('devise.registrations.developer.fields.name_placeholder'),
+            required: true,
+            maxlength: 100
+
+        .grid.grid-cols-1.md:grid-cols-2.gap-4 data-controller="token-expiration"
+          .flex.flex-col.gap-1
+            label.text-sm.font-medium for="personal_access_token_expiration_preset"
+              = t('devise.registrations.developer.fields.expiration')
+            = select_tag 'personal_access_token[expiration_preset]',
+              options_for_select(expiration_options, @expiration_preset || Users::PersonalAccessTokensController::DEFAULT_EXPIRATION_PRESET),
+              id: 'personal_access_token_expiration_preset',
+              class: 'd-select d-select-bordered w-full',
+              data: { token_expiration_target: 'select', action: 'change->token-expiration#toggle' }
+
+          .flex.flex-col.gap-1 class=(@expiration_preset == 'custom' ? nil : 'hidden') data-token-expiration-target="customField"
+            label.text-sm.font-medium for="personal_access_token_custom_expires_at"
+              = t('devise.registrations.developer.fields.custom_expiration')
+            = date_field_tag 'personal_access_token[custom_expires_at]',
+              @custom_expires_at,
+              id: 'personal_access_token_custom_expires_at',
+              class: 'd-input d-input-bordered w-full',
+              min: Date.tomorrow.iso8601
+
+        .flex.flex-col.gap-2
+          span.text-sm.font-medium = t('devise.registrations.developer.fields.scopes')
+          .flex.flex-wrap.gap-4
+            - PersonalAccessToken.available_scope_groups.each_key do |group|
+              - checked = Array(@selected_scope_groups).include?(group.to_s)
+              label.flex.items-center.gap-2.cursor-pointer
+                = check_box_tag 'personal_access_token[scope_groups][]', group, checked,
+                  id: "personal_access_token_scope_group_#{group}",
+                  class: 'd-checkbox d-checkbox-sm'
+                span.text-sm = t("devise.registrations.developer.scope_groups.#{group}.label", default: group.to_s.upcase)
+
+        - developer_token_form_extension_partials.each do |partial_path|
+          = render partial: partial_path, locals: { form: f, personal_access_token: @personal_access_token }
+
+        .pt-2
+          = f.submit t('devise.registrations.developer.actions.create'), class: 'd-btn d-btn-primary'
+
+  .card
+    .card-header
+      h3.card-title = t('devise.registrations.developer.list_title')
+    .card-body
+      - if @personal_access_tokens.empty?
+        p.text-sm.opacity-70 = t('devise.registrations.developer.empty')
+      - else
+        .overflow-x-auto
+          table.d-table.w-full
+            thead
+              tr
+                th = t('devise.registrations.developer.columns.name')
+                th = t('devise.registrations.developer.columns.prefix')
+                th = t('devise.registrations.developer.columns.scopes')
+                th = t('devise.registrations.developer.columns.status')
+                th = t('devise.registrations.developer.columns.expires_at')
+                th = t('devise.registrations.developer.columns.last_used_at')
+                th.text-right = t('devise.registrations.developer.columns.actions')
+            tbody
+              - @personal_access_tokens.each do |token|
+                - scope_surfaces = Array(token.scopes).map { |s| s.to_s.split(':').first }.uniq
+                tr id=dom_id(token)
+                  td
+                    .flex.flex-wrap.items-center.gap-2
+                      span.font-medium = token.name
+                      - if token.legacy?
+                        span.d-badge.d-badge-sm.d-badge-ghost = t('devise.registrations.developer.badges.legacy')
+                      - developer_token_row_badges(token).each do |badge|
+                        - label = badge.is_a?(Hash) ? badge[:label] : badge.to_s
+                        - css_class = badge.is_a?(Hash) ? (badge[:css_class].presence || 'd-badge-neutral') : 'd-badge-neutral'
+                        span.d-badge.d-badge-sm class=css_class = label
+                  td
+                    code.text-xs = "#{token.token_prefix}••••"
+                  td
+                    .flex.flex-wrap.gap-1
+                      - scope_surfaces.each do |surface|
+                        span.d-badge.d-badge-sm.d-badge-outline = t("devise.registrations.developer.scope_groups.#{surface}.label", default: surface.upcase)
+                  td
+                    - if token.revoked?
+                      span.d-badge.d-badge-sm.d-badge-error = t('devise.registrations.developer.statuses.revoked')
+                    - elsif token.expired?
+                      span.d-badge.d-badge-sm.d-badge-warning = t('devise.registrations.developer.statuses.expired')
+                    - else
+                      span.d-badge.d-badge-sm.d-badge-success = t('devise.registrations.developer.statuses.active')
+                  td.text-sm
+                    - if token.expires_at.present?
+                      = l(token.expires_at, format: :short)
+                    - else
+                      = t('devise.registrations.developer.never_expires')
+                  td.text-sm
+                    - if token.last_used_at.present?
+                      = l(token.last_used_at, format: :short)
+                    - else
+                      = t('devise.registrations.developer.never_used')
+                  td
+                    .flex.justify-end.gap-2
+                      - if token.active?
+                        = button_to t('devise.registrations.developer.actions.regenerate'),
+                          regenerate_users_personal_access_token_path(token),
+                          method: :post,
+                          class: 'd-btn d-btn-xs d-btn-outline',
+                          data: { turbo_confirm: t('devise.registrations.developer.confirmations.regenerate') }
+                        = button_to t('devise.registrations.developer.actions.revoke'),
+                          revoke_users_personal_access_token_path(token),
+                          method: :post,
+                          class: 'd-btn d-btn-xs d-btn-warning d-btn-outline',
+                          data: { turbo_confirm: t('devise.registrations.developer.confirmations.revoke') }
+                      - else
+                        = button_to t('devise.registrations.developer.actions.delete'),
+                          users_personal_access_token_path(token),
+                          method: :delete,
+                          class: 'd-btn d-btn-xs d-btn-error d-btn-outline',
+                          data: { turbo_confirm: t('devise.registrations.developer.confirmations.delete') }

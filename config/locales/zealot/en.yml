@@ -1281,6 +1281,69 @@ en:
         title: Security
       developer:
         title: Developer
+        create_title: Generate Personal Access Token
+        list_title: Personal Access Tokens
+        empty: You have not created any personal access tokens yet.
+        never_expires: Never
+        never_used: Never used
+        reveal:
+          title: 'Token "%{name}" generated'
+          warning: Copy this token now. You will not be able to see it again.
+        fields:
+          name: Token name
+          name_placeholder: e.g. Fastlane CI Upload
+          expiration: Expiration
+          custom_expiration: Custom expiration date
+          scopes: Scopes
+        expiration_presets:
+          days_7: 7 days
+          days_30: 30 days
+          days_60: 60 days
+          days_90: 90 days
+          year_1: 1 year
+          custom: Custom...
+          never: No expiration
+        scope_groups:
+          api:
+            label: REST API
+          graphql:
+            label: GraphQL
+          mcp:
+            label: MCP
+        columns:
+          name: Name
+          prefix: Token
+          scopes: Scopes
+          status: Status
+          expires_at: Expires
+          last_used_at: Last used
+          actions: Actions
+        statuses:
+          active: Active
+          revoked: Revoked
+          expired: Expired
+        badges:
+          legacy: Legacy
+        actions:
+          create: Generate token
+          regenerate: Regenerate
+          revoke: Revoke
+          delete: Delete
+        confirmations:
+          regenerate: Regenerating this token will immediately invalidate the current secret. Continue?
+          revoke: Revoking this token will immediately stop any integrations using it. Continue?
+          delete: Delete this token from history?
+        messages:
+          created: Personal access token "%{name}" was created.
+          regenerated: Personal access token "%{name}" was regenerated.
+          revoked: Personal access token "%{name}" was revoked.
+          deleted: Personal access token "%{name}" was deleted.
+          cannot_delete_active: Active tokens must be revoked before they can be deleted.
+        errors:
+          custom_expiration_required: must specify a custom expiration date
+          custom_expiration_invalid: must be a valid date
+          custom_expiration_in_past: must be in the future
+          expiration_preset_invalid: has an invalid expiration option
     normal:
       title: Normal
       user_login_disabled: User authentication is disabled, please contact the administrator.

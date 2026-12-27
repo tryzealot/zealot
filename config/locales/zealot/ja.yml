@@ -1249,6 +1249,69 @@ ja:
         title: セキュリティ
       developer:
         title: 開発者
+        create_title: パーソナルアクセストークンを作成
+        list_title: パーソナルアクセストークン
+        empty: パーソナルアクセストークンはまだ作成されていません。
+        never_expires: 無期限
+        never_used: 未使用
+        reveal:
+          title: 'トークン「%{name}」を生成しました'
+          warning: 今すぐこのトークンをコピーしてください。再表示することはできません。
+        fields:
+          name: トークン名
+          name_placeholder: 例：Fastlane CI アップロード
+          expiration: 有効期限
+          custom_expiration: カスタム有効期限
+          scopes: スコープ
+        expiration_presets:
+          days_7: 7 日間
+          days_30: 30 日間
+          days_60: 60 日間
+          days_90: 90 日間
+          year_1: 1 年間
+          custom: カスタム...
+          never: 無期限
+        scope_groups:
+          api:
+            label: REST API
+          graphql:
+            label: GraphQL
+          mcp:
+            label: MCP
+        columns:
+          name: 名前
+          prefix: トークン
+          scopes: スコープ
+          status: 状態
+          expires_at: 有効期限
+          last_used_at: 最終利用日時
+          actions: 操作
+        statuses:
+          active: 有効
+          revoked: 失効済み
+          expired: 期限切れ
+        badges:
+          legacy: レガシー
+        actions:
+          create: トークンを生成
+          regenerate: 再生成
+          revoke: 失効
+          delete: 削除
+        confirmations:
+          regenerate: トークンを再生成すると現在のシークレットは即座に無効になります。続行しますか？
+          revoke: トークンを失効させると、このトークンを使用している連携は即座に停止します。続行しますか？
+          delete: このトークンを履歴から削除しますか？
+        messages:
+          created: パーソナルアクセストークン「%{name}」を作成しました。
+          regenerated: パーソナルアクセストークン「%{name}」を再生成しました。
+          revoked: パーソナルアクセストークン「%{name}」を失効させました。
+          deleted: パーソナルアクセストークン「%{name}」を削除しました。
+          cannot_delete_active: 有効なトークンは先に失効させてから削除してください。
+        errors:
+          custom_expiration_required: カスタム有効期限を指定してください
+          custom_expiration_invalid: 有効な日付を指定してください
+          custom_expiration_in_past: 未来の日付を指定してください
+          expiration_preset_invalid: 無効な有効期限オプションです
     normal:
       title: 通常認証
       user_login_disabled: ユーザー認証が無効化されています。管理者にお問い合わせください。

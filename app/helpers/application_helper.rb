@@ -161,9 +161,12 @@ module ApplicationHelper # rubocop:disable Metrics/ModuleLength
   # sign-in, sign-up, or password reset.
   def account_context?
     path = (respond_to?(:request) ? request&.path_info : nil).to_s
-    return true if ACCOUNT_CONTEXT_PATHS.include?(path)
+    return true if ACCOUNT_CONTEXT_PATHS.include?(path) || path.start_with?('/users/developer/')
 
-    return false unless respond_to?(:controller_path) && controller_path.to_s == 'users/registrations'
+    return false unless respond_to?(:controller_path)
+
+    return true if controller_path.to_s == 'users/personal_access_tokens'
+    return false unless controller_path.to_s == 'users/registrations'
 
     action = respond_to?(:action_name) ? action_name.to_s : (respond_to?(:params) ? params[:action].to_s : '')
     ACCOUNT_CONTEXT_ACTIONS.include?(action)
@@ -182,10 +185,24 @@ module ApplicationHelper # rubocop:disable Metrics/ModuleLength
       current_page?(user_security_path) ||
         (controller_path == 'users/registrations' && action_name == 'update' && params[:section].to_s == 'security')
     when :developer
-      current_page?(user_developer_path)
+      current_page?(user_developer_path) || controller_path == 'users/personal_access_tokens'
     else
       false
     end
+  end
+
+  # Extension seam for additional form controls on the Developer PAT creation
+  # form. Community Edition renders no extra partials; an engine may prepend a
+  # helper module and append partial paths rendered with `{ form:, personal_access_token: }`.
+  def developer_token_form_extension_partials
+    []
+  end
+
+  # Extension seam for extra metadata badges on each token row on the Developer
+  # page. Community Edition returns an empty array; an engine may prepend a
+  # helper module and append hashes of the shape `{ label:, css_class: }`.
+  def developer_token_row_badges(_token)
+    []
   end
 
   # Extension seam for the System Admin section. Community Edition has no

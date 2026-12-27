@@ -18,6 +18,15 @@ Rails.application.routes.draw do
     get 'users/developer', to: 'users/registrations#developer', as: :user_developer
   end
 
+  namespace :users do
+    resources :personal_access_tokens, path: 'developer/tokens', only: %i[create destroy] do
+      member do
+        post :regenerate
+        post :revoke
+      end
+    end
+  end
+
   #############################################
   # Admin 
   #############################################

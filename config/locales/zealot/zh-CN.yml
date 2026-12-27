@@ -1284,6 +1284,69 @@ zh-CN:
         title: 安全设置
       developer:
         title: 开发者
+        create_title: 创建个人访问令牌
+        list_title: 个人访问令牌
+        empty: 您还没有创建任何个人访问令牌。
+        never_expires: 永不过期
+        never_used: 从未使用
+        reveal:
+          title: '令牌 "%{name}" 已生成'
+          warning: 请立即复制此令牌，关闭或刷新页面后将无法再次查看。
+        fields:
+          name: 令牌名称
+          name_placeholder: 例如：Fastlane CI 上传
+          expiration: 有效期
+          custom_expiration: 自定义过期日期
+          scopes: 权限范围
+        expiration_presets:
+          days_7: 7 天
+          days_30: 30 天
+          days_60: 60 天
+          days_90: 90 天
+          year_1: 1 年
+          custom: 自定义...
+          never: 永不过期
+        scope_groups:
+          api:
+            label: REST API
+          graphql:
+            label: GraphQL
+          mcp:
+            label: MCP
+        columns:
+          name: 名称
+          prefix: 令牌
+          scopes: 权限范围
+          status: 状态
+          expires_at: 过期时间
+          last_used_at: 最近使用
+          actions: 操作
+        statuses:
+          active: 有效
+          revoked: 已吊销
+          expired: 已过期
+        badges:
+          legacy: 旧版
+        actions:
+          create: 生成令牌
+          regenerate: 重新生成
+          revoke: 吊销
+          delete: 删除
+        confirmations:
+          regenerate: 重新生成令牌将立即使当前密钥失效，确定继续吗？
+          revoke: 吊销令牌将立即中断所有使用该令牌的集成，确定继续吗？
+          delete: 确定要从历史记录中删除此令牌吗？
+        messages:
+          created: 个人访问令牌 "%{name}" 已创建。
+          regenerated: 个人访问令牌 "%{name}" 已重新生成。
+          revoked: 个人访问令牌 "%{name}" 已吊销。
+          deleted: 个人访问令牌 "%{name}" 已删除。
+          cannot_delete_active: 有效令牌必须先吊销后才能删除。
+        errors:
+          custom_expiration_required: 必须指定自定义过期日期
+          custom_expiration_invalid: 必须是有效的日期
+          custom_expiration_in_past: 必须是将来的日期
+          expiration_preset_invalid: 包含无效的有效期选项
     normal:
       title: 标准登录
       user_login_disabled: 用户登录已被禁用，请联系管理员
