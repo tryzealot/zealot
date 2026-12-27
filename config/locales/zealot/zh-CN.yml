@@ -992,6 +992,7 @@ zh-CN:
   api:
     unauthorized_channel_key: 无效的应用渠道 Key
     unauthorized_token: 未授权用户 token
+    forbidden_scope: 该令牌缺少所需的访问权限
     unprocessable_entity: 参数错误，请检查请求的参数是否正确
     apps:
       upload:

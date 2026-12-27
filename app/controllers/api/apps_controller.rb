@@ -80,7 +80,11 @@ class Api::AppsController < Api::BaseController
             else
               App.none
             end
-    org_scope(scope)
+    scope = org_scope(scope)
+    if Current.api_token&.app_scoped?
+      scope = scope.where(id: Array(Current.api_token.permitted_app_ids))
+    end
+    scope
   end
 
   def organization_role_present?

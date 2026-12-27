@@ -23,6 +23,7 @@ class User < ApplicationRecord
   has_many :apps, through: :collaborators
   has_many :metadatum, dependent: :destroy
   has_many :providers, class_name: 'UserProvider', dependent: :destroy
+  has_many :personal_access_tokens, dependent: :destroy
 
   scope :avaiables, -> (id) { where.not(id: id) }
 
@@ -48,6 +49,7 @@ class User < ApplicationRecord
   after_initialize :set_default_role, if: :new_record?
   after_initialize :set_user_default_settings, if: :new_record?
   after_initialize :generate_user_token, if: :new_record?
+  after_create :create_legacy_personal_access_token
 
   # Virtual attribute for the /admin/users System Admin toggle. The API keeps
   # using `role`; the form maps the checkbox onto admin/member.
@@ -139,5 +141,18 @@ class User < ApplicationRecord
 
   def generate_user_token
     self.token = Digest::MD5.hexdigest(SecureRandom.uuid)
+  end
+
+  def create_legacy_personal_access_token
+    return if token.blank?
+
+    personal_access_tokens.create!(
+      name: 'Legacy Token',
+      token_prefix: token[0, 6],
+      token_digest: PersonalAccessToken.digest(token),
+      scopes: PersonalAccessToken::LEGACY_SCOPES,
+      expires_at: nil,
+      legacy: true
+    )
   end
 end

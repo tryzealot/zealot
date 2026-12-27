@@ -1021,6 +1021,7 @@ en:
   api:
     unauthorized_channel_key: Unauthorized channel key
     unauthorized_token: Unauthorized user token
+    forbidden_scope: Token does not have the required scope
     unprocessable_entity: Unprocessable entity
     apps:
       upload:

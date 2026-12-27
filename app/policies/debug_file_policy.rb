@@ -11,27 +11,27 @@ class DebugFilePolicy < ApplicationPolicy
   end
 
   def new?
-    record_in_org? && manage?
+    record_in_org? && api_token_allows_record_app? && manage?
   end
 
   def create?
-    record_in_org? && manage?
+    record_in_org? && api_token_allows_record_app? && manage?
   end
 
   def edit?
-    record_in_org? && manage?
+    record_in_org? && api_token_allows_record_app? && manage?
   end
 
   def update?
-    record_in_org? && manage?
+    record_in_org? && api_token_allows_record_app? && manage?
   end
 
   def destroy?
-    record_in_org? && manage?
+    record_in_org? && api_token_allows_record_app? && manage?
   end
 
   def reprocess?
-    record_in_org? && manage?
+    record_in_org? && api_token_allows_record_app? && manage?
   end
 
   def device?
@@ -51,7 +51,7 @@ class DebugFilePolicy < ApplicationPolicy
   private
 
   def app_user?
-    return false unless record_in_org?
+    return false unless record_in_org? && api_token_allows_record_app?
     return true if guest_mode? || admin? || manage?
     return true if app_collaborator?
     return true if organization_role_present?

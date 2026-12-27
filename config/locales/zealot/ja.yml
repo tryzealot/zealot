@@ -979,6 +979,7 @@ ja:
   api:
     unauthorized_channel_key: 認証されていないチャンネルキーです
     unauthorized_token: 認証されていないユーザートークンです
+    forbidden_scope: トークンに必要なスコープがありません
     unprocessable_entity: 処理できないエンティティです
     apps:
       upload:

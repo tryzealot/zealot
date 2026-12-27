@@ -138,4 +138,27 @@ class ApplicationPolicy
 
     Zealot::TenantScope.belongs_to?(record, organization: org)
   end
+
+  def api_token_app_scoped?
+    Current.api_token&.app_scoped? == true
+  end
+
+  def api_token_allows_record_app?
+    token = Current.api_token
+    return true unless token&.app_scoped?
+
+    app = resolve_record_app
+    return true if app.nil?
+
+    token.allows_app?(app)
+  end
+
+  def resolve_record_app
+    return nil if record.is_a?(Class)
+    return record if record.is_a?(App)
+    return record.app if record.respond_to?(:app) && record.app.present?
+    return record.channel.app if record.respond_to?(:channel) && record.channel&.app.present?
+
+    nil
+  end
 end
