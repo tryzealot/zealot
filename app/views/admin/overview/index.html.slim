@@ -1,0 +1,92 @@
+- content_for :title do
+  = @title
+
+- content_for :section_title do
+  = @title
+
+.space-y-6
+  / Core platform KPI cards
+  .grid.grid-cols-1.sm:grid-cols-2.xl:grid-cols-4.gap-4
+    = link_to admin_users_path, class: 'd-stat rounded-box border border-base-300 bg-base-100 shadow-sm hover:border-primary/50 transition-colors' do
+      .d-stat-figure.text-primary
+        i.fa-solid.fa-users.text-2xl
+      .d-stat-title = t('admin.overview.stats.users')
+      .d-stat-value = @stats[:users]
+      .d-stat-desc = t('admin.overview.stats.users_desc')
+
+    = link_to apps_path, class: 'd-stat rounded-box border border-base-300 bg-base-100 shadow-sm hover:border-primary/50 transition-colors' do
+      .d-stat-figure.text-secondary
+        i.fa-brands.fa-adn.text-2xl
+      .d-stat-title = t('admin.overview.stats.apps')
+      .d-stat-value = @stats[:apps]
+      .d-stat-desc = t('admin.overview.stats.apps_desc')
+
+    .d-stat.rounded-box.border.border-base-300.bg-base-100.shadow-sm
+      .d-stat-figure.text-accent
+        i.fa-solid.fa-paper-plane.text-2xl
+      .d-stat-title = t('admin.overview.stats.releases')
+      .d-stat-value = @stats[:releases]
+      .d-stat-desc = t('admin.overview.stats.releases_desc')
+
+    .d-stat.rounded-box.border.border-base-300.bg-base-100.shadow-sm
+      .d-stat-figure.text-info
+        i.fa-solid.fa-window-restore.text-2xl
+      .d-stat-title = t('admin.overview.stats.backups_and_jobs')
+      .d-stat-value = @stats[:backups]
+      .d-stat-desc.flex.items-center.gap-2.mt-1
+        = link_to t('admin.overview.stats.backups_link'), admin_backups_path, class: 'd-link d-link-hover'
+        span.opacity-40 ·
+        = link_to t('admin.overview.stats.active_jobs', count: @stats[:active_jobs]), admin_background_jobs_path, class: 'd-link d-link-hover'
+
+  / System & Runtime summary
+  .d-card.border.border-base-300.bg-base-100.shadow-sm
+    .d-card-body.gap-4
+      .flex.flex-wrap.items-center.justify-between.gap-2
+        h3.d-card-title.text-lg
+          i.fa-solid.fa-server.text-base-content/70
+          = t('admin.overview.runtime.title')
+        .flex.flex-wrap.items-center.gap-2
+          = link_to admin_system_info_index_path, class: 'd-btn d-btn-sm d-btn-ghost gap-1.5' do
+            i.fa-solid.fa-info-circle
+            = t('admin.system_info.title')
+          = link_to admin_logs_path, class: 'd-btn d-btn-sm d-btn-ghost gap-1.5' do
+            i.fa-solid.fa-file-contract
+            = t('admin.logs.title')
+          = link_to admin_background_jobs_path, class: 'd-btn d-btn-sm d-btn-ghost gap-1.5' do
+            i.fa-solid.fa-bars-progress
+            = t('admin.background_jobs.title')
+
+      .grid.grid-cols-2.md:grid-cols-4.gap-4.pt-2.border-t.border-base-200
+        div
+          .text-xs.opacity-60 = t('admin.overview.runtime.zealot_version')
+          .font-medium.mt-0.5 = @runtime[:zealot_version]
+        div
+          .text-xs.opacity-60 = t('admin.overview.runtime.ruby_version')
+          .font-medium.mt-0.5 = "Ruby #{@runtime[:ruby_version]} / Rails #{@runtime[:rails_version]}"
+        div
+          .text-xs.opacity-60 = t('admin.overview.runtime.environment')
+          .font-medium.mt-0.5
+            span.d-badge.d-badge-sm.d-badge-ghost = @runtime[:environment]
+        div
+          .text-xs.opacity-60 = t('admin.overview.runtime.uptime')
+          .font-medium.mt-0.5 = distance_of_time_in_words_to_now(@runtime[:booted_at])
+
+  / Management quick-access grid
+  .space-y-3
+    h3.text-lg.font-semibold = t('admin.overview.management.title')
+    .grid.grid-cols-1.sm:grid-cols-2.lg:grid-cols-3.gap-4
+      - management_cards = [ \
+          { icon: 'fa-solid fa-user', path: admin_users_path, title: t('admin.users.title'), desc: t('admin.overview.management.users_desc') }, \
+          { icon: 'fa-solid fa-anchor', path: admin_web_hooks_path, title: t('web_hooks.title'), desc: t('admin.overview.management.web_hooks_desc') }, \
+          { icon: 'fa-solid fa-key', path: admin_apple_keys_path, title: t('admin.apple_keys.title'), desc: t('admin.overview.management.apple_keys_desc') }, \
+          { icon: 'fa-solid fa-window-restore', path: admin_backups_path, title: t('admin.backups.title'), desc: t('admin.overview.management.backups_desc') }, \
+          { icon: 'fa-solid fa-cog', path: admin_settings_path, title: t('admin.settings.title'), desc: t('admin.overview.management.settings_desc') } \
+        ] + sidebar_admin_extension_links.map { |entry| { icon: entry[:icon], title: entry[:text], path: entry[:path], desc: entry[:desc] || t('admin.overview.management.extension_desc') } }
+      - management_cards.each do |card|
+        = link_to card[:path], class: 'd-card border border-base-300 bg-base-100 shadow-sm hover:border-primary/50 transition-colors' do
+          .d-card-body.p-4.flex-row.items-start.gap-3
+            .flex.items-center.justify-center.size-10.rounded-lg.bg-base-200.shrink-0
+              i class="#{card[:icon]} text-lg text-base-content/80"
+            .min-w-0
+              .font-semibold.truncate = card[:title]
+              .text-sm.opacity-70.mt-0.5 = card[:desc]

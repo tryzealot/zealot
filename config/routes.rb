@@ -12,11 +12,27 @@ Rails.application.routes.draw do
     omniauth_callbacks: 'users/omniauth_callbacks',
   }, skip: %i[unlocks]
 
+  devise_scope :user do
+    get 'users/appearance', to: 'users/registrations#appearance', as: :user_appearance
+    get 'users/security', to: 'users/registrations#security', as: :user_security
+    get 'users/developer', to: 'users/registrations#developer', as: :user_developer
+  end
+
+  namespace :users do
+    resources :personal_access_tokens, path: 'developer/tokens', only: %i[create destroy] do
+      member do
+        post :regenerate
+        post :revoke
+      end
+    end
+  end
+
   #############################################
   # Admin 
   #############################################
   authenticate :user, ->(user) { user.admin? } do
     namespace :admin do
+      root to: 'overview#index'
       resources :settings
       resources :background_jobs, only: :index
       resources :system_info, only: :index

@@ -29,10 +29,25 @@ class Api::BaseController < ActionController::API
   rescue_from Zealot::Error::RecordExisted, with: :render_record_existed_error
 
   def validate_user_token
-    @current_user = User.find_by(token: params[:token])
-    raise ActionCable::Connection::Authorization::UnauthorizedError, t('api.unauthorized_token') unless @current_user
+    result = PersonalAccessToken.authenticate(
+      extract_api_token,
+      required_scope: required_api_scope
+    )
 
+    if result.unauthorized?
+      render json: { error: t('api.unauthorized_token') }, status: :unauthorized
+      return
+    end
+
+    if result.forbidden?
+      render json: { error: t('api.forbidden_scope') }, status: :forbidden
+      return
+    end
+
+    @current_user = result.user
+    @current_api_token = result.token
     Current.user = @current_user
+    Current.api_token = @current_api_token
     Current.organization = resolve_organization
   end
 
@@ -100,6 +115,19 @@ class Api::BaseController < ActionController::API
   end
 
   private
+
+  def extract_api_token
+    auth_header = request.authorization.to_s
+    if auth_header.match?(/\ABearer\s+/i)
+      return auth_header.sub(/\ABearer\s+/i, '').strip
+    end
+
+    params[:token].to_s.strip.presence
+  end
+
+  def required_api_scope
+    (request.get? || request.head?) ? 'api:read' : 'api:write'
+  end
 
   # overwrite
   def respond_with_error(code, e, **body)

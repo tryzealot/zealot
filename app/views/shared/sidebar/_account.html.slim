@@ -1,0 +1,8 @@
+= sidebar_link_to 'fa-solid fa-arrow-left', root_path, text: t('layouts.back_to_workspace'), active: false
+
+li.my-2.border-t.border-base-300.pointer-events-none role="separator"
+
+= sidebar_link_to 'fa-regular fa-user', edit_user_registration_path, text: t('layouts.account.profile'), active: account_section_active?(:profile)
+= sidebar_link_to 'fa-solid fa-palette', user_appearance_path, text: t('layouts.account.appearance'), active: account_section_active?(:appearance)
+= sidebar_link_to 'fa-solid fa-shield-halved', user_security_path, text: t('layouts.account.security'), active: account_section_active?(:security)
+= sidebar_link_to 'fa-solid fa-code', user_developer_path, text: t('layouts.account.developer'), active: account_section_active?(:developer)

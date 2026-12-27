@@ -36,4 +36,7 @@ application.register("tab-switch", TabSwitchController)
 import BreadcrumbsController from "./breadcrumbs_controller"
 application.register("breadcrumbs", BreadcrumbsController)
 
+import TokenExpirationController from "./token_expiration_controller"
+application.register("token-expiration", TokenExpirationController)
+
 import "./admin"

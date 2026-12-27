@@ -5,6 +5,13 @@ zh-CN:
     toolbox_section: 工具箱
     admin_section: 系统管理
     monitors_section: 系统监控
+    admin_console: 管理后台
+    back_to_workspace: 返回工作区
+    account:
+      profile: 个人资料
+      appearance: 外观设置
+      security: 安全设置
+      developer: 开发者
     user_profile: 用户详情
     log_out: 用户登出
     log_in: 登录
@@ -15,6 +22,32 @@ zh-CN:
   links:
     back_to_list: 返回列表
   admin:
+    overview:
+      title: 概览
+      stats:
+        users: 用户
+        users_desc: 管理账号与权限
+        apps: 应用
+        apps_desc: 平台托管的应用总数
+        releases: 版本
+        releases_desc: 累计上传的构建版本
+        backups_and_jobs: 备份与任务
+        backups_link: 备份计划
+        active_jobs: "%{count} 个运行中任务"
+      runtime:
+        title: 系统与运行环境
+        zealot_version: Zealot 版本
+        ruby_version: 运行环境
+        environment: 环境模式
+        uptime: 运行时长
+      management:
+        title: 系统管理
+        users_desc: 创建、停用与管理用户账号
+        web_hooks_desc: 查看与维护全局通知网络钩子
+        apple_keys_desc: 管理苹果开发者密钥与同步设备
+        backups_desc: 配置定时备份与归档文件
+        settings_desc: 配置站点行为、邮件与安全设置
+        extension_desc: 管理平台扩展功能配置
     users:
       title: 用户
       new_user: 创建用户
@@ -959,6 +992,7 @@ zh-CN:
   api:
     unauthorized_channel_key: 无效的应用渠道 Key
     unauthorized_token: 未授权用户 token
+    forbidden_scope: 该令牌缺少所需的访问权限
     unprocessable_entity: 参数错误，请检查请求的参数是否正确
     apps:
       upload:
@@ -1244,6 +1278,77 @@ zh-CN:
         change_password: 修改密码
         update_password: 更新密码
         api_token: API 密钥
+      appearance:
+        title: 外观设置
+      security:
+        title: 安全设置
+      developer:
+        title: 开发者
+        create_title: 创建个人访问令牌
+        list_title: 个人访问令牌
+        empty: 您还没有创建任何个人访问令牌。
+        never_expires: 永不过期
+        never_used: 从未使用
+        reveal:
+          title: '令牌 "%{name}" 已生成'
+          warning: 请立即复制此令牌，关闭或刷新页面后将无法再次查看。
+        fields:
+          name: 令牌名称
+          name_placeholder: 例如：Fastlane CI 上传
+          description: 描述
+          description_placeholder: 可选说明，例如：用于 GitHub Actions
+          expiration: 有效期
+          custom_expiration: 自定义过期日期
+          scopes: 权限范围
+        expiration_presets:
+          days_7: 7 天
+          days_30: 30 天
+          days_60: 60 天
+          days_90: 90 天
+          year_1: 1 年
+          custom: 自定义...
+          never: 永不过期
+        scope_groups:
+          api:
+            label: REST API
+          graphql:
+            label: GraphQL
+        columns:
+          name: 名称
+          prefix: 令牌
+          scopes: 权限范围
+          status: 状态
+          expires_at: 过期时间
+          last_used_at: 最近使用
+          actions: 操作
+        statuses:
+          active: 有效
+          expiring_soon: 即将过期
+          revoked: 已吊销
+          expired: 已过期
+        badges:
+          legacy: 旧版
+        actions:
+          create: 生成令牌
+          regenerate: 重新生成
+          revoke: 吊销
+          delete: 删除
+        confirmations:
+          regenerate: 重新生成令牌将立即使当前密钥失效，确定继续吗？
+          revoke: 吊销令牌将立即中断所有使用该令牌的集成，确定继续吗？
+          delete: 确定要从历史记录中删除此令牌吗？
+        messages:
+          created: 个人访问令牌 "%{name}" 已创建。
+          regenerated: 个人访问令牌 "%{name}" 已重新生成。
+          revoked: 个人访问令牌 "%{name}" 已吊销。
+          deleted: 个人访问令牌 "%{name}" 已删除。
+          cannot_delete_active: 有效令牌必须先吊销后才能删除。
+          cannot_regenerate_inactive: 只有有效的令牌才能重新生成。
+        errors:
+          custom_expiration_required: 必须指定自定义过期日期
+          custom_expiration_invalid: 必须是有效的日期
+          custom_expiration_in_past: 必须是将来的日期
+          expiration_preset_invalid: 包含无效的有效期选项
     normal:
       title: 标准登录
       user_login_disabled: 用户登录已被禁用，请联系管理员

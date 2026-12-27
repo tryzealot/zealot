@@ -6,10 +6,12 @@ class AppPolicy < ApplicationPolicy
   end
 
   def show?
-    record_in_org? && app_user?
+    record_in_org? && api_token_allows_record_app? && app_user?
   end
 
   def create?
+    return false if api_token_app_scoped?
+
     manage? || member_can_create_apps?
   end
 
@@ -20,40 +22,43 @@ class AppPolicy < ApplicationPolicy
   end
 
   def edit?
-    record_in_org? && manage?
+    record_in_org? && api_token_allows_record_app? && manage?
   end
 
   def update?
-    record_in_org? && manage?
+    record_in_org? && api_token_allows_record_app? && manage?
   end
 
   def destroy?
-    record_in_org? && admin?
+    record_in_org? && api_token_allows_record_app? && admin?
   end
 
   def new_owner?
-    record_in_org? && admin?
+    record_in_org? && api_token_allows_record_app? && admin?
   end
 
   def update_owner?
-    record_in_org? && admin?
+    record_in_org? && api_token_allows_record_app? && admin?
   end
 
   def archive?
-    record_in_org? && admin?
+    record_in_org? && api_token_allows_record_app? && admin?
   end
 
   def archived?
-    record_in_org? && admin?
+    record_in_org? && api_token_allows_record_app? && admin?
   end
 
   def unarchive?
-    record_in_org? && admin?
+    record_in_org? && api_token_allows_record_app? && admin?
   end
 
   class Scope < Scope
     def resolve
-      org_scope
+      relation = org_scope
+      return relation unless Current.api_token&.app_scoped?
+
+      relation.where(id: Array(Current.api_token.permitted_app_ids))
     end
   end
 

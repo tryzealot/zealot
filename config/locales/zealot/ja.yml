@@ -5,6 +5,13 @@ ja:
     toolbox_section: ツールボックス
     admin_section: 管理エリア
     monitors_section: モニタリング
+    admin_console: 管理コンソール
+    back_to_workspace: ワークスペースに戻る
+    account:
+      profile: プロフィール
+      appearance: 外観
+      security: セキュリティ
+      developer: 開発者
     user_profile: ユーザー情報
     log_out: ログアウト
     log_in: ログイン
@@ -15,6 +22,34 @@ ja:
   links:
     back_to_list: 一覧に戻る
   admin:
+    overview:
+      title: 概要
+      stats:
+        users: ユーザー
+        users_desc: アカウントとロールの管理
+        apps: アプリ
+        apps_desc: ホストされているアプリ総数
+        releases: リリース
+        releases_desc: アップロード済みビルド総数
+        backups_and_jobs: バックアップ・ジョブ
+        backups_link: バックアップ設定
+        active_jobs:
+          one: "実行中ジョブ %{count} 件"
+          other: "実行中ジョブ %{count} 件"
+      runtime:
+        title: システムとランタイム
+        zealot_version: Zealot バージョン
+        ruby_version: ランタイム
+        environment: 環境
+        uptime: 稼働時間
+      management:
+        title: 管理メニュー
+        users_desc: ユーザーアカウントの作成・ロック・管理
+        web_hooks_desc: グローバル通知 Webhook の確認と管理
+        apple_keys_desc: Apple Developer キーと同期デバイスの管理
+        backups_desc: 定期バックアップとアーカイブの設定
+        settings_desc: サイト動作・メール・セキュリティ設定
+        extension_desc: プラットフォーム拡張機能の設定
     users:
       title: ユーザー
       new_user: 新規ユーザー作成
@@ -944,6 +979,7 @@ ja:
   api:
     unauthorized_channel_key: 認証されていないチャンネルキーです
     unauthorized_token: 認証されていないユーザートークンです
+    forbidden_scope: トークンに必要なスコープがありません
     unprocessable_entity: 処理できないエンティティです
     apps:
       upload:
@@ -1207,6 +1243,77 @@ ja:
         change_password: パスワードの変更
         update_password: パスワードの更新
         api_token: API トークン
+      appearance:
+        title: 外観
+      security:
+        title: セキュリティ
+      developer:
+        title: 開発者
+        create_title: パーソナルアクセストークンを作成
+        list_title: パーソナルアクセストークン
+        empty: パーソナルアクセストークンはまだ作成されていません。
+        never_expires: 無期限
+        never_used: 未使用
+        reveal:
+          title: 'トークン「%{name}」を生成しました'
+          warning: 今すぐこのトークンをコピーしてください。再表示することはできません。
+        fields:
+          name: トークン名
+          name_placeholder: 例：Fastlane CI アップロード
+          description: 説明
+          description_placeholder: 任意のメモ（例：GitHub Actions で使用）
+          expiration: 有効期限
+          custom_expiration: カスタム有効期限
+          scopes: スコープ
+        expiration_presets:
+          days_7: 7 日間
+          days_30: 30 日間
+          days_60: 60 日間
+          days_90: 90 日間
+          year_1: 1 年間
+          custom: カスタム...
+          never: 無期限
+        scope_groups:
+          api:
+            label: REST API
+          graphql:
+            label: GraphQL
+        columns:
+          name: 名前
+          prefix: トークン
+          scopes: スコープ
+          status: 状態
+          expires_at: 有効期限
+          last_used_at: 最終利用日時
+          actions: 操作
+        statuses:
+          active: 有効
+          expiring_soon: まもなく期限切れ
+          revoked: 失効済み
+          expired: 期限切れ
+        badges:
+          legacy: レガシー
+        actions:
+          create: トークンを生成
+          regenerate: 再生成
+          revoke: 失効
+          delete: 削除
+        confirmations:
+          regenerate: トークンを再生成すると現在のシークレットは即座に無効になります。続行しますか？
+          revoke: トークンを失効させると、このトークンを使用している連携は即座に停止します。続行しますか？
+          delete: このトークンを履歴から削除しますか？
+        messages:
+          created: パーソナルアクセストークン「%{name}」を作成しました。
+          regenerated: パーソナルアクセストークン「%{name}」を再生成しました。
+          revoked: パーソナルアクセストークン「%{name}」を失効させました。
+          deleted: パーソナルアクセストークン「%{name}」を削除しました。
+          cannot_delete_active: 有効なトークンは先に失効させてから削除してください。
+          cannot_regenerate_inactive: 有効なトークンのみ再生成できます。
+        errors:
+          custom_expiration_required: カスタム有効期限を指定してください
+          custom_expiration_invalid: 有効な日付を指定してください
+          custom_expiration_in_past: 未来の日付を指定してください
+          expiration_preset_invalid: 無効な有効期限オプションです
     normal:
       title: 通常認証
       user_login_disabled: ユーザー認証が無効化されています。管理者にお問い合わせください。
