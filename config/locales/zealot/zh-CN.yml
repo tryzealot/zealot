@@ -1295,6 +1295,8 @@ zh-CN:
         fields:
           name: 令牌名称
           name_placeholder: 例如：Fastlane CI 上传
+          description: 描述
+          description_placeholder: 可选说明，例如：用于 GitHub Actions
           expiration: 有效期
           custom_expiration: 自定义过期日期
           scopes: 权限范围

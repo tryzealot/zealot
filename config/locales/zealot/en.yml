@@ -1292,6 +1292,8 @@ en:
         fields:
           name: Token name
           name_placeholder: e.g. Fastlane CI Upload
+          description: Description
+          description_placeholder: Optional note, e.g. used by GitHub Actions
           expiration: Expiration
           custom_expiration: Custom expiration date
           scopes: Scopes

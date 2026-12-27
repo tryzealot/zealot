@@ -1260,6 +1260,8 @@ ja:
         fields:
           name: トークン名
           name_placeholder: 例：Fastlane CI アップロード
+          description: 説明
+          description_placeholder: 任意のメモ（例：GitHub Actions で使用）
           expiration: 有効期限
           custom_expiration: カスタム有効期限
           scopes: スコープ

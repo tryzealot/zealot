@@ -30,6 +30,7 @@ class PersonalAccessToken < ApplicationRecord
   belongs_to :user
 
   validates :name, presence: true, length: { maximum: 100 }
+  validates :description, length: { maximum: 500 }, allow_blank: true
   validates :token_prefix, presence: true
   validates :token_digest, presence: true, uniqueness: true
   validate :scopes_must_be_non_empty_array
@@ -55,11 +56,12 @@ class PersonalAccessToken < ApplicationRecord
       "#{TOKEN_PREFIX}#{SecureRandom.hex(20)}"
     end
 
-    def issue!(user:, name:, scopes:, expires_at: nil, legacy: false)
+    def issue!(user:, name:, scopes:, expires_at: nil, legacy: false, description: nil)
       raw_token = generate_raw_token
       token = create!(
         user: user,
         name: name,
+        description: description.presence,
         token_prefix: raw_token[0, DISPLAY_PREFIX_LENGTH],
         token_digest: digest(raw_token),
         scopes: Array(scopes).map(&:to_s).uniq,

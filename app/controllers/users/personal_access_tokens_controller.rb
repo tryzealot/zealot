@@ -76,7 +76,9 @@ class Users::PersonalAccessTokensController < ApplicationController
   end
 
   def token_params
-    params.fetch(:personal_access_token, {}).permit(:name, :expiration_preset, :custom_expires_at, scope_groups: [])
+    params.fetch(:personal_access_token, {}).permit(
+      :name, :description, :expiration_preset, :custom_expires_at, scope_groups: []
+    )
   end
 
   def prepare_form_state
@@ -93,6 +95,7 @@ class Users::PersonalAccessTokensController < ApplicationController
       token, raw_token = PersonalAccessToken.issue!(
         user: current_user,
         name: token_params[:name],
+        description: token_params[:description],
         scopes: resolved_scopes,
         expires_at: expires_at
       )
@@ -105,6 +108,7 @@ class Users::PersonalAccessTokensController < ApplicationController
   def render_expiration_error(resolved_scopes, expiration_error)
     @personal_access_token = current_user.personal_access_tokens.new(
       name: token_params[:name],
+      description: token_params[:description],
       scopes: resolved_scopes
     )
     @personal_access_token.valid?
@@ -116,7 +120,10 @@ class Users::PersonalAccessTokensController < ApplicationController
     if record.is_a?(PersonalAccessToken)
       @personal_access_token = record
     else
-      @personal_access_token = current_user.personal_access_tokens.new(name: token_params[:name])
+      @personal_access_token = current_user.personal_access_tokens.new(
+        name: token_params[:name],
+        description: token_params[:description]
+      )
       @personal_access_token.errors.add(:base, record.errors.full_messages.to_sentence)
     end
   end
