@@ -15,8 +15,6 @@ class Users::PersonalAccessTokensController < ApplicationController
   before_action :set_token, only: %i[show edit update regenerate revoke destroy]
 
   def show
-    @created_personal_access_token = flash[:created_personal_access_token]
-    flash.delete(:created_personal_access_token)
   end
 
   def edit

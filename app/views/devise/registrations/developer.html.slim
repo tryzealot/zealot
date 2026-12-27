@@ -96,7 +96,7 @@
             article.flex.flex-col.gap-3.py-4.border-t.border-base-300.first:border-t-0.first:pt-0.last:pb-0
               .flex.items-start.justify-between.gap-3
                 .min-w-0.flex.flex-col.gap-1
-                  = link_to token.name, users_personal_access_token_path(token), class: 'font-medium break-words link link-hover'
+                  = link_to token.name, users_personal_access_token_path(token), class: 'font-medium break-words d-link d-link-hover'
                 .shrink-0
                   - if token.revoked?
                     span.d-badge.d-badge-sm.d-badge-error.whitespace-nowrap = t('devise.registrations.developer.statuses.revoked')
@@ -188,7 +188,7 @@
                   td
                     .flex.flex-col.gap-1
                       .flex.flex-wrap.items-center.gap-2
-                        = link_to token.name, users_personal_access_token_path(token), class: 'font-medium link link-hover'
+                        = link_to token.name, users_personal_access_token_path(token), class: 'font-medium d-link d-link-hover'
                         - if token.legacy?
                           span.d-badge.d-badge-sm.d-badge-ghost.whitespace-nowrap = t('devise.registrations.developer.badges.legacy')
                         - developer_token_row_badges(token).each do |badge|
