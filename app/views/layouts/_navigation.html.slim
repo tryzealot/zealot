@@ -32,15 +32,14 @@ div class="d-navbar border-base-300 border-b shadow-none transition-colors"
           .bg-secondary.text-neutral-content.w-9.rounded-full
             - initials = current_user.username.split.map { |name| name[0].upcase }.join[0,2]
             span = initials
-        ul class="d-dropdown-content d-menu bg-base-100 border border-base-300 rounded-box z-50 mt-3 w-56 p-2 shadow-lg" tabindex="0"
-          li.d-menu-title.px-3.py-2
-            .flex.flex-col.gap-0.5.min-w-0
-              .flex.items-center.gap-1.5.min-w-0
-                span.font-semibold.text-base-content.truncate = current_user.username
-                - if current_user.admin?
-                  span.d-badge.d-badge-xs.d-badge-primary.d-badge-soft.shrink-0 = t('admin.users.system_admin')
-              span.text-xs.font-normal.text-base-content/60.truncate = current_user.email
-          .d-divider.my-1
+        ul class="d-dropdown-content d-menu bg-base-100 border border-base-300 rounded-box z-50 mt-3 w-64 overflow-hidden p-2 shadow-lg" tabindex="0"
+          li.d-menu-title.px-3.py-2.min-w-0.w-full
+            .flex.flex-col.gap-0.5.min-w-0.w-full
+              span.block.font-semibold.text-base-content.truncate title=current_user.username = current_user.username
+              span.block.text-xs.font-normal.text-base-content/60.truncate title=current_user.email = current_user.email
+              - if current_user.admin?
+                span.d-badge.d-badge-xs.d-badge-primary.d-badge-soft.w-fit.mt-1 = t('admin.users.system_admin')
+          li.my-1.border-t.border-base-200.pointer-events-none role="separator"
           - if current_user.admin?
             li
               - if admin_context?
@@ -55,7 +54,7 @@ div class="d-navbar border-base-300 border-b shadow-none transition-colors"
             = link_to edit_user_registration_path, class: 'flex items-center gap-2' do
               i.fa-regular.fa-user.w-4.text-center
               span = t('layouts.user_profile')
-          .d-divider.my-1
+          li.my-1.border-t.border-base-200.pointer-events-none role="separator"
           li
             = link_to destroy_user_session_path, data: { turbo_method: :delete }, class: 'flex items-center gap-2 text-error' do
               i.fa-solid.fa-right-from-bracket.w-4.text-center

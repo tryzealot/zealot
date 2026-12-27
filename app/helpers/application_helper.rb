@@ -134,7 +134,7 @@ module ApplicationHelper # rubocop:disable Metrics/ModuleLength
   # True when the current request belongs to the Admin Console (/admin or any
   # /admin/* route, including mounted engine admin routes).
   def admin_context?
-    path = respond_to?(:request) && request&.path.to_s
+    path = (respond_to?(:request) ? request&.path_info : nil).to_s
     return true if path == '/admin' || path.start_with?('/admin/')
 
     respond_to?(:controller_path) && controller_path.to_s.start_with?('admin/')

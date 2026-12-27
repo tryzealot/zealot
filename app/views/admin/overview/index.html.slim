@@ -81,7 +81,7 @@
           { icon: 'fa-solid fa-key', path: admin_apple_keys_path, title: t('admin.apple_keys.title'), desc: t('admin.overview.management.apple_keys_desc') }, \
           { icon: 'fa-solid fa-window-restore', path: admin_backups_path, title: t('admin.backups.title'), desc: t('admin.overview.management.backups_desc') }, \
           { icon: 'fa-solid fa-cog', path: admin_settings_path, title: t('admin.settings.title'), desc: t('admin.overview.management.settings_desc') } \
-        ]
+        ] + sidebar_admin_extension_links.map { |entry| { icon: entry[:icon], title: entry[:text], path: entry[:path], desc: entry[:desc] || t('admin.overview.management.extension_desc') } }
       - management_cards.each do |card|
         = link_to card[:path], class: 'd-card border border-base-300 bg-base-100 shadow-sm hover:border-primary/50 transition-colors' do
           .d-card-body.p-4.flex-row.items-start.gap-3
@@ -90,12 +90,3 @@
             .min-w-0
               .font-semibold.truncate = card[:title]
               .text-sm.opacity-70.mt-0.5 = card[:desc]
-
-      - sidebar_admin_extension_links.each do |entry|
-        = link_to entry[:path], class: 'd-card border border-base-300 bg-base-100 shadow-sm hover:border-primary/50 transition-colors' do
-          .d-card-body.p-4.flex-row.items-start.gap-3
-            .flex.items-center.justify-center.size-10.rounded-lg.bg-base-200.shrink-0
-              i class="#{entry[:icon]} text-lg text-base-content/80"
-            .min-w-0
-              .font-semibold.truncate = entry[:text]
-              .text-sm.opacity-70.mt-0.5 = t('admin.overview.management.extension_desc')
