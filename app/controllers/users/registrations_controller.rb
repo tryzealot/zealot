@@ -43,6 +43,8 @@ class Users::RegistrationsController < Devise::RegistrationsController
   protected
 
   def update_resource(resource, params)
+    return super if self.params[:section].to_s == 'security'
+
     unless params[:current_password].blank? && params[:password].blank? && params[:password_confirmation].blank?
       return super
     end
