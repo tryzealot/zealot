@@ -1,27 +1,37 @@
 # frozen_string_literal: true
 
 class DevicePolicy < ApplicationPolicy
+  def index?
+    !api_token_app_scoped? && super
+  end
+
   def show?
-    system_admin?
+    unscoped_system_admin?
   end
 
   def new?
-    system_admin?
+    unscoped_system_admin?
   end
 
   def create?
-    system_admin?
+    unscoped_system_admin?
   end
 
   def edit?
-    system_admin?
+    unscoped_system_admin?
   end
 
   def update?
-    system_admin?
+    unscoped_system_admin?
   end
 
   def destroy?
-    system_admin?
+    unscoped_system_admin?
+  end
+
+  private
+
+  def unscoped_system_admin?
+    !api_token_app_scoped? && system_admin?
   end
 end

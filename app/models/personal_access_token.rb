@@ -98,6 +98,10 @@ class PersonalAccessToken < ApplicationRecord
     !revoked? && !expired?
   end
 
+  def expiring_soon?
+    active? && expires_at.present? && expires_at <= 7.days.from_now
+  end
+
   def allows_scope?(required_scope)
     token_scopes = Array(scopes).map(&:to_s)
     required = required_scope.to_s
@@ -117,11 +121,15 @@ class PersonalAccessToken < ApplicationRecord
   end
 
   def regenerate!
+    unless active?
+      errors.add(:base, I18n.t('devise.registrations.developer.messages.cannot_regenerate_inactive'))
+      raise ActiveRecord::RecordInvalid, self
+    end
+
     raw_token = self.class.generate_raw_token
     update!(
       token_prefix: raw_token[0, DISPLAY_PREFIX_LENGTH],
-      token_digest: self.class.digest(raw_token),
-      revoked_at: nil
+      token_digest: self.class.digest(raw_token)
     )
     raw_token
   end

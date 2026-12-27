@@ -54,7 +54,7 @@ class Api::SchemesController < Api::BaseController
 
   def set_app
     @app = App.find(params[:app_id])
-    authorize @app
+    authorize @app, action_name == 'create' ? :update? : :show?
   end
 
   def set_scheme

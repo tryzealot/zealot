@@ -19,6 +19,8 @@ class Users::RegistrationsController < Devise::RegistrationsController
   end
 
   def developer
+    @created_personal_access_token = flash[:created_personal_access_token]
+    flash.delete(:created_personal_access_token)
     @personal_access_tokens = current_user.personal_access_tokens.order(created_at: :desc)
     @personal_access_token = current_user.personal_access_tokens.new
     @selected_scope_groups = []

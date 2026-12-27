@@ -30,6 +30,11 @@ class Users::PersonalAccessTokensController < ApplicationController
   end
 
   def regenerate
+    unless @token.active?
+      return redirect_to user_developer_path,
+                         alert: t('devise.registrations.developer.messages.cannot_regenerate_inactive')
+    end
+
     raw_token = @token.regenerate!
     flash[:created_personal_access_token] = { 'name' => @token.name, 'token' => raw_token }
     redirect_to user_developer_path,

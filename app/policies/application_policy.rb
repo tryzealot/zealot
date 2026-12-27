@@ -146,9 +146,10 @@ class ApplicationPolicy
   def api_token_allows_record_app?
     token = Current.api_token
     return true unless token&.app_scoped?
+    return true if record.is_a?(Class)
 
     app = resolve_record_app
-    return true if app.nil?
+    return false if app.nil?
 
     token.allows_app?(app)
   end

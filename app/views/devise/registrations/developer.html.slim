@@ -1,7 +1,7 @@
 - content_for :title do
   = t('devise.registrations.developer.title')
 
-- created_token = flash[:created_personal_access_token]
+- created_token = @created_personal_access_token
 - expiration_options = [ \
     [t('devise.registrations.developer.expiration_presets.days_7'), '7'], \
     [t('devise.registrations.developer.expiration_presets.days_30'), '30'], \
@@ -128,7 +128,9 @@
                     - if token.revoked?
                       span.d-badge.d-badge-sm.d-badge-error = t('devise.registrations.developer.statuses.revoked')
                     - elsif token.expired?
-                      span.d-badge.d-badge-sm.d-badge-warning = t('devise.registrations.developer.statuses.expired')
+                      span.d-badge.d-badge-sm.d-badge-ghost = t('devise.registrations.developer.statuses.expired')
+                    - elsif token.expiring_soon?
+                      span.d-badge.d-badge-sm.d-badge-warning = t('devise.registrations.developer.statuses.expiring_soon')
                     - else
                       span.d-badge.d-badge-sm.d-badge-success = t('devise.registrations.developer.statuses.active')
                   td.text-sm

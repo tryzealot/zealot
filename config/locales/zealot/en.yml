@@ -1308,8 +1308,6 @@ en:
             label: REST API
           graphql:
             label: GraphQL
-          mcp:
-            label: MCP
         columns:
           name: Name
           prefix: Token
@@ -1320,6 +1318,7 @@ en:
           actions: Actions
         statuses:
           active: Active
+          expiring_soon: Expiring soon
           revoked: Revoked
           expired: Expired
         badges:
@@ -1339,6 +1338,7 @@ en:
           revoked: Personal access token "%{name}" was revoked.
           deleted: Personal access token "%{name}" was deleted.
           cannot_delete_active: Active tokens must be revoked before they can be deleted.
+          cannot_regenerate_inactive: Only active tokens can be regenerated.
         errors:
           custom_expiration_required: must specify a custom expiration date
           custom_expiration_invalid: must be a valid date

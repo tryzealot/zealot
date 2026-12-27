@@ -1276,8 +1276,6 @@ ja:
             label: REST API
           graphql:
             label: GraphQL
-          mcp:
-            label: MCP
         columns:
           name: 名前
           prefix: トークン
@@ -1288,6 +1286,7 @@ ja:
           actions: 操作
         statuses:
           active: 有効
+          expiring_soon: まもなく期限切れ
           revoked: 失効済み
           expired: 期限切れ
         badges:
@@ -1307,6 +1306,7 @@ ja:
           revoked: パーソナルアクセストークン「%{name}」を失効させました。
           deleted: パーソナルアクセストークン「%{name}」を削除しました。
           cannot_delete_active: 有効なトークンは先に失効させてから削除してください。
+          cannot_regenerate_inactive: 有効なトークンのみ再生成できます。
         errors:
           custom_expiration_required: カスタム有効期限を指定してください
           custom_expiration_invalid: 有効な日付を指定してください

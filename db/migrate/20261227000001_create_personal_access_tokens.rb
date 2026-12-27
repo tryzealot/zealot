@@ -17,6 +17,7 @@ class CreatePersonalAccessTokens < ActiveRecord::Migration[8.0]
     create_table :personal_access_tokens do |t|
       t.references :user, null: false, foreign_key: true, index: true
       t.string :name, null: false
+      t.text :description
       t.string :token_prefix, null: false
       t.string :token_digest, null: false
       t.jsonb :scopes, null: false, default: []

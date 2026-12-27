@@ -1311,8 +1311,6 @@ zh-CN:
             label: REST API
           graphql:
             label: GraphQL
-          mcp:
-            label: MCP
         columns:
           name: 名称
           prefix: 令牌
@@ -1323,6 +1321,7 @@ zh-CN:
           actions: 操作
         statuses:
           active: 有效
+          expiring_soon: 即将过期
           revoked: 已吊销
           expired: 已过期
         badges:
@@ -1342,6 +1341,7 @@ zh-CN:
           revoked: 个人访问令牌 "%{name}" 已吊销。
           deleted: 个人访问令牌 "%{name}" 已删除。
           cannot_delete_active: 有效令牌必须先吊销后才能删除。
+          cannot_regenerate_inactive: 只有有效的令牌才能重新生成。
         errors:
           custom_expiration_required: 必须指定自定义过期日期
           custom_expiration_invalid: 必须是有效的日期
