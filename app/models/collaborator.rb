@@ -13,6 +13,9 @@ class Collaborator < ApplicationRecord
 
   default_scope { order(owner: :desc, role: :desc) }
 
+  after_save :invalidate_user_tokens_without_developer_capability
+  after_destroy :invalidate_user_tokens_without_developer_capability
+
   enum :role, %i[member developer admin]
 
   validates :owner, inclusion: [true, false]
@@ -25,6 +28,12 @@ class Collaborator < ApplicationRecord
   end
 
   private
+
+  def invalidate_user_tokens_without_developer_capability
+    return unless user.respond_to?(:invalidate_personal_access_tokens_without_developer_capability!)
+
+    user.invalidate_personal_access_tokens_without_developer_capability!
+  end
 
   def one_owner_on_each_app
     collaborator = Collaborator.find_by(app: app, owner: true)

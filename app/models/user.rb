@@ -49,6 +49,7 @@ class User < ApplicationRecord
   after_initialize :set_default_role, if: :new_record?
   after_initialize :set_user_default_settings, if: :new_record?
   after_initialize :generate_user_token, if: :new_record?
+  after_update :invalidate_personal_access_tokens_without_developer_capability!, if: :saved_change_to_role?
 
   # Virtual attribute for the /admin/users System Admin toggle. The API keeps
   # using `role`; the form maps the checkbox onto admin/member.
@@ -69,6 +70,26 @@ class User < ApplicationRecord
   # The stored enum value is retained for Pro backfill/downgrade.
   def normalized_role
     developer? ? 'member' : role
+  end
+
+  # Account-wide eligibility for Developer settings and Personal Access Tokens.
+  # System Admin always qualifies; a `developer`/`admin` collaborator grant or
+  # owner flag on any existing app qualifies (archived apps still count).
+  # A `Pro` extension adds licensed organization roles.
+  def developer_capability?
+    return true if admin?
+
+    collaborators.where(owner: true)
+                 .or(collaborators.where(role: %i[developer admin]))
+                 .exists?
+  end
+
+  # Losing Developer capability permanently invalidates every existing token
+  # (including Legacy Tokens); restoring the capability must not revive them.
+  def invalidate_personal_access_tokens_without_developer_capability!
+    return if developer_capability?
+
+    personal_access_tokens.where(revoked_at: nil).update_all(revoked_at: Time.current)
   end
 
   def create_app(**params)

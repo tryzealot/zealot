@@ -11,6 +11,7 @@ class Users::PersonalAccessTokensController < ApplicationController
   }.freeze
 
   before_action :authenticate_user!
+  before_action :require_developer_capability!
   before_action :set_token, only: %i[regenerate revoke destroy]
 
   def create
@@ -70,6 +71,10 @@ class Users::PersonalAccessTokensController < ApplicationController
   end
 
   private
+
+  def require_developer_capability!
+    raise ActiveRecord::RecordNotFound unless current_user&.developer_capability?
+  end
 
   def set_token
     @token = current_user.personal_access_tokens.find(params[:id])

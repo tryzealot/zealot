@@ -79,6 +79,13 @@ class PersonalAccessToken < ApplicationRecord
         return AuthResult.new(status: :unauthorized, token: nil, user: nil)
       end
 
+      unless token.user.respond_to?(:developer_capability?) && token.user.developer_capability?
+        if token.user.respond_to?(:invalidate_personal_access_tokens_without_developer_capability!)
+          token.user.invalidate_personal_access_tokens_without_developer_capability!
+        end
+        return AuthResult.new(status: :unauthorized, token: nil, user: nil)
+      end
+
       if required_scope.present? && !token.allows_scope?(required_scope)
         return AuthResult.new(status: :forbidden, token: token, user: token.user)
       end
