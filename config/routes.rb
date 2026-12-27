@@ -17,6 +17,7 @@ Rails.application.routes.draw do
   #############################################
   authenticate :user, ->(user) { user.admin? } do
     namespace :admin do
+      root to: 'overview#index'
       resources :settings
       resources :background_jobs, only: :index
       resources :system_info, only: :index

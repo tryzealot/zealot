@@ -5,6 +5,8 @@ zh-CN:
     toolbox_section: 工具箱
     admin_section: 系统管理
     monitors_section: 系统监控
+    admin_console: 管理后台
+    back_to_workspace: 返回工作区
     user_profile: 用户详情
     log_out: 用户登出
     log_in: 登录
@@ -15,6 +17,32 @@ zh-CN:
   links:
     back_to_list: 返回列表
   admin:
+    overview:
+      title: 概览
+      stats:
+        users: 用户
+        users_desc: 管理账号与权限
+        apps: 应用
+        apps_desc: 平台托管的应用总数
+        releases: 版本
+        releases_desc: 累计上传的构建版本
+        backups_and_jobs: 备份与任务
+        backups_link: 备份计划
+        active_jobs: "%{count} 个运行中任务"
+      runtime:
+        title: 系统与运行环境
+        zealot_version: Zealot 版本
+        ruby_version: 运行环境
+        environment: 环境模式
+        uptime: 运行时长
+      management:
+        title: 系统管理
+        users_desc: 创建、停用与管理用户账号
+        web_hooks_desc: 查看与维护全局通知网络钩子
+        apple_keys_desc: 管理苹果开发者密钥与同步设备
+        backups_desc: 配置定时备份与归档文件
+        settings_desc: 配置站点行为、邮件与安全设置
+        extension_desc: 管理平台扩展功能配置
     users:
       title: 用户
       new_user: 创建用户

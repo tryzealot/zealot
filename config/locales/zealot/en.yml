@@ -4,6 +4,8 @@ en:
     toolbox_section: Toolbox
     admin_section: Admin
     monitors_section: Monitor
+    admin_console: Admin Console
+    back_to_workspace: Back to Workspace
     user_profile: User profile
     log_out: Log out
     log_in: Log in
@@ -14,6 +16,34 @@ en:
   links:
     back_to_list: Back to list
   admin:
+    overview:
+      title: Overview
+      stats:
+        users: Users
+        users_desc: Manage accounts and roles
+        apps: Apps
+        apps_desc: Total hosted applications
+        releases: Releases
+        releases_desc: Total uploaded builds
+        backups_and_jobs: Backups & Jobs
+        backups_link: Backup schedules
+        active_jobs:
+          one: "%{count} active job"
+          other: "%{count} active jobs"
+      runtime:
+        title: System & Runtime
+        zealot_version: Zealot Version
+        ruby_version: Runtime
+        environment: Environment
+        uptime: Uptime
+      management:
+        title: Management
+        users_desc: Create, lock, and manage user accounts
+        web_hooks_desc: Inspect and maintain global notification webhooks
+        apple_keys_desc: Manage Apple Developer keys and synced devices
+        backups_desc: Configure scheduled backups and archives
+        settings_desc: Configure site behavior, mail, and security
+        extension_desc: Manage platform extension settings
     users:
       title: Users
       new_user: New user

@@ -5,6 +5,8 @@ ja:
     toolbox_section: ツールボックス
     admin_section: 管理エリア
     monitors_section: モニタリング
+    admin_console: 管理コンソール
+    back_to_workspace: ワークスペースに戻る
     user_profile: ユーザー情報
     log_out: ログアウト
     log_in: ログイン
@@ -15,6 +17,34 @@ ja:
   links:
     back_to_list: 一覧に戻る
   admin:
+    overview:
+      title: 概要
+      stats:
+        users: ユーザー
+        users_desc: アカウントとロールの管理
+        apps: アプリ
+        apps_desc: ホストされているアプリ総数
+        releases: リリース
+        releases_desc: アップロード済みビルド総数
+        backups_and_jobs: バックアップ・ジョブ
+        backups_link: バックアップ設定
+        active_jobs:
+          one: "実行中ジョブ %{count} 件"
+          other: "実行中ジョブ %{count} 件"
+      runtime:
+        title: システムとランタイム
+        zealot_version: Zealot バージョン
+        ruby_version: ランタイム
+        environment: 環境
+        uptime: 稼働時間
+      management:
+        title: 管理メニュー
+        users_desc: ユーザーアカウントの作成・ロック・管理
+        web_hooks_desc: グローバル通知 Webhook の確認と管理
+        apple_keys_desc: Apple Developer キーと同期デバイスの管理
+        backups_desc: 定期バックアップとアーカイブの設定
+        settings_desc: サイト動作・メール・セキュリティ設定
+        extension_desc: プラットフォーム拡張機能の設定
     users:
       title: ユーザー
       new_user: 新規ユーザー作成
