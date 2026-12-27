@@ -60,13 +60,13 @@
             selected: @expiration_preset || Users::PersonalAccessTokensController::DEFAULT_EXPIRATION_PRESET, \
             include_blank: false, \
             label: t('devise.registrations.developer.fields.expiration'), \
-            input_html: { id: 'personal_access_token_expiration_preset', data: { token_expiration_target: 'select', action: 'change->token-expiration#toggle' } }
+            input_html: { id: 'personal_access_token_expiration_preset', class: 'md:w-auto', data: { token_expiration_target: 'select', action: 'change->token-expiration#toggle' } }
 
           = f.input :custom_expires_at, \
             as: :string, \
             label: t('devise.registrations.developer.fields.custom_expiration'), \
             wrapper_html: { class: (@expiration_preset == 'custom' ? nil : 'hidden'), data: { token_expiration_target: 'customField' } }, \
-            input_html: { id: 'personal_access_token_custom_expires_at', type: 'date', value: @custom_expires_at, min: Date.tomorrow.iso8601 }
+            input_html: { id: 'personal_access_token_custom_expires_at', type: 'date', value: @custom_expires_at, min: Date.tomorrow.iso8601, class: 'md:w-auto' }
 
         = f.input :scope_groups, \
           as: :check_boxes, \
