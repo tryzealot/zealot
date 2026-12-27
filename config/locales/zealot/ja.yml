@@ -7,6 +7,11 @@ ja:
     monitors_section: モニタリング
     admin_console: 管理コンソール
     back_to_workspace: ワークスペースに戻る
+    account:
+      profile: プロフィール
+      appearance: 外観
+      security: セキュリティ
+      developer: 開発者
     user_profile: ユーザー情報
     log_out: ログアウト
     log_in: ログイン
@@ -1237,6 +1242,12 @@ ja:
         change_password: パスワードの変更
         update_password: パスワードの更新
         api_token: API トークン
+      appearance:
+        title: 外観
+      security:
+        title: セキュリティ
+      developer:
+        title: 開発者
     normal:
       title: 通常認証
       user_login_disabled: ユーザー認証が無効化されています。管理者にお問い合わせください。

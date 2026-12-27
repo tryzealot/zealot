@@ -12,6 +12,12 @@ Rails.application.routes.draw do
     omniauth_callbacks: 'users/omniauth_callbacks',
   }, skip: %i[unlocks]
 
+  devise_scope :user do
+    get 'users/appearance', to: 'users/registrations#appearance', as: :user_appearance
+    get 'users/security', to: 'users/registrations#security', as: :user_security
+    get 'users/developer', to: 'users/registrations#developer', as: :user_developer
+  end
+
   #############################################
   # Admin 
   #############################################

@@ -83,11 +83,26 @@ module ApplicationHelper # rubocop:disable Metrics/ModuleLength
     false
   end
 
+  ACCOUNT_CONTEXT_PATHS = %w[
+    /users/edit
+    /users/appearance
+    /users/security
+    /users/developer
+  ].freeze
+
+  ACCOUNT_CONTEXT_ACTIONS = %w[
+    edit
+    appearance
+    security
+    developer
+    update
+  ].freeze
+
   def devise_page?
     return false unless respond_to?(:params) && params.present? && params[:controller].present?
 
     contoller_name = params[:controller]
-    return false if contoller_name == 'users/registrations' && params[:action] == 'edit'
+    return false if contoller_name == 'users/registrations' && ACCOUNT_CONTEXT_ACTIONS.include?(params[:action].to_s)
 
     contoller_name.start_with?('devise/') || contoller_name == 'users/registrations' ||
       contoller_name == 'users/confirmations' || contoller_name == 'users/sessions'
@@ -140,12 +155,53 @@ module ApplicationHelper # rubocop:disable Metrics/ModuleLength
     respond_to?(:controller_path) && controller_path.to_s.start_with?('admin/')
   end
 
+  # True when the current request belongs to User Account Settings
+  # (/users/edit, /users/appearance, /users/security, /users/developer, or
+  # PUT /users validation error re-renders). Never matches auth pages such as
+  # sign-in, sign-up, or password reset.
+  def account_context?
+    path = (respond_to?(:request) ? request&.path_info : nil).to_s
+    return true if ACCOUNT_CONTEXT_PATHS.include?(path)
+
+    return false unless respond_to?(:controller_path) && controller_path.to_s == 'users/registrations'
+
+    action = respond_to?(:action_name) ? action_name.to_s : (respond_to?(:params) ? params[:action].to_s : '')
+    ACCOUNT_CONTEXT_ACTIONS.include?(action)
+  end
+
+  def account_section_active?(section)
+    case section.to_sym
+    when :profile
+      current_page?(edit_user_registration_path) ||
+        (controller_path == 'users/registrations' && action_name == 'update' &&
+          !%w[appearance security].include?(params[:section].to_s))
+    when :appearance
+      current_page?(user_appearance_path) ||
+        (controller_path == 'users/registrations' && action_name == 'update' && params[:section].to_s == 'appearance')
+    when :security
+      current_page?(user_security_path) ||
+        (controller_path == 'users/registrations' && action_name == 'update' && params[:section].to_s == 'security')
+    when :developer
+      current_page?(user_developer_path)
+    else
+      false
+    end
+  end
+
   # Extension seam for the System Admin section. Community Edition has no
   # extra entries; an engine prepends a module and appends descriptors of the
   # shape `{ icon:, path:, text:, active: }` (`active` is optional and falls
   # back to the path). The block only renders for a System Admin, so an
   # extension never broadens who can see the admin navigation.
   def sidebar_admin_extension_links
+    []
+  end
+
+  # Extension seam for bottom-pinned organization links in the Global context
+  # sidebar. Community Edition has no extra entries; an engine prepends a module
+  # and appends descriptors of the shape `{ icon:, path:, text:, active: }`
+  # (`active` is optional and falls back to the path).
+  def sidebar_org_footer_links
     []
   end
 

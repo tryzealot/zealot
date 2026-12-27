@@ -1,0 +1,17 @@
+- content_for :title do
+  = t('.title')
+
+.flex.flex-col.gap-4
+  .card
+    .card-header
+      h3.card-title = t('devise.registrations.edit.api_token')
+    .card-body.py-5
+      .d-join.w-full data-controller="clipboard-center"
+        input.d-join-item.d-input.w-full[
+          type="text"
+          readonly=true
+          value="#{resource.token}"
+          data-clipboard-center-target="source"
+        ]
+        button.d-join-item.d-btn data-action="clipboard-center#copy"
+          i.fa-regular.fa-clipboard

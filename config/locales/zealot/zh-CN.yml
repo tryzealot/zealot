@@ -7,6 +7,11 @@ zh-CN:
     monitors_section: 系统监控
     admin_console: 管理后台
     back_to_workspace: 返回工作区
+    account:
+      profile: 个人资料
+      appearance: 外观设置
+      security: 安全设置
+      developer: 开发者
     user_profile: 用户详情
     log_out: 用户登出
     log_in: 登录
@@ -1272,6 +1277,12 @@ zh-CN:
         change_password: 修改密码
         update_password: 更新密码
         api_token: API 密钥
+      appearance:
+        title: 外观设置
+      security:
+        title: 安全设置
+      developer:
+        title: 开发者
     normal:
       title: 标准登录
       user_login_disabled: 用户登录已被禁用，请联系管理员

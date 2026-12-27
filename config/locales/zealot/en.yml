@@ -6,6 +6,11 @@ en:
     monitors_section: Monitor
     admin_console: Admin Console
     back_to_workspace: Back to Workspace
+    account:
+      profile: Profile
+      appearance: Appearance
+      security: Security
+      developer: Developer
     user_profile: User profile
     log_out: Log out
     log_in: Log in
@@ -1269,6 +1274,12 @@ en:
         change_password: Change password
         update_password: Update password
         api_token: API Token
+      appearance:
+        title: Appearance
+      security:
+        title: Security
+      developer:
+        title: Developer
     normal:
       title: Normal
       user_login_disabled: User authentication is disabled, please contact the administrator.
