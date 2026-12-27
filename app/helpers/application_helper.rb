@@ -205,6 +205,22 @@ module ApplicationHelper # rubocop:disable Metrics/ModuleLength
     []
   end
 
+  # Extension seam for associated application details on the PAT detail page.
+  # Community Edition returns an empty array; an engine may prepend a helper
+  # module and append partial paths rendered with `{ token: }`.
+  def developer_token_detail_extension_partials(_token)
+    []
+  end
+
+  # Extension seam for counting accessible active apps for an unrestricted
+  # token on the PAT detail page.
+  def developer_token_accessible_apps_count(user)
+    return 0 if user.blank?
+    return App.active.count if user.admin?
+
+    App.active.joins(:collaborators).where(collaborators: { user_id: user.id }).distinct.count
+  end
+
   # Extension seam for the System Admin section. Community Edition has no
   # extra entries; an engine prepends a module and appends descriptors of the
   # shape `{ icon:, path:, text:, active: }` (`active` is optional and falls

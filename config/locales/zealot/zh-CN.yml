@@ -1331,6 +1331,11 @@ zh-CN:
           legacy: 旧版
         actions:
           create: 生成令牌
+          view: 详情
+          edit: 编辑
+          save: 保存更改
+          cancel: 取消
+          back_to_list: 返回令牌列表
           regenerate: 重新生成
           revoke: 吊销
           delete: 删除
@@ -1340,11 +1345,24 @@ zh-CN:
           delete: 确定要从历史记录中删除此令牌吗？
         messages:
           created: 个人访问令牌 "%{name}" 已创建。
+          updated: 个人访问令牌 "%{name}" 已更新。
           regenerated: 个人访问令牌 "%{name}" 已重新生成。
           revoked: 个人访问令牌 "%{name}" 已吊销。
           deleted: 个人访问令牌 "%{name}" 已删除。
           cannot_delete_active: 有效令牌必须先吊销后才能删除。
           cannot_regenerate_inactive: 只有有效的令牌才能重新生成。
+          cannot_edit_inactive: 已吊销或已过期的令牌无法编辑。
+        detail:
+          created_at: 创建时间
+          revoked_at: 吊销时间
+          no_description: 无描述
+          inactive_read_only: 此令牌已失效，当前为只读状态。您可以将其从历史记录中删除。
+          associated_apps_title: 关联应用
+          all_accessible_apps: 全部可访问应用（%{count}）
+        edit:
+          title: '编辑令牌 "%{name}"'
+          immutable_hint: 令牌名称、前缀和有效期在创建后不可修改。
+          back_to_detail: 返回令牌详情
         errors:
           custom_expiration_required: 必须指定自定义过期日期
           custom_expiration_invalid: 必须是有效的日期

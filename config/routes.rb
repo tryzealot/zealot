@@ -19,7 +19,7 @@ Rails.application.routes.draw do
   end
 
   namespace :users do
-    resources :personal_access_tokens, path: 'developer/tokens', only: %i[create destroy] do
+    resources :personal_access_tokens, path: 'developer/tokens', only: %i[show edit update create destroy] do
       member do
         post :regenerate
         post :revoke

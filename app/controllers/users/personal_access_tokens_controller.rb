@@ -12,7 +12,43 @@ class Users::PersonalAccessTokensController < ApplicationController
 
   before_action :authenticate_user!
   before_action :require_developer_capability!
-  before_action :set_token, only: %i[regenerate revoke destroy]
+  before_action :set_token, only: %i[show edit update regenerate revoke destroy]
+
+  def show
+    @created_personal_access_token = flash[:created_personal_access_token]
+    flash.delete(:created_personal_access_token)
+  end
+
+  def edit
+    return redirect_inactive_token unless @token.active?
+
+    @selected_scope_groups = selected_scope_groups_for(@token)
+    prepare_token_edit_form(@token)
+  end
+
+  def update
+    return redirect_inactive_token unless @token.active?
+
+    @selected_scope_groups = Array(update_token_params[:scope_groups]).map(&:to_s).reject(&:blank?)
+    resolved_scopes = resolve_scopes(@selected_scope_groups)
+    prepare_token_edit_form(@token)
+
+    ActiveRecord::Base.transaction do
+      @token.update!(
+        description: update_token_params[:description].presence,
+        scopes: resolved_scopes
+      )
+      after_personal_access_token_updated(@token)
+    end
+
+    redirect_to users_personal_access_token_path(@token),
+                notice: t('devise.registrations.developer.messages.updated', name: @token.name)
+  rescue ActiveRecord::RecordInvalid => e
+    if e.record != @token
+      @token.errors.add(:base, e.record.errors.full_messages.to_sentence)
+    end
+    render :edit, status: :unprocessable_content
+  end
 
   def create
     prepare_form_state
@@ -70,6 +106,21 @@ class Users::PersonalAccessTokensController < ApplicationController
     nil
   end
 
+  # Extension hook invoked when preparing or re-rendering the token edit form.
+  # Engines may prepend a module to populate extension form state from `token`
+  # and submitted params.
+  def prepare_token_edit_form(_token)
+    nil
+  end
+
+  # Extension hook invoked inside the token update transaction immediately
+  # after `@token.update!`. Engines may prepend a module overriding this method
+  # to persist additional token constraints and raise
+  # `ActiveRecord::RecordInvalid` to roll back the update on validation errors.
+  def after_personal_access_token_updated(_token)
+    nil
+  end
+
   private
 
   def require_developer_capability!
@@ -84,6 +135,25 @@ class Users::PersonalAccessTokensController < ApplicationController
     params.fetch(:personal_access_token, {}).permit(
       :name, :description, :expiration_preset, :custom_expires_at, scope_groups: []
     )
+  end
+
+  def update_token_params
+    params.fetch(:personal_access_token, {}).permit(:description, scope_groups: [])
+  end
+
+  def redirect_inactive_token
+    redirect_to users_personal_access_token_path(@token),
+                alert: t('devise.registrations.developer.messages.cannot_edit_inactive')
+  end
+
+  def selected_scope_groups_for(token)
+    token_scopes = Array(token.scopes).map(&:to_s)
+    PersonalAccessToken.available_scope_groups.each_with_object([]) do |(group, group_scopes), selected|
+      group_name = group.to_s
+      if token_scopes.include?("#{group_name}:*") || (Array(group_scopes) & token_scopes).any?
+        selected << group_name
+      end
+    end
   end
 
   def prepare_form_state

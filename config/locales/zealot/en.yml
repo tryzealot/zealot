@@ -1328,6 +1328,11 @@ en:
           legacy: Legacy
         actions:
           create: Generate token
+          view: Details
+          edit: Edit
+          save: Save changes
+          cancel: Cancel
+          back_to_list: Back to tokens
           regenerate: Regenerate
           revoke: Revoke
           delete: Delete
@@ -1337,11 +1342,26 @@ en:
           delete: Delete this token from history?
         messages:
           created: Personal access token "%{name}" was created.
+          updated: Personal access token "%{name}" was updated.
           regenerated: Personal access token "%{name}" was regenerated.
           revoked: Personal access token "%{name}" was revoked.
           deleted: Personal access token "%{name}" was deleted.
           cannot_delete_active: Active tokens must be revoked before they can be deleted.
           cannot_regenerate_inactive: Only active tokens can be regenerated.
+          cannot_edit_inactive: Revoked or expired tokens cannot be edited.
+        detail:
+          created_at: Created
+          revoked_at: Revoked
+          no_description: No description
+          inactive_read_only: This token is no longer active and is read-only. You can delete it from history.
+          associated_apps_title: Associated applications
+          all_accessible_apps:
+            one: All accessible apps (1)
+            other: All accessible apps (%{count})
+        edit:
+          title: 'Edit token "%{name}"'
+          immutable_hint: Token name, prefix, and expiration cannot be changed after creation.
+          back_to_detail: Back to token details
         errors:
           custom_expiration_required: must specify a custom expiration date
           custom_expiration_invalid: must be a valid date
