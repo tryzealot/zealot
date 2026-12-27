@@ -15,7 +15,7 @@
 
 .flex.flex-col.gap-4
   - if created_token.present?
-    .d-alert.d-alert-success.flex.flex-col.items-stretch.gap-3 role="alert" data-testid="created-token-banner"
+    .d-alert.d-alert-success.flex.flex-col.items-stretch.gap-3 role="alert" data-testid="created-token-banner" data-turbo-temporary="true"
       .flex.items-start.gap-2
         i.fa-solid.fa-key.mt-1
         .flex.flex-col.gap-1

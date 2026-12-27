@@ -49,7 +49,7 @@ class User < ApplicationRecord
   after_initialize :set_default_role, if: :new_record?
   after_initialize :set_user_default_settings, if: :new_record?
   after_initialize :generate_user_token, if: :new_record?
-  after_create :create_legacy_personal_access_token
+  after_create :backfill_legacy_personal_access_token
 
   # Virtual attribute for the /admin/users System Admin toggle. The API keeps
   # using `role`; the form maps the checkbox onto admin/member.
@@ -143,8 +143,12 @@ class User < ApplicationRecord
     self.token = Digest::MD5.hexdigest(SecureRandom.uuid)
   end
 
-  def create_legacy_personal_access_token
-    return if token.blank?
+  # Backfill an existing account's plaintext `users.token` into a hashed,
+  # full-scope Legacy Token so pre-PAT integrations keep working. New accounts
+  # have no legacy integrations to preserve, so they get a `users.token` column
+  # value for compatibility but no Legacy Token.
+  def backfill_legacy_personal_access_token
+    return if token.blank? || personal_access_tokens.exists?(legacy: true)
 
     personal_access_tokens.create!(
       name: 'Legacy Token',

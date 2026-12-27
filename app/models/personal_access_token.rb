@@ -75,7 +75,7 @@ class PersonalAccessToken < ApplicationRecord
       return AuthResult.new(status: :unauthorized, token: nil, user: nil) if raw_token.blank?
 
       token = includes(:user).find_by(token_digest: digest(raw_token))
-      if token.nil? || token.user.nil? || !token.active?
+      if token.nil? || token.user.nil? || !token.active? || !token.user.active_for_authentication?
         return AuthResult.new(status: :unauthorized, token: nil, user: nil)
       end
 
