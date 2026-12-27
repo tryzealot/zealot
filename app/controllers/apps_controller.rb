@@ -129,25 +129,36 @@ class AppsController < ApplicationController
     @schemes = @app.schemes.includes(:channels)
     all_channels = Channel.where(id: @app.channel_ids).includes(:scheme)
 
+    resolve_selected_scheme_and_channel(all_channels)
+    resolve_channels(all_channels)
+
+    @releases = release_scope
+                .page(params.fetch(:page, 1))
+                .per(params.fetch(:per_page, Setting.per_page))
+                .order(id: :desc)
+  end
+
+  def resolve_selected_scheme_and_channel(all_channels)
     @selected_scheme = @app.schemes.find_by(id: params[:scheme_id]) if params[:scheme_id].present?
     @selected_channel = all_channels.find_by(id: params[:channel_id]) if params[:channel_id].present?
     @selected_scheme ||= @selected_channel&.scheme
+  end
 
+  def resolve_channels(all_channels)
     if @selected_scheme
       @channels = @selected_scheme.channels.includes(:scheme)
       @selected_channel = nil if @selected_channel && @selected_channel.scheme_id != @selected_scheme.id
     else
       @channels = all_channels
     end
+  end
 
+  def release_scope
     scope = Release.where(channel_id: @app.channel_ids)
-    if @selected_channel
-      scope = scope.where(channel_id: @selected_channel.id)
-    elsif @selected_scheme
-      scope = scope.where(channel_id: @selected_scheme.channels.select(:id))
-    end
+    return scope.where(channel_id: @selected_channel.id) if @selected_channel
+    return scope.where(channel_id: @selected_scheme.channels.select(:id)) if @selected_scheme
 
-    @releases = scope.page(params.fetch(:page, 1)).per(params.fetch(:per_page, Setting.per_page)).order(id: :desc)
+    scope
   end
 
   def destroy_app_data
