@@ -3,7 +3,7 @@
   "info": {
     "title": "Zealot API",
     "version": "v1.4",
-    "description": "本ドキュメントには API をテストする機能は含まれていません。API の動作検証には以下のツールを推奨します:\n\n- [cURL](https://curl.se/) (推奨、コマンドライン)\n- [Bruno](https://www.usebruno.com/)\n- [Postman](https://www.postman.com/downloads/)\n- Web ブラウザ（ヘッダーやリクエスト本文の送信が不要な場合）\n\nクライアントの準備が整ったら、`GET {host}/api/version` へリクエストを送信して動作を確認できます:\n\n```json\n{\n  \"version\": \"6.2.1\",\n  \"vcs_ref\": \"effe99c25b79fd55d3e1959ea3af0bcb6b75ba1d\",\n  \"build_date\": \"2024-05-23T06:04:48.989Z\"\n}\n```\n\n## 認証\n\n本 API では「パーソナルアクセストークン」による認証のみをサポートしています。\nすべてのトークンは Zealot ユーザーに紐付けられており、リクエストの `token` クエリパラメータとして渡します。\n\n例:\n\n```\nhttps://tryzealot.ews.im/api/users?token={token}\n```\n\n### パーソナルアクセストークン\n\nパーソナルアクセストークン（PAT）は[ユーザー設定](https://zealot.ews.im/docs/user-guide/user_settings)から取得できます。\n"
+    "description": "本ドキュメントには API をテストする機能は含まれていません。API の動作検証には以下のツールを推奨します:\n\n- [cURL](https://curl.se/) (推奨、コマンドライン)\n- [Bruno](https://www.usebruno.com/)\n- [Postman](https://www.postman.com/downloads/)\n- Web ブラウザ（ヘッダーやリクエスト本文の送信が不要な場合）\n\nクライアントの準備が整ったら、`GET {host}/api/version` へリクエストを送信して動作を確認できます:\n\n```json\n{\n  \"version\": \"6.2.1\",\n  \"vcs_ref\": \"effe99c25b79fd55d3e1959ea3af0bcb6b75ba1d\",\n  \"build_date\": \"2024-05-23T06:04:48.989Z\"\n}\n```\n\n## 認証\n\nREST API のリクエストでは、**アカウント → 開発者** で作成したパーソナルアクセストークンを使用します。トークン作成時に **REST API** スコープを選択してください。\n\nトークンは `Authorization` ヘッダーで送信します:\n\n```text\nAuthorization: Bearer {token}\n```\n\n例:\n\n```text\nGET {host}/api/users/me\nAuthorization: Bearer {token}\n```\n\n従来の `token` クエリパラメータも互換性のため引き続き利用できますが、ヘッダーでの送信を推奨します。\n\n- 読み取りリクエストには `api:read` スコープ、書き込みリクエストには `api:write` スコープが必要です。\n- 無効化・期限切れのトークン、またはロックされたユーザーのトークンは `401 Unauthorized` を返します。\n- 必要なスコープを持たないトークンは `403 Forbidden` を返します。\n- トークンは所有者がアクセスできるリソースにのみアクセスできます。\n\n### パーソナルアクセストークン\n\nパーソナルアクセストークンは Web 画面の **アカウント → 開発者** で作成・管理できます。\n"
   },
   "servers": [
     {
@@ -2196,16 +2196,25 @@
   },
   "security": [
     {
+      "bearerAuth": []
+    },
+    {
       "token": []
     }
   ],
   "components": {
     "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "Personal Access Token",
+        "description": "Authorization Bearer ヘッダーで送信するパーソナルアクセストークン"
+      },
       "token": {
         "type": "apiKey",
         "name": "token",
         "in": "query",
-        "description": "ユーザートークン"
+        "description": "クエリパラメータで送信するパーソナルアクセストークン（互換性のため）"
       }
     },
     "parameters": {

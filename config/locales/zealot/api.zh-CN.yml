@@ -21,20 +21,38 @@ zh-CN:
 
         ## 接口认证
 
-        接口目前仅提供在用户密钥认证方式，参数是 `token`，请求接口时可在接口 query 或表单字段中传递此字段。
+        REST API 请求使用在 **账号 → 开发者** 中创建的个人访问令牌。创建令牌时请选择 **REST API** 权限范围。
 
+        通过 `Authorization` 请求头发送令牌：
+
+        ```text
+        Authorization: Bearer {token}
         ```
-        https://tryzealot.ews.im/api/users?token={token}
+
+        示例：
+
+        ```text
+        GET {host}/api/users/me
+        Authorization: Bearer {token}
         ```
 
-        ### 用户密钥
+        为兼容旧集成，仍支持 `token` 查询参数，但推荐使用请求头方式。
 
-        用户密钥在[用户详情](https://zealot.ews.im/zh-Hans/docs/user-guide/user_settings)最底部找到。
+        - 读取请求需要 `api:read` 权限，写入请求需要 `api:write` 权限。
+        - 已吊销、已过期或所属用户已被锁定的令牌会返回 `401 Unauthorized`。
+        - 缺少所需权限范围的令牌会返回 `403 Forbidden`。
+        - 令牌只能访问其所有者有权访问的资源。
+
+        ### 个人访问令牌
+
+        可在 Web 界面的 **账号 → 开发者** 中创建和管理个人访问令牌。
     servers:
       description: 演示服务器
     security:
+      bearer_auth:
+        description: 通过 Authorization Bearer 请求头发送的个人访问令牌
       token:
-        description: 用户密钥
+        description: 通过查询参数发送的个人访问令牌（兼容旧集成）
     parameters:
       id: 主键 ID
       scheme_id: 应用类型 id

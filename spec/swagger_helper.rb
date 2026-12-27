@@ -21,11 +21,20 @@ RSpec.configure do |config|
       paths: {},
       security: [
         {
-          'token': []
+          bearerAuth: []
+        },
+        {
+          token: []
         }
       ],
       components: {
         securitySchemes: {
+          bearerAuth: {
+            type: :http,
+            scheme: :bearer,
+            bearerFormat: 'Personal Access Token',
+            description: I18n.t('api.security.bearer_auth.description')
+          },
           token: {
             type: :apiKey,
             name: :token,

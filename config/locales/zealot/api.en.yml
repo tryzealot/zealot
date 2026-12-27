@@ -21,23 +21,38 @@ en:
 
         ## Authentication
 
-        This API only accepts one options for authentication: Personal access tokens.
-        All tokens are tied to a Zealot user and use the `token` query of the request.
+        REST API requests use a Personal Access Token created under **Account → Developer**. Select the **REST API** scope when creating the token.
+
+        Send the token in the `Authorization` header:
+
+        ```text
+        Authorization: Bearer {token}
+        ```
 
         Example:
 
+        ```text
+        GET {host}/api/users/me
+        Authorization: Bearer {token}
         ```
-        https://tryzealot.ews.im/api/users?token={token}
-        ```
+
+        The legacy `token` query parameter is still accepted for compatibility, but the header is recommended.
+
+        - Read requests require the `api:read` scope; write requests require `api:write`.
+        - Revoked or expired tokens, and tokens belonging to locked users, return `401 Unauthorized`.
+        - Tokens without the required scope return `403 Forbidden`.
+        - The token can only access resources that its owner is allowed to access.
 
         ### Personal access tokens
 
-        Personal access tokens (PATs) can be found in from the [user settings](https://zealot.ews.im/docs/user-guide/user_settings).
+        Create and manage personal access tokens from **Account → Developer** in the web interface.
     servers:
       description: Demo server
     security:
+      bearer_auth:
+        description: Personal access token sent in the Authorization Bearer header
       token:
-        description: User token
+        description: Personal access token sent as a query parameter (legacy compatibility)
     parameters:
       id: Primary Key ID
       scheme_id: App scheme id

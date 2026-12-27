@@ -21,23 +21,38 @@ ja:
 
         ## 認証
 
-        本 API では「パーソナルアクセストークン」による認証のみをサポートしています。
-        すべてのトークンは Zealot ユーザーに紐付けられており、リクエストの `token` クエリパラメータとして渡します。
+        REST API のリクエストでは、**アカウント → 開発者** で作成したパーソナルアクセストークンを使用します。トークン作成時に **REST API** スコープを選択してください。
+
+        トークンは `Authorization` ヘッダーで送信します:
+
+        ```text
+        Authorization: Bearer {token}
+        ```
 
         例:
 
+        ```text
+        GET {host}/api/users/me
+        Authorization: Bearer {token}
         ```
-        https://tryzealot.ews.im/api/users?token={token}
-        ```
+
+        従来の `token` クエリパラメータも互換性のため引き続き利用できますが、ヘッダーでの送信を推奨します。
+
+        - 読み取りリクエストには `api:read` スコープ、書き込みリクエストには `api:write` スコープが必要です。
+        - 無効化・期限切れのトークン、またはロックされたユーザーのトークンは `401 Unauthorized` を返します。
+        - 必要なスコープを持たないトークンは `403 Forbidden` を返します。
+        - トークンは所有者がアクセスできるリソースにのみアクセスできます。
 
         ### パーソナルアクセストークン
 
-        パーソナルアクセストークン（PAT）は[ユーザー設定](https://zealot.ews.im/docs/user-guide/user_settings)から取得できます。
+        パーソナルアクセストークンは Web 画面の **アカウント → 開発者** で作成・管理できます。
     servers:
       description: デモサーバー
     security:
+      bearer_auth:
+        description: Authorization Bearer ヘッダーで送信するパーソナルアクセストークン
       token:
-        description: ユーザートークン
+        description: クエリパラメータで送信するパーソナルアクセストークン（互換性のため）
     parameters:
       id: プライマリキー ID
       scheme_id: アプリスキーム ID
