@@ -37,6 +37,15 @@ LDAP_OMNIAUTH_SETUP = lambda do |env|
   env['omniauth.strategy'].options[:uid] = Setting.ldap[:uid]
 end
 
+if defined?(OpenIDConnect)
+  # Bound OIDC discovery/token/userinfo HTTP calls so an unreachable provider
+  # fails fast instead of blocking a Puma worker for Net::HTTP's 60s default.
+  OpenIDConnect.http_config do |faraday|
+    faraday.options.open_timeout = 5
+    faraday.options.timeout = 10
+  end
+end
+
 OIDC_OMNIAUTH_SETUP = lambda do |env|
   issuer = URI.parse(Setting.oidc[:issuer_url])
   scopes = Setting.oidc[:scope]&.split(',').map { |v| v.chomp.to_sym }
