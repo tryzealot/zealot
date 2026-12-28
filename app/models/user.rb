@@ -49,7 +49,7 @@ class User < ApplicationRecord
   after_initialize :set_default_role, if: :new_record?
   after_initialize :set_user_default_settings, if: :new_record?
   after_initialize :generate_user_token, if: :new_record?
-  after_create :backfill_legacy_personal_access_token
+  after_update :invalidate_personal_access_tokens_without_developer_capability!, if: :saved_change_to_role?
 
   # Virtual attribute for the /admin/users System Admin toggle. The API keeps
   # using `role`; the form maps the checkbox onto admin/member.
@@ -70,6 +70,29 @@ class User < ApplicationRecord
   # The stored enum value is retained for Pro backfill/downgrade.
   def normalized_role
     developer? ? 'member' : role
+  end
+
+  # Account-wide eligibility for Developer settings and Personal Access Tokens.
+  # System Admin always qualifies; a `developer`/`admin` collaborator grant or
+  # owner flag on any existing app qualifies (archived apps still count).
+  # A `Pro` extension adds licensed organization roles.
+  def developer_capability?
+    return true if admin?
+
+    collaborators.where(owner: true)
+                 .or(collaborators.where(role: %i[developer admin]))
+                 .exists?
+  end
+
+  # Losing Developer capability permanently invalidates every existing token
+  # (including Legacy Tokens); restoring the capability must not revive them.
+  def invalidate_personal_access_tokens_without_developer_capability!
+    ActiveRecord::Base.transaction do
+      locked_user = self.class.lock.find_by(id: id)
+      return if locked_user.nil? || locked_user.developer_capability?
+
+      locked_user.personal_access_tokens.where(revoked_at: nil).update_all(revoked_at: Time.current)
+    end
   end
 
   def create_app(**params)
@@ -141,22 +164,5 @@ class User < ApplicationRecord
 
   def generate_user_token
     self.token = Digest::MD5.hexdigest(SecureRandom.uuid)
-  end
-
-  # Backfill an existing account's plaintext `users.token` into a hashed,
-  # full-scope Legacy Token so pre-PAT integrations keep working. New accounts
-  # have no legacy integrations to preserve, so they get a `users.token` column
-  # value for compatibility but no Legacy Token.
-  def backfill_legacy_personal_access_token
-    return if token.blank? || personal_access_tokens.exists?(legacy: true)
-
-    personal_access_tokens.create!(
-      name: 'Legacy Token',
-      token_prefix: token[0, 6],
-      token_digest: PersonalAccessToken.digest(token),
-      scopes: PersonalAccessToken::LEGACY_SCOPES,
-      expires_at: nil,
-      legacy: true
-    )
   end
 end

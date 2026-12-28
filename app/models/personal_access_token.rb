@@ -58,16 +58,19 @@ class PersonalAccessToken < ApplicationRecord
 
     def issue!(user:, name:, scopes:, expires_at: nil, legacy: false, description: nil)
       raw_token = generate_raw_token
-      token = create!(
-        user: user,
-        name: name,
-        description: description.presence,
-        token_prefix: raw_token[0, DISPLAY_PREFIX_LENGTH],
-        token_digest: digest(raw_token),
-        scopes: Array(scopes).map(&:to_s).uniq,
-        expires_at: expires_at,
-        legacy: legacy
-      )
+      token = ActiveRecord::Base.transaction do
+        User.lock.find(user.id) if user&.persisted?
+        create!(
+          user: user,
+          name: name,
+          description: description.presence,
+          token_prefix: raw_token[0, DISPLAY_PREFIX_LENGTH],
+          token_digest: digest(raw_token),
+          scopes: Array(scopes).map(&:to_s).uniq,
+          expires_at: expires_at,
+          legacy: legacy
+        )
+      end
       [token, raw_token]
     end
 
@@ -76,6 +79,13 @@ class PersonalAccessToken < ApplicationRecord
 
       token = includes(:user).find_by(token_digest: digest(raw_token))
       if token.nil? || token.user.nil? || !token.active? || !token.user.active_for_authentication?
+        return AuthResult.new(status: :unauthorized, token: nil, user: nil)
+      end
+
+      unless token.user.respond_to?(:developer_capability?) && token.user.developer_capability?
+        if token.user.respond_to?(:invalidate_personal_access_tokens_without_developer_capability!)
+          token.user.invalidate_personal_access_tokens_without_developer_capability!
+        end
         return AuthResult.new(status: :unauthorized, token: nil, user: nil)
       end
 

@@ -8,6 +8,7 @@ class Users::RegistrationsController < Devise::RegistrationsController
   }.freeze
 
   prepend_before_action :authenticate_scope!, only: %i[edit appearance security developer update destroy]
+  before_action :require_developer_capability!, only: :developer
   before_action :ensure_registrations_enabled, only: %i[new create]
 
   def appearance
@@ -77,6 +78,10 @@ class Users::RegistrationsController < Devise::RegistrationsController
 
   def account_section_template
     ACCOUNT_SECTION_TEMPLATES.fetch(params[:section].to_s, :edit)
+  end
+
+  def require_developer_capability!
+    raise ActiveRecord::RecordNotFound unless current_user&.developer_capability?
   end
 
   def ensure_registrations_enabled

@@ -3,7 +3,7 @@
   "info": {
     "title": "Zealot API",
     "version": "v1.4",
-    "description": "This documentation doesn't provide a way to test our API. In order to facilitate testing, we recommend the following tools:\n\n- [cURL](https://curl.se/) (recommended, command-line)\n- [Bruno](https://www.usebruno.com/)\n- [Postman](https://www.postman.com/downloads/)\n- Your web browser, if you don't need to send headers or a request body\n\nOnce you have a working client, you can test that it works by making a GET request to {host}/api/version:\n\n```json\n{\n  \"version\": \"6.2.1\",\n  \"vcs_ref\": \"effe99c25b79fd55d3e1959ea3af0bcb6b75ba1d\",\n  \"build_date\": \"2024-05-23T06:04:48.989Z\"\n}\n```\n\n## Authentication\n\nThis API only accepts one options for authentication: Personal access tokens.\nAll tokens are tied to a Zealot user and use the `token` query of the request.\n\nExample:\n\n```\nhttps://tryzealot.ews.im/api/users?token={token}\n```\n\n### Personal access tokens\n\nPersonal access tokens (PATs) can be found in from the [user settings](https://zealot.ews.im/docs/user-guide/user_settings).\n"
+    "description": "This documentation doesn't provide a way to test our API. In order to facilitate testing, we recommend the following tools:\n\n- [cURL](https://curl.se/) (recommended, command-line)\n- [Bruno](https://www.usebruno.com/)\n- [Postman](https://www.postman.com/downloads/)\n- Your web browser, if you don't need to send headers or a request body\n\nOnce you have a working client, you can test that it works by making a GET request to {host}/api/version:\n\n```json\n{\n  \"version\": \"6.2.1\",\n  \"vcs_ref\": \"effe99c25b79fd55d3e1959ea3af0bcb6b75ba1d\",\n  \"build_date\": \"2024-05-23T06:04:48.989Z\"\n}\n```\n\n## Authentication\n\nREST API requests use a Personal Access Token created under **Account → Developer**. Select the **REST API** scope when creating the token.\n\nSend the token in the `Authorization` header:\n\n```text\nAuthorization: Bearer {token}\n```\n\nExample:\n\n```text\nGET {host}/api/users/me\nAuthorization: Bearer {token}\n```\n\nThe legacy `token` query parameter is still accepted for compatibility, but the header is recommended.\n\n- Read requests require the `api:read` scope; write requests require `api:write`.\n- Revoked or expired tokens, and tokens belonging to locked users, return `401 Unauthorized`.\n- Tokens without the required scope return `403 Forbidden`.\n- The token can only access resources that its owner is allowed to access.\n\n### Personal access tokens\n\nCreate and manage personal access tokens from **Account → Developer** in the web interface.\n"
   },
   "servers": [
     {
@@ -2196,16 +2196,25 @@
   },
   "security": [
     {
+      "bearerAuth": []
+    },
+    {
       "token": []
     }
   ],
   "components": {
     "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "Personal Access Token",
+        "description": "Personal access token sent in the Authorization Bearer header"
+      },
       "token": {
         "type": "apiKey",
         "name": "token",
         "in": "query",
-        "description": "User token"
+        "description": "Personal access token sent as a query parameter (legacy compatibility)"
       }
     },
     "parameters": {

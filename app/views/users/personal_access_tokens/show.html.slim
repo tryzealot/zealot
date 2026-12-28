@@ -1,0 +1,108 @@
+- content_for :title do
+  = @token.name
+
+- scope_surfaces = Array(@token.scopes).map { |s| s.to_s.split(':').first }.uniq
+- row_badges = Array(developer_token_row_badges(@token))
+- detail_partials = Array(developer_token_detail_extension_partials(@token))
+
+.flex.flex-col.gap-4
+  .flex.flex-wrap.items-center.justify-between.gap-2
+    = link_to user_developer_path, class: 'd-btn d-btn-sm d-btn-ghost gap-2' do
+      i.fa-solid.fa-arrow-left
+      span = t('devise.registrations.developer.actions.back_to_list')
+    .flex.flex-wrap.items-center.gap-2
+      - if @token.active?
+        = link_to t('devise.registrations.developer.actions.edit'),
+          edit_users_personal_access_token_path(@token),
+          class: 'd-btn d-btn-sm d-btn-primary'
+        = button_to t('devise.registrations.developer.actions.regenerate'),
+          regenerate_users_personal_access_token_path(@token),
+          method: :post,
+          class: 'd-btn d-btn-sm d-btn-outline',
+          data: { turbo_confirm: t('devise.registrations.developer.confirmations.regenerate') }
+        = button_to t('devise.registrations.developer.actions.revoke'),
+          revoke_users_personal_access_token_path(@token),
+          method: :post,
+          class: 'd-btn d-btn-sm d-btn-warning d-btn-outline',
+          data: { turbo_confirm: t('devise.registrations.developer.confirmations.revoke') }
+      - else
+        = button_to t('devise.registrations.developer.actions.delete'),
+          users_personal_access_token_path(@token),
+          method: :delete,
+          class: 'd-btn d-btn-sm d-btn-error d-btn-outline',
+          data: { turbo_confirm: t('devise.registrations.developer.confirmations.delete') }
+
+  - unless @token.active?
+    .d-alert.d-alert-info role="alert"
+      i.fa-solid.fa-circle-info
+      span = t('devise.registrations.developer.detail.inactive_read_only')
+
+  .card
+    .card-header
+      .flex.flex-wrap.items-center.gap-2
+        h3.card-title = @token.name
+        - if @token.legacy?
+          span.d-badge.d-badge-sm.d-badge-ghost.whitespace-nowrap = t('devise.registrations.developer.badges.legacy')
+        - row_badges.each do |badge|
+          - label = badge.is_a?(Hash) ? badge[:label] : badge.to_s
+          - css_class = badge.is_a?(Hash) ? (badge[:css_class].presence || 'd-badge-neutral') : 'd-badge-neutral'
+          span.d-badge.d-badge-sm.whitespace-nowrap class=css_class = label
+        - if @token.revoked?
+          span.d-badge.d-badge-sm.d-badge-error.whitespace-nowrap = t('devise.registrations.developer.statuses.revoked')
+        - elsif @token.expired?
+          span.d-badge.d-badge-sm.d-badge-ghost.whitespace-nowrap = t('devise.registrations.developer.statuses.expired')
+        - elsif @token.expiring_soon?
+          span.d-badge.d-badge-sm.d-badge-warning.whitespace-nowrap = t('devise.registrations.developer.statuses.expiring_soon')
+        - else
+          span.d-badge.d-badge-sm.d-badge-success.whitespace-nowrap = t('devise.registrations.developer.statuses.active')
+    .card-body
+      dl.grid.grid-cols-1.md:grid-cols-2.gap-4
+        .flex.flex-col.gap-1
+          dt.text-xs.opacity-65 = t('devise.registrations.developer.columns.prefix')
+          dd
+            code.text-sm = "#{@token.token_prefix}••••"
+        .flex.flex-col.gap-1
+          dt.text-xs.opacity-65 = t('devise.registrations.developer.columns.scopes')
+          dd.flex.flex-wrap.gap-1
+            - scope_surfaces.each do |surface|
+              span.d-badge.d-badge-sm.d-badge-outline.whitespace-nowrap = t("devise.registrations.developer.scope_groups.#{surface}.label", default: surface.upcase)
+        .flex.flex-col.gap-1.md:col-span-2
+          dt.text-xs.opacity-65 = t('devise.registrations.developer.fields.description')
+          dd.text-sm.whitespace-pre-line.break-words
+            - if @token.description.present?
+              = @token.description
+            - else
+              span.opacity-60 = t('devise.registrations.developer.detail.no_description')
+        .flex.flex-col.gap-1
+          dt.text-xs.opacity-65 = t('devise.registrations.developer.columns.expires_at')
+          dd.text-sm
+            - if @token.expires_at.present?
+              = l(@token.expires_at, format: :short)
+            - else
+              = t('devise.registrations.developer.never_expires')
+        .flex.flex-col.gap-1
+          dt.text-xs.opacity-65 = t('devise.registrations.developer.columns.last_used_at')
+          dd.text-sm
+            - if @token.last_used_at.present?
+              = l(@token.last_used_at, format: :short)
+            - else
+              = t('devise.registrations.developer.never_used')
+        .flex.flex-col.gap-1
+          dt.text-xs.opacity-65 = t('devise.registrations.developer.detail.created_at')
+          dd.text-sm = l(@token.created_at, format: :short)
+        - if @token.revoked?
+          .flex.flex-col.gap-1
+            dt.text-xs.opacity-65 = t('devise.registrations.developer.detail.revoked_at')
+            dd.text-sm = l(@token.revoked_at, format: :short)
+
+  .card
+    .card-header
+      h3.card-title = t('devise.registrations.developer.detail.associated_apps_title')
+    .card-body
+      - if detail_partials.any?
+        - detail_partials.each do |partial_path|
+          = render partial: partial_path, locals: { token: @token }
+      - else
+        .flex.items-center.gap-2.text-sm
+          i.fa-solid.fa-globe.opacity-70
+          span = t('devise.registrations.developer.detail.all_accessible_apps', count: developer_token_accessible_apps_count(current_user))

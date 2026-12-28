@@ -1,0 +1,63 @@
+- content_for :title do
+  = t('devise.registrations.developer.edit.title', name: @token.name)
+
+- scope_group_options = PersonalAccessToken.available_scope_groups.keys.map { |group| [t("devise.registrations.developer.scope_groups.#{group}.label", default: group.to_s.upcase), group.to_s] }
+
+.flex.flex-col.gap-4
+  .flex.flex-wrap.items-center.justify-between.gap-2
+    = link_to users_personal_access_token_path(@token), class: 'd-btn d-btn-sm d-btn-ghost gap-2' do
+      i.fa-solid.fa-arrow-left
+      span = t('devise.registrations.developer.edit.back_to_detail')
+
+  .card
+    .card-header
+      h3.card-title = t('devise.registrations.developer.edit.title', name: @token.name)
+    .card-body
+      = simple_form_for @token, url: users_personal_access_token_path(@token), method: :patch, html: { class: 'flex flex-col gap-4' } do |f|
+        - if @token.errors.any?
+          .d-alert.d-alert-error role="alert"
+            ul.list-disc.list-inside.text-sm
+              - @token.errors.full_messages.each do |message|
+                li = message
+
+        .rounded-box.border.border-base-300.bg-base-200/40.p-4.flex.flex-col.gap-3
+          p.text-xs.opacity-70 = t('devise.registrations.developer.edit.immutable_hint')
+          dl.grid.grid-cols-1.md:grid-cols-3.gap-4
+            .flex.flex-col.gap-1
+              dt.text-xs.opacity-65 = t('devise.registrations.developer.fields.name')
+              dd.flex.flex-wrap.items-center.gap-2.text-sm.font-medium
+                span = @token.name
+                - if @token.legacy?
+                  span.d-badge.d-badge-sm.d-badge-ghost.whitespace-nowrap = t('devise.registrations.developer.badges.legacy')
+            .flex.flex-col.gap-1
+              dt.text-xs.opacity-65 = t('devise.registrations.developer.columns.prefix')
+              dd
+                code.text-sm = "#{@token.token_prefix}••••"
+            .flex.flex-col.gap-1
+              dt.text-xs.opacity-65 = t('devise.registrations.developer.fields.expiration')
+              dd.text-sm
+                - if @token.expires_at.present?
+                  = l(@token.expires_at, format: :short)
+                - else
+                  = t('devise.registrations.developer.never_expires')
+
+        = f.input :description, \
+          as: :text, \
+          label: t('devise.registrations.developer.fields.description'), \
+          input_html: { id: 'personal_access_token_description', rows: 2, maxlength: 500, placeholder: t('devise.registrations.developer.fields.description_placeholder') }
+
+        = f.input :scope_groups, \
+          as: :check_boxes, \
+          collection: scope_group_options, \
+          checked: Array(@selected_scope_groups), \
+          label: t('devise.registrations.developer.fields.scopes'), \
+          input_html: { class: 'd-checkbox d-checkbox-sm' }
+
+        - developer_token_form_extension_partials.each do |partial_path|
+          = render partial: partial_path, locals: { form: f, personal_access_token: @token }
+
+        .flex.flex-wrap.items-center.gap-2.pt-2
+          = f.button :submit, t('devise.registrations.developer.actions.save')
+          = link_to t('devise.registrations.developer.actions.cancel'),
+            users_personal_access_token_path(@token),
+            class: 'd-btn d-btn-ghost'

@@ -78,7 +78,8 @@ ja:
         resend: 有効化メールを再送信
         profile: プロフィール
         collaborators: コラボレーター
-        api_token: API トークン
+        tokens: パーソナルアクセストークン
+        no_tokens: このユーザーにはパーソナルアクセストークンがありません。
         lock_user: ロック
         unlock_user: ロック解除
         destroy_user: 削除
@@ -1295,6 +1296,11 @@ ja:
           legacy: レガシー
         actions:
           create: トークンを生成
+          view: 詳細
+          edit: 編集
+          save: 変更を保存
+          cancel: キャンセル
+          back_to_list: トークン一覧に戻る
           regenerate: 再生成
           revoke: 失効
           delete: 削除
@@ -1304,11 +1310,24 @@ ja:
           delete: このトークンを履歴から削除しますか？
         messages:
           created: パーソナルアクセストークン「%{name}」を作成しました。
+          updated: パーソナルアクセストークン「%{name}」を更新しました。
           regenerated: パーソナルアクセストークン「%{name}」を再生成しました。
           revoked: パーソナルアクセストークン「%{name}」を失効させました。
           deleted: パーソナルアクセストークン「%{name}」を削除しました。
           cannot_delete_active: 有効なトークンは先に失効させてから削除してください。
           cannot_regenerate_inactive: 有効なトークンのみ再生成できます。
+          cannot_edit_inactive: 失効済みまたは期限切れのトークンは編集できません。
+        detail:
+          created_at: 作成日時
+          revoked_at: 失効日時
+          no_description: 説明なし
+          inactive_read_only: このトークンは無効になっており、読み取り専用です。履歴から削除できます。
+          associated_apps_title: 関連アプリケーション
+          all_accessible_apps: アクセス可能なすべてのアプリ（%{count}）
+        edit:
+          title: 'トークン「%{name}」を編集'
+          immutable_hint: トークン名、プレフィックス、有効期限は作成後に変更できません。
+          back_to_detail: トークン詳細に戻る
         errors:
           custom_expiration_required: カスタム有効期限を指定してください
           custom_expiration_invalid: 有効な日付を指定してください
