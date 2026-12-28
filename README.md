@@ -14,7 +14,7 @@
     Upload builds, inspect package metadata, manage test channels and iOS devices, and distribute releases to testers—all in one place.
   </h4>
 
-  <a href="https://zealot.ews.im/docs/user-guide/changelog">
+  <a href="https://zealot.ews.im/changelog">
     <img alt="release" src="https://img.shields.io/github/v/release/tryzealot/zealot?include_prereleases" />
   </a>
   <a href="https://ghcr.io/tryzealot/zealot">

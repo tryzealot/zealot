@@ -14,7 +14,7 @@
     集中完成构建上传、安装包元数据解析、测试渠道与 iOS 设备管理，以及面向测试人员的自动化分发。
   </h4>
 
-  <a href="https://zealot.ews.im/zh-Hans/docs/user-guide/changelog">
+  <a href="https://zealot.ews.im/zh-Hans/changelog">
     <img alt="release" src="https://img.shields.io/github/v/release/tryzealot/zealot?include_prereleases" />
   </a>
   <a href="https://ghcr.io/tryzealot/zealot">
