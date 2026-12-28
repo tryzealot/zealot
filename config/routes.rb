@@ -61,11 +61,23 @@ Rails.application.routes.draw do
       collection do
         get :me
         get :search
+        resources :tokens, controller: 'users/me_tokens', path: 'me/tokens', except: %i[new edit] do
+          member do
+            post :regenerate
+            post :revoke
+          end
+        end
       end
 
       member do
         post :lock
         delete :unlock
+      end
+
+      resources :tokens, controller: 'users/tokens', only: %i[index destroy] do
+        member do
+          post :revoke
+        end
       end
     end
 
