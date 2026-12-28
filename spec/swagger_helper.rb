@@ -9,7 +9,7 @@ RSpec.configure do |config|
       openapi: '3.1.0',
       info: {
         title: 'Zealot API',
-        version: 'v1.4',
+        version: 'v1.5',
         description: I18n.t('api.info.description')
       },
       servers: [
