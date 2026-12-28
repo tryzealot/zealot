@@ -58,16 +58,19 @@ class PersonalAccessToken < ApplicationRecord
 
     def issue!(user:, name:, scopes:, expires_at: nil, legacy: false, description: nil)
       raw_token = generate_raw_token
-      token = create!(
-        user: user,
-        name: name,
-        description: description.presence,
-        token_prefix: raw_token[0, DISPLAY_PREFIX_LENGTH],
-        token_digest: digest(raw_token),
-        scopes: Array(scopes).map(&:to_s).uniq,
-        expires_at: expires_at,
-        legacy: legacy
-      )
+      token = ActiveRecord::Base.transaction do
+        User.lock.find(user.id) if user&.persisted?
+        create!(
+          user: user,
+          name: name,
+          description: description.presence,
+          token_prefix: raw_token[0, DISPLAY_PREFIX_LENGTH],
+          token_digest: digest(raw_token),
+          scopes: Array(scopes).map(&:to_s).uniq,
+          expires_at: expires_at,
+          legacy: legacy
+        )
+      end
       [token, raw_token]
     end
 

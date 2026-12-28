@@ -87,9 +87,12 @@ class User < ApplicationRecord
   # Losing Developer capability permanently invalidates every existing token
   # (including Legacy Tokens); restoring the capability must not revive them.
   def invalidate_personal_access_tokens_without_developer_capability!
-    return if developer_capability?
+    ActiveRecord::Base.transaction do
+      locked_user = self.class.lock.find_by(id: id)
+      return if locked_user.nil? || locked_user.developer_capability?
 
-    personal_access_tokens.where(revoked_at: nil).update_all(revoked_at: Time.current)
+      locked_user.personal_access_tokens.where(revoked_at: nil).update_all(revoked_at: Time.current)
+    end
   end
 
   def create_app(**params)
