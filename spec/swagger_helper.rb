@@ -9,7 +9,7 @@ RSpec.configure do |config|
       openapi: '3.1.0',
       info: {
         title: 'Zealot API',
-        version: 'v1.4',
+        version: 'v1.5',
         description: I18n.t('api.info.description')
       },
       servers: [
@@ -404,6 +404,72 @@ RSpec.configure do |config|
             required: %i[ role ],
             properties: {
               role: { type: :string, enum: Collaborator.roles.keys, description: I18n.t('api.definitions.collaborator_options.properties.role') }
+            }
+          },
+          PersonalAccessToken: {
+            type: :object,
+            properties: {
+              id: { type: :integer, format: :int32, example: 1 },
+              name: { type: :string, example: 'CI Upload Token' },
+              description: { type: :string, nullable: true, example: 'Used by release pipeline' },
+              token_prefix: { type: :string, example: 'zlt_1a2b' },
+              scopes: { type: :array, items: { type: :string }, example: %w[api:read api:write] },
+              status: { type: :string, enum: %w[active expiring_soon expired revoked], example: 'active' },
+              legacy: { type: :boolean, example: false },
+              expires_at: { type: :string, format: :'date-time', nullable: true },
+              last_used_at: { type: :string, format: :'date-time', nullable: true },
+              revoked_at: { type: :string, format: :'date-time', nullable: true },
+              created_at: { type: :string, format: :'date-time' },
+              updated_at: { type: :string, format: :'date-time' }
+            }
+          },
+          PersonalAccessTokenDetail: {
+            allOf: [
+              { '$ref': '#/components/schemas/PersonalAccessToken' },
+              {
+                type: :object,
+                properties: {
+                  associated_access: {
+                    type: :object,
+                    properties: {
+                      mode: { type: :string, example: 'all' },
+                      accessible_apps_count: { type: :integer, format: :int32, example: 3 }
+                    }
+                  }
+                }
+              }
+            ]
+          },
+          PersonalAccessTokenCreated: {
+            allOf: [
+              { '$ref': '#/components/schemas/PersonalAccessToken' },
+              {
+                type: :object,
+                properties: {
+                  token: { type: :string, example: 'zlt_0123456789abcdef0123456789abcdef01234567' }
+                }
+              }
+            ]
+          },
+          PersonalAccessTokenOptions: {
+            type: :object,
+            required: %i[ name ],
+            properties: {
+              name: { type: :string, example: 'CI Upload Token' },
+              description: { type: :string, nullable: true, example: 'Used by release pipeline' },
+              scopes: { type: :array, items: { type: :string }, example: %w[api:read api:write] },
+              scope_groups: { type: :array, items: { type: :string }, example: %w[api graphql] },
+              expires_at: { type: :string, format: :'date-time', nullable: true },
+              expiration_preset: { type: :string, enum: %w[7 30 60 90 365 custom never], example: '90' },
+              custom_expires_at: { type: :string, format: :date, nullable: true }
+            }
+          },
+          PersonalAccessTokenUpdateOptions: {
+            type: :object,
+            properties: {
+              description: { type: :string, nullable: true, example: 'Updated note' },
+              scopes: { type: :array, items: { type: :string }, example: %w[api:read] },
+              scope_groups: { type: :array, items: { type: :string }, example: %w[api] }
             }
           }
         },

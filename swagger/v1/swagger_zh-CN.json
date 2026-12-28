@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Zealot API",
-    "version": "v1.4",
+    "version": "v1.5",
     "description": "文档可能提供或没有提供测试接口的工具，便于快速测试，你还可以使用如下工具：\n\n- [cURL](https://curl.se/) (推荐，命令行工具)\n- [Bruno](https://www.usebruno.com/)\n- [Postman](https://www.postman.com/downloads/)\n- 任意浏览器，如果你不需要设置 headers 或请求主体\n\n准备好工具，你可以通过 `GET` 请求 {host}/api/version 可看到 Zealot 版本信息：\n\n```json\n{\n  \"version\": \"6.2.1\",\n  \"vcs_ref\": \"effe99c25b79fd55d3e1959ea3af0bcb6b75ba1d\",\n  \"build_date\": \"2024-05-23T06:04:48.989Z\"\n}\n```\n\n## 接口认证\n\nREST API 请求使用在 **账号 → 开发者** 中创建的个人访问令牌。创建令牌时请选择 **REST API** 权限范围。\n\n通过 `Authorization` 请求头发送令牌：\n\n```text\nAuthorization: Bearer {token}\n```\n\n示例：\n\n```text\nGET {host}/api/users/me\nAuthorization: Bearer {token}\n```\n\n为兼容旧集成，仍支持 `token` 查询参数，但推荐使用请求头方式。\n\n- 读取请求需要 `api:read` 权限，写入请求需要 `api:write` 权限。\n- 已吊销、已过期或所属用户已被锁定的令牌会返回 `401 Unauthorized`。\n- 缺少所需权限范围的令牌会返回 `403 Forbidden`。\n- 令牌只能访问其所有者有权访问的资源。\n\n### 个人访问令牌\n\n可在 Web 界面的 **账号 → 开发者** 中创建和管理个人访问令牌。\n"
   },
   "servers": [
@@ -1727,6 +1727,574 @@
         }
       }
     },
+    "/users/me/tokens": {
+      "get": {
+        "summary": "List current user personal access tokens",
+        "tags": [
+          "Personal Access Tokens"
+        ],
+        "description": "List all personal access tokens owned by the authenticated developer user",
+        "operationId": "listMyPersonalAccessTokens",
+        "responses": {
+          "200": {
+            "description": "List of personal access tokens",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/PersonalAccessToken"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "用户密钥认证失败",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/responses/Unauthorized"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "资源未找到",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/responses/NotFound"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "summary": "Create a personal access token",
+        "tags": [
+          "Personal Access Tokens"
+        ],
+        "description": "Create a new personal access token for the authenticated developer user",
+        "operationId": "createMyPersonalAccessToken",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PersonalAccessTokenOptions"
+              }
+            },
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/PersonalAccessTokenOptions"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Created personal access token with one-time plaintext secret",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PersonalAccessTokenCreated"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "用户密钥认证失败",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/responses/Unauthorized"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "资源未找到",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/responses/NotFound"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/users/me/tokens/{id}": {
+      "get": {
+        "summary": "Get personal access token details",
+        "tags": [
+          "Personal Access Tokens"
+        ],
+        "description": "Get metadata and associated application access for a personal access token",
+        "operationId": "getMyPersonalAccessToken",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "主键 ID",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Personal access token details",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PersonalAccessTokenDetail"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "用户密钥认证失败",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/responses/Unauthorized"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "资源未找到",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/responses/NotFound"
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "summary": "Update a personal access token",
+        "tags": [
+          "Personal Access Tokens"
+        ],
+        "description": "Update description or scopes of an active personal access token",
+        "operationId": "updateMyPersonalAccessToken",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "主键 ID",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PersonalAccessTokenUpdateOptions"
+              }
+            },
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/PersonalAccessTokenUpdateOptions"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Updated personal access token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PersonalAccessToken"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "用户密钥认证失败",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/responses/Unauthorized"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "资源未找到",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/responses/NotFound"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "summary": "Delete a personal access token",
+        "tags": [
+          "Personal Access Tokens"
+        ],
+        "description": "Delete a revoked or expired personal access token",
+        "operationId": "deleteMyPersonalAccessToken",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "主键 ID",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Personal access token deleted",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": {
+                      "type": "string",
+                      "example": "OK"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "用户密钥认证失败",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/responses/Unauthorized"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "资源未找到",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/responses/NotFound"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/users/me/tokens/{id}/regenerate": {
+      "post": {
+        "summary": "Regenerate a personal access token",
+        "tags": [
+          "Personal Access Tokens"
+        ],
+        "description": "Rotate the secret of an active personal access token and return the new plaintext token once",
+        "operationId": "regenerateMyPersonalAccessToken",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "主键 ID",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Regenerated personal access token with one-time plaintext secret",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PersonalAccessTokenCreated"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "用户密钥认证失败",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/responses/Unauthorized"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "资源未找到",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/responses/NotFound"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/users/me/tokens/{id}/revoke": {
+      "post": {
+        "summary": "Revoke a personal access token",
+        "tags": [
+          "Personal Access Tokens"
+        ],
+        "description": "Immediately revoke an active personal access token",
+        "operationId": "revokeMyPersonalAccessToken",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "主键 ID",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Revoked personal access token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PersonalAccessToken"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "用户密钥认证失败",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/responses/Unauthorized"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "资源未找到",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/responses/NotFound"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/users/{user_id}/tokens": {
+      "get": {
+        "summary": "List a user personal access tokens (Admin)",
+        "tags": [
+          "Personal Access Tokens"
+        ],
+        "description": "List personal access token metadata for a specific user (System Admin only)",
+        "operationId": "listUserPersonalAccessTokens",
+        "parameters": [
+          {
+            "name": "user_id",
+            "in": "path",
+            "required": true,
+            "description": "用户 ID",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "List of user personal access tokens",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/PersonalAccessToken"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "用户密钥认证失败",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/responses/Unauthorized"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "资源未找到",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/responses/NotFound"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/users/{user_id}/tokens/{id}/revoke": {
+      "post": {
+        "summary": "Revoke a user personal access token (Admin)",
+        "tags": [
+          "Personal Access Tokens"
+        ],
+        "description": "Revoke an active personal access token belonging to a user (System Admin only)",
+        "operationId": "revokeUserPersonalAccessToken",
+        "parameters": [
+          {
+            "name": "user_id",
+            "in": "path",
+            "required": true,
+            "description": "用户 ID",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "主键 ID",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Revoked personal access token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PersonalAccessToken"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "用户密钥认证失败",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/responses/Unauthorized"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "资源未找到",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/responses/NotFound"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/users/{user_id}/tokens/{id}": {
+      "delete": {
+        "summary": "Delete a user personal access token (Admin)",
+        "tags": [
+          "Personal Access Tokens"
+        ],
+        "description": "Delete a revoked or expired personal access token belonging to a user (System Admin only)",
+        "operationId": "deleteUserPersonalAccessToken",
+        "parameters": [
+          {
+            "name": "user_id",
+            "in": "path",
+            "required": true,
+            "description": "用户 ID",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "主键 ID",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Personal access token deleted",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": {
+                      "type": "string",
+                      "example": "OK"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "用户密钥认证失败",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/responses/Unauthorized"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "资源未找到",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/responses/NotFound"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/users": {
       "get": {
         "summary": "获取用户列表",
@@ -3363,6 +3931,206 @@
               "admin"
             ],
             "description": "应用内成员权限"
+          }
+        }
+      },
+      "PersonalAccessToken": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int32",
+            "example": 1
+          },
+          "name": {
+            "type": "string",
+            "example": "CI Upload Token"
+          },
+          "description": {
+            "type": "string",
+            "nullable": true,
+            "example": "Used by release pipeline"
+          },
+          "token_prefix": {
+            "type": "string",
+            "example": "zlt_1a2b"
+          },
+          "scopes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "example": [
+              "api:read",
+              "api:write"
+            ]
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "active",
+              "expiring_soon",
+              "expired",
+              "revoked"
+            ],
+            "example": "active"
+          },
+          "legacy": {
+            "type": "boolean",
+            "example": false
+          },
+          "expires_at": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "last_used_at": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "revoked_at": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "PersonalAccessTokenDetail": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/PersonalAccessToken"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "associated_access": {
+                "type": "object",
+                "properties": {
+                  "mode": {
+                    "type": "string",
+                    "example": "all"
+                  },
+                  "accessible_apps_count": {
+                    "type": "integer",
+                    "format": "int32",
+                    "example": 3
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      "PersonalAccessTokenCreated": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/PersonalAccessToken"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "token": {
+                "type": "string",
+                "example": "zlt_0123456789abcdef0123456789abcdef01234567"
+              }
+            }
+          }
+        ]
+      },
+      "PersonalAccessTokenOptions": {
+        "type": "object",
+        "required": [
+          "name"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "example": "CI Upload Token"
+          },
+          "description": {
+            "type": "string",
+            "nullable": true,
+            "example": "Used by release pipeline"
+          },
+          "scopes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "example": [
+              "api:read",
+              "api:write"
+            ]
+          },
+          "scope_groups": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "example": [
+              "api",
+              "graphql"
+            ]
+          },
+          "expires_at": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "expiration_preset": {
+            "type": "string",
+            "enum": [
+              "7",
+              "30",
+              "60",
+              "90",
+              "365",
+              "custom",
+              "never"
+            ],
+            "example": "90"
+          },
+          "custom_expires_at": {
+            "type": "string",
+            "format": "date",
+            "nullable": true
+          }
+        }
+      },
+      "PersonalAccessTokenUpdateOptions": {
+        "type": "object",
+        "properties": {
+          "description": {
+            "type": "string",
+            "nullable": true,
+            "example": "Updated note"
+          },
+          "scopes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "example": [
+              "api:read"
+            ]
+          },
+          "scope_groups": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "example": [
+              "api"
+            ]
           }
         }
       }
