@@ -12,7 +12,7 @@
             h3.card-title = t('admin.users.edit.active_link')
             .card-tools
               = link_to t('admin.users.edit.resend'), resend_confirmation_admin_user_path(user), \
-                class: 'd-btn d-btn-info', data: { turbo_method: :put }
+                class: 'd-btn d-btn-sm d-btn-info', data: { turbo_method: :put }
           .card-body
             .opacity-65.text-sm.pt-0.md:pt-2
               = raw t('admin.users.edit.active_link_tip', label: t('admin.users.edit.resend'), link: resend_confirmation_admin_user_path(user))
