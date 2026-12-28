@@ -1,6 +1,6 @@
 ---
 ja:
-  announcement: バージョン 7.0 ではまったく新しいテーマを導入しました。さらに多くの新機能も開発中です！
+  announcement: v7.0：セキュリティ修正、組織、MCP、新テーマなど
   layouts:
     toolbox_section: ツールボックス
     admin_section: 管理エリア
@@ -1256,7 +1256,7 @@ ja:
         never_expires: 無期限
         never_used: 未使用
         reveal:
-          title: 'トークン「%{name}」を生成しました'
+          title: "トークン「%{name}」を生成しました"
           warning: 今すぐこのトークンをコピーしてください。再表示することはできません。
         fields:
           name: トークン名
@@ -1325,7 +1325,7 @@ ja:
           associated_apps_title: 関連アプリケーション
           all_accessible_apps: アクセス可能なすべてのアプリ（%{count}）
         edit:
-          title: 'トークン「%{name}」を編集'
+          title: "トークン「%{name}」を編集"
           immutable_hint: トークン名、プレフィックス、有効期限は作成後に変更できません。
           back_to_detail: トークン詳細に戻る
         errors:
