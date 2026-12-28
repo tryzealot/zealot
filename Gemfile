@@ -2,7 +2,7 @@
 
 source 'https://rubygems.org'
 
-ruby '4.0.10'
+ruby '4.1.0'
 
 git_source(:github) { |repo_name| "https://github.com/#{repo_name}" }
 
@@ -67,7 +67,7 @@ gem 'omniauth_openid_connect', '0.8.2'
 gem 'omniauth-github', '~> 2.0.1'
 
 ## UDID
-gem 'openssl', '~> 3.3.3'
+gem 'openssl', '>= 3.3.3'
 gem 'plist', '~> 3.7.3'
 
 ## OS
