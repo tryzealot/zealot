@@ -1,0 +1,27 @@
+- inherited_members = inherited_organization_members
+- if inherited_members.any?
+  - direct_user_ids = app.collaborators.pluck(:user_id)
+  #organization-inherited-members.card.mt-4
+    .card-header class="py-3 px-3 border-b border-base-300 flex flex-wrap items-center justify-between gap-2"
+      div
+        h3 class="card-title text-base" = t('collaborators.index.inherited_title')
+        p class="text-xs opacity-70 mt-1" = t('collaborators.index.inherited_description')
+      - if inherited_organization_members_path.present?
+        = link_to t('collaborators.index.manage_org_members'), inherited_organization_members_path, class: 'd-btn d-btn-xs d-btn-ghost'
+    .card-body class="p-0"
+      div class="flex flex-row py-2 px-3 text-sm font-semibold opacity-65"
+        div class="basis-2/4" = t('apps.show.username')
+        div class="basis-1/4" = t('apps.show.role')
+        div class="basis-1/4"
+      - inherited_members.each do |membership|
+        div class="flex flex-row items-center border-t border-base-300 py-2 px-3 text-sm"
+          div class="basis-2/4"
+            div class="xs:grid md:flex grid-cols-1 justify-start gap-1"
+              div = membership.user.username
+              div class="space-x-1"
+                - if membership.user == current_user
+                  span class="d-badge d-badge-xs md:d-badge-sm d-badge-neutral" = t('apps.show.it_is_you')
+                - if direct_user_ids.include?(membership.user_id)
+                  span class="d-badge d-badge-xs md:d-badge-sm d-badge-info" = t('apps.show.direct_collaborator_granted')
+          div class="basis-1/4" = inherited_member_role_label(membership)
+          div class="basis-1/4"

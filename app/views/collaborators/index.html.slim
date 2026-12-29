@@ -1,3 +1,5 @@
+- inherited_members = inherited_organization_members
+
 - content_for :title do
   = app_scoped_title(@app, @title)
 
@@ -11,11 +13,19 @@
       data: { turbo_frame: 'modal' }
 
 .card
+  - if inherited_members.any?
+    .card-header class="py-3 px-3 border-b border-base-300"
+      h3 class="card-title text-base" = t('collaborators.index.direct_title')
   .card-body class="p-0"
     div class="flex flex-row py-2 px-3 text-sm font-semibold opacity-65"
       div class="basis-2/4" = t('apps.show.username')
       div class="basis-1/4" = t('apps.show.role')
       div class="basis-1/4"
     #collaborators
-      - @collaborators.each do |collaborator|
-        == render 'apps/collaborator', collaborator: collaborator, app: @app
+      - if @collaborators.any?
+        - @collaborators.each do |collaborator|
+          == render 'apps/collaborator', collaborator: collaborator, app: @app
+      - else
+        == render 'collaborators/empty_direct'
+
+== render 'collaborators/inherited_members', app: @app

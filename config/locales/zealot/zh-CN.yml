@@ -427,7 +427,7 @@ zh-CN:
             <li>Google Play、酷安、小米、华为、vivo、oppo、应用宝等</li>
           </ul>
 
-      collaborators: 成员
+      collaborators: 应用成员
       new_collaborator: 添加新成员
       filters:
         title: 筛选
@@ -440,6 +440,8 @@ zh-CN:
       role: 权限
       it_is_you: 你的账户
       collaborator_owner: 拥有者
+      outside_collaborator: 外部协作者
+      direct_collaborator_granted: 已单独授权
     new:
       title: 新建应用
     edit:
@@ -469,12 +471,23 @@ zh-CN:
   collaborators:
     default:
       title: 应用成员
+    index:
+      direct_title: 直接协作者
+      empty_direct: 暂无直接协作者，可添加需要单应用提权的组织成员或外部协作者。
+      inherited_title: 继承自组织成员
+      inherited_description: 只读展示：以下成员通过组织角色继承访问权限，无法在此处移除或降权。
+      manage_org_members: 管理组织成员
     new:
       title: 添加新成员
+      org_members_group: 组织成员
+      outside_users_group: 外部用户
       errors:
         all_users_were_added: 所有用户已添加至当前应用成员列表
     edit:
       title: 编辑成员
+    errors:
+      org_role_already_admin: 已通过组织角色拥有完整应用管理权限，无需重复添加
+      org_role_not_elevated: 必须高于该用户当前的组织角色
   schemes:
     title: 应用类型
     show:

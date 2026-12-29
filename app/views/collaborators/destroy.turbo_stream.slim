@@ -1,2 +1,6 @@
 = turbo_stream.remove @collaborator
+- if @collaborator.app.collaborators.empty?
+  = turbo_stream.append :collaborators, partial: 'collaborators/empty_direct'
+- if inherited_organization_members.any?
+  = turbo_stream.replace 'organization-inherited-members', partial: 'collaborators/inherited_members', locals: { app: @app }
 = turbo_stream.append :notifications, partial: 'layouts/notifications'
