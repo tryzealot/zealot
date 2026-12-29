@@ -447,6 +447,8 @@ en:
       role: Role
       it_is_you: You
       collaborator_owner: Owner
+      outside_collaborator: Outside Collaborator
+      direct_collaborator_granted: Direct access granted
     new:
       title: New app
     edit:
@@ -476,12 +478,22 @@ en:
   collaborators:
     default:
       title: Collaborator
+    index:
+      direct_title: Direct Collaborators
+      inherited_title: Inherited from Organization
+      inherited_description: Read-only. Access is inherited from the organization and cannot be removed or downgraded here.
+      manage_org_members: Manage Organization Members
     new:
       title: New collaborator
+      org_members_group: Organization Members
+      outside_users_group: Outside Users
       errors:
         all_users_were_added: All collaborators were added.
     edit:
       title: Edit collaborator
+    errors:
+      org_role_already_admin: already has full app access through their organization role.
+      org_role_not_elevated: must be higher than the user's organization role.
   schemes:
     title: Schemes
     show:

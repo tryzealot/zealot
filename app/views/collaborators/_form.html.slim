@@ -1,13 +1,17 @@
 ruby:
-  avaiable_users = User.avaiables(app.collaborator_user_ids)
+  grouped_users = collaborator_grouped_users(app)
+  candidates_present = collaborator_candidates_present?(app)
 
 - if new_or_create_route?
-  - if avaiable_users.present?
+  - if candidates_present
     = simple_form_for [app, collaborator], data: { action: 'turbo:submit-end->modal#close' } do |f|
       = f.error_notification
 
-      = f.association :user, collection: avaiable_users, label_method: :username, value_method: :id, include_blank: false
-      = f.input :role, collection: collaborator_roles, include_blank: false  
+      - if grouped_users.present?
+        = f.input :user_id, as: :grouped_select, collection: grouped_users, group_method: :last, label_method: :first, value_method: :last, include_blank: false, label: User.model_name.human
+      - else
+        = f.association :user, collection: User.avaiables(app.collaborator_user_ids), label_method: :username, value_method: :id, include_blank: false
+      = f.input :role, collection: collaborator_roles_for(collaborator), include_blank: false
       = f.button :submit
   - else
     div class="text-warning"
@@ -16,5 +20,5 @@ ruby:
   = simple_form_for collaborator, url: app_collaborator_path(app, id: collaborator.user.id), data: { action: 'turbo:submit-end->modal#close' } do |f|
     = f.error_notification
     = f.association :user, label_method: :username, value_method: :id, disabled: true
-    = f.input :role, collection: collaborator_roles, include_blank: false
+    = f.input :role, collection: collaborator_roles_for(collaborator), include_blank: false
     = f.button :submit

@@ -30,6 +30,7 @@ class CollaboratorsController < ApplicationController
     authorize @collaborator
 
     @collaborator.owner = true if @app.collaborators.count.zero?
+    return render :new, status: :unprocessable_entity unless validate_collaborator_org_role(@collaborator)
     return render :new, status: :unprocessable_entity unless @collaborator.save
 
     key = "#{@collaborator.user.username} #{t('collaborators.default.title')}"
@@ -50,7 +51,9 @@ class CollaboratorsController < ApplicationController
   # PATCH/PUT /apps/:app_id/collaborators/:id
   def update
     raise_if_app_archived!(@app)
-    return render :edit, status: :unprocessable_entity unless @collaborator.update(update_collaborator_params)
+    @collaborator.assign_attributes(update_collaborator_params)
+    return render :edit, status: :unprocessable_entity unless validate_collaborator_org_role(@collaborator)
+    return render :edit, status: :unprocessable_entity unless @collaborator.save
 
     notice = t('activerecord.success.update', key: t('collaborators.default.title'))
     flash.now[:notice] = notice
@@ -95,5 +98,11 @@ class CollaboratorsController < ApplicationController
 
   def update_collaborator_params
     params.require(:collaborator).permit(:role)
+  end
+
+  # Extension seam for Pro multi-org: validates that a manual collaborator grant
+  # elevates an organization member above their existing organization role.
+  def validate_collaborator_org_role(_collaborator)
+    true
   end
 end

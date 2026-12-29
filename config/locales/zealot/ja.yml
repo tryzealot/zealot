@@ -441,6 +441,8 @@ ja:
       role: ロール
       it_is_you: "（あなた）"
       collaborator_owner: オーナー
+      outside_collaborator: 外部コラボレーター
+      direct_collaborator_granted: 個別権限あり
     new:
       title: 新規アプリ
     edit:
@@ -470,12 +472,22 @@ ja:
   collaborators:
     default:
       title: コラボレーター
+    index:
+      direct_title: 直接コラボレーター
+      inherited_title: 組織からの継承メンバー
+      inherited_description: 読み取り専用：組織ロールから権限を継承しているため、ここでは削除や降格はできません。
+      manage_org_members: 組織メンバーを管理
     new:
       title: 新規コラボレーター追加
+      org_members_group: 組織メンバー
+      outside_users_group: 外部ユーザー
       errors:
         all_users_were_added: すべてのユーザーが既に追加されています。
     edit:
       title: コラボレーター編集
+    errors:
+      org_role_already_admin: は組織ロールによりすでに完全なアプリ管理権限を持っています。
+      org_role_not_elevated: はユーザーの現在の組織ロールより上位である必要があります。
   schemes:
     title: スキーム
     show:
