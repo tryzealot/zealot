@@ -344,7 +344,7 @@ en:
     title: Organizations
     default_name: Default
     members:
-      title: Organization Members
+      title: Members
     switch: Switch Organization
     new:
       title: New Organization
