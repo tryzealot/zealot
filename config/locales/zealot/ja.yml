@@ -474,6 +474,7 @@ ja:
       title: コラボレーター
     index:
       direct_title: 直接コラボレーター
+      empty_direct: 直接コラボレーターはまだいません。個別権限を付与する組織メンバーまたは外部コラボレーターを追加できます。
       inherited_title: 組織からの継承メンバー
       inherited_description: 読み取り専用：組織ロールから権限を継承しているため、ここでは削除や降格はできません。
       manage_org_members: 組織メンバーを管理

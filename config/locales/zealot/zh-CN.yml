@@ -473,6 +473,7 @@ zh-CN:
       title: 应用成员
     index:
       direct_title: 直接协作者
+      empty_direct: 暂无直接协作者，可添加需要单应用提权的组织成员或外部协作者。
       inherited_title: 继承自组织成员
       inherited_description: 只读展示：以下成员通过组织角色继承访问权限，无法在此处移除或降权。
       manage_org_members: 管理组织成员

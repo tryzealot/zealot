@@ -22,7 +22,10 @@
       div class="basis-1/4" = t('apps.show.role')
       div class="basis-1/4"
     #collaborators
-      - @collaborators.each do |collaborator|
-        == render 'apps/collaborator', collaborator: collaborator, app: @app
+      - if @collaborators.any?
+        - @collaborators.each do |collaborator|
+          == render 'apps/collaborator', collaborator: collaborator, app: @app
+      - else
+        == render 'collaborators/empty_direct'
 
 == render 'collaborators/inherited_members', app: @app

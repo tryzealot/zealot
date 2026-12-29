@@ -480,6 +480,7 @@ en:
       title: Collaborator
     index:
       direct_title: Direct Collaborators
+      empty_direct: No direct collaborators yet. Add organization members for app-level elevation or outside collaborators.
       inherited_title: Inherited from Organization
       inherited_description: Read-only. Access is inherited from the organization and cannot be removed or downgraded here.
       manage_org_members: Manage Organization Members
