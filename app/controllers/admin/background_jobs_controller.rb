@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-class Admin::BackgroundJobsController < ApplicationController
+class Admin::BackgroundJobsController < Admin::BaseController
   before_action :goodjob_locale
 
   # GET /admin/background_jobs

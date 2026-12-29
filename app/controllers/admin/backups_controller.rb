@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-class Admin::BackupsController < ApplicationController
+class Admin::BackupsController < Admin::BaseController
   before_action :set_backup, except: %i[ index new create parse_schedule ]
 
   def index

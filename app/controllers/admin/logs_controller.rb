@@ -3,7 +3,7 @@
 require 'digest/md5'
 require 'open3'
 
-class Admin::LogsController < ApplicationController
+class Admin::LogsController < Admin::BaseController
   DEFAULT_FILENAME = Rails.env.development? ? 'development.log' : 'zealot.log'
   MAX_LINE_NUMBER = 500
 

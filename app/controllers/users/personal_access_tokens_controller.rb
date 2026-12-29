@@ -122,7 +122,7 @@ class Users::PersonalAccessTokensController < ApplicationController
   private
 
   def require_developer_capability!
-    raise ActiveRecord::RecordNotFound unless current_user&.developer_capability?
+    raise Pundit::NotAuthorizedError unless current_user&.developer_capability?
   end
 
   def set_token
