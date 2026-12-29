@@ -39,11 +39,6 @@ module CollaboratorsHelper
     nil
   end
 
-  # Extension seam for Pro multi-org: whether any selectable user candidates exist.
-  def collaborator_candidates_present?(app)
-    User.avaiables(app.collaborator_user_ids).present?
-  end
-
   # Extension seam for Pro multi-org: returns assignable collaborator roles for
   # the given collaborator (filters out non-elevating roles in edit mode).
   def collaborator_roles_for(_collaborator)
