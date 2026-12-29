@@ -30,7 +30,7 @@ Rails.application.routes.draw do
   #############################################
   # Admin 
   #############################################
-  authenticate :user, ->(user) { user.admin? } do
+  authenticate :user do
     namespace :admin do
       root to: 'overview#index'
       resources :settings
@@ -41,7 +41,11 @@ Rails.application.routes.draw do
           get :retrive
         end
       end
+    end
+  end
 
+  authenticate :user, ->(user) { user.admin? } do
+    namespace :admin do
       mount GoodJob::Engine, at: 'jobs', as: :jobs
     end
   end
@@ -286,7 +290,7 @@ Rails.application.routes.draw do
     #############################################
     # Admin
     #############################################
-    authenticate :user, ->(user) { user.admin? } do
+    authenticate :user do
       namespace :admin do
         resources :users do
           member do

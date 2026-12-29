@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-class Admin::OverviewController < ApplicationController
+class Admin::OverviewController < Admin::BaseController
   def index
     @title = t('admin.overview.title')
     @stats = {

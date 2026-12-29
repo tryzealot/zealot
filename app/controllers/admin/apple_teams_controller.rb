@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-class Admin::AppleTeamsController < ApplicationController
+class Admin::AppleTeamsController < Admin::BaseController
   before_action :set_apple_team, only: %i[ edit update ]
 
   # GET /apple_teams/1/edit

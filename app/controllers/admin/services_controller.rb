@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-class Admin::ServicesController < ApplicationController
+class Admin::ServicesController < Admin::BaseController
   respond_to :json
 
   SmtpConfigurationError = Class.new(StandardError)

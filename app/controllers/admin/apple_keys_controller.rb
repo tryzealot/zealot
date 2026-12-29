@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-class Admin::AppleKeysController < ApplicationController
+class Admin::AppleKeysController < Admin::BaseController
   before_action :set_apple_key, only: %i[ show destroy sync_devices private_key ]
 
   # GET /apple_keys

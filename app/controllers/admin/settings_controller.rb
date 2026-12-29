@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-class Admin::SettingsController < ApplicationController
+class Admin::SettingsController < Admin::BaseController
   before_action :set_setting, only: %i[ edit update destroy ]
   after_action :clear_cache_value, only: %i[ update destroy ]
 

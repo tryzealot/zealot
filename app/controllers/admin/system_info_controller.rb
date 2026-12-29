@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-class Admin::SystemInfoController < ApplicationController
+class Admin::SystemInfoController < Admin::BaseController
   FILE_PERMISSIONS = {
     app: [
       'log',

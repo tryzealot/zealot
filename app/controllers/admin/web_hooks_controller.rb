@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-class Admin::WebHooksController < ApplicationController
+class Admin::WebHooksController < Admin::BaseController
   before_action :set_web_hook, only: %i[edit update destroy]
 
   def index
