@@ -211,33 +211,8 @@ GEM
       fugit (>= 1.11.0)
       railties (>= 6.1.0)
       thor (>= 1.0.0)
-    google-protobuf (4.33.0)
-      bigdecimal
-      rake (>= 13)
-    google-protobuf (4.33.0-aarch64-linux-gnu)
-      bigdecimal
-      rake (>= 13)
-    google-protobuf (4.33.0-aarch64-linux-musl)
-      bigdecimal
-      rake (>= 13)
-    google-protobuf (4.33.0-arm64-darwin)
-      bigdecimal
-      rake (>= 13)
-    google-protobuf (4.33.0-x86-linux-gnu)
-      bigdecimal
-      rake (>= 13)
-    google-protobuf (4.33.0-x86-linux-musl)
-      bigdecimal
-      rake (>= 13)
-    google-protobuf (4.33.0-x86_64-darwin)
-      bigdecimal
-      rake (>= 13)
-    google-protobuf (4.33.0-x86_64-linux-gnu)
-      bigdecimal
-      rake (>= 13)
-    google-protobuf (4.33.0-x86_64-linux-musl)
-      bigdecimal
-      rake (>= 13)
+    google-protobuf (4.37.1)
+      rake (~> 13.3)
     graphiql-rails (1.10.5)
       railties
     graphql (2.6.16)
@@ -255,7 +230,7 @@ GEM
     image_size (3.4.0)
     interception (0.5)
     io-console (0.9.6)
-    iostruct (0.5.0)
+    iostruct (0.7.0)
     irb (1.19.0)
       pp (>= 0.6.0)
       prism (>= 1.3.0)
@@ -621,7 +596,7 @@ GEM
     ruby-progressbar (1.13.0)
     rubyntlm (0.6.5)
       base64
-    rubyzip (3.7.0)
+    rubyzip (3.10.1)
     securerandom (0.4.1)
     sentry-rails (7.3.0)
       railties (>= 5.2.0)
@@ -774,7 +749,7 @@ DEPENDENCIES
   omniauth-google-oauth2 (~> 1.2.3)
   omniauth-rails_csrf_protection (~> 2.0.1)
   omniauth_openid_connect (= 0.8.2)
-  openssl (~> 3.3.3)
+  openssl (>= 3.3.3)
   pg (>= 0.18, < 2.0)
   plist (~> 3.7.3)
   propshaft (= 1.3.2)
@@ -812,7 +787,7 @@ DEPENDENCIES
   web-console (>= 3.3.0)
 
 RUBY VERSION
-  ruby 4.0.10
+  ruby 4.1.0
 
 BUNDLED WITH
-  4.0.20
+  4.1.4

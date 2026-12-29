@@ -61,7 +61,9 @@ jobs:
             org.opencontainers.image.description=Zealot development workspace
           tags: |
             tryzealot/codespace:latest
+            tryzealot/codespace:ruby-4.1
             ghcr.io/tryzealot/codespace:latest
+            ghcr.io/tryzealot/codespace:ruby-4.1
           platforms: linux/amd64,linux/arm64
           cache-from: type=gha,scope=codespace
           cache-to: type=gha,mode=max,scope=codespace

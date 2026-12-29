@@ -1,7 +1,7 @@
 # Ruby version for both stages. Keep in sync with `.mise.toml` and the Gemfile's
-# `ruby '4.0.10'` directive. The image ships Bundler 4.0.20, which the lockfile's
+# `ruby '4.1.0'` directive. The image ships Bundler 4.1.4, which the lockfile's
 # BUNDLED WITH now pins, so no separate bundler install is needed.
-ARG RUBY_VERSION=4.0.10
+ARG RUBY_VERSION=4.1.0
 
 FROM ruby:${RUBY_VERSION}-alpine AS builder
 
@@ -17,8 +17,7 @@ ARG NPM_REGISTRY="https://registry.npmmirror.com"
 ARG APP_ROOT="/app"
 
 ENV BUNDLE_APP_CONFIG="$APP_ROOT/.bundle" \
-    RAILS_ENV="production" \
-    RUBY_YJIT_ENABLE="true"
+    RAILS_ENV="production"
 
 # System dependencies
 RUN set -ex && \
@@ -89,7 +88,6 @@ ENV TZ="Asia/Shanghai" \
     PS1="$(whoami)@$(hostname):$(pwd)$ " \
     BUNDLE_APP_CONFIG="$APP_ROOT/.bundle" \
     RAILS_ENV="production" \
-    RUBY_YJIT_ENABLE="true" \
     S6_BEHAVIOUR_IF_STAGE2_FAILS="2" \
     S6_SERVICES_GRACETIME="15000" \
     S6_KEEP_ENV="1"
