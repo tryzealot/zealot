@@ -247,3 +247,6 @@
                           method: :delete,
                           class: 'd-btn d-btn-xs d-btn-error d-btn-outline whitespace-nowrap',
                           data: { turbo_confirm: t('devise.registrations.developer.confirmations.delete') }
+
+  - developer_page_extension_partials.each do |partial_path|
+    = render partial: partial_path

@@ -198,6 +198,13 @@ module ApplicationHelper # rubocop:disable Metrics/ModuleLength
     []
   end
 
+  # Extension seam for additional cards/sections on the Developer PAT list page.
+  # Community Edition renders no extra partials; an engine may prepend a helper
+  # module and append partial paths rendered below the token list.
+  def developer_page_extension_partials
+    []
+  end
+
   # Extension seam for extra metadata badges on each token row on the Developer
   # page. Community Edition returns an empty array; an engine may prepend a
   # helper module and append hashes of the shape `{ label:, css_class: }`.
@@ -418,6 +425,13 @@ module ApplicationHelper # rubocop:disable Metrics/ModuleLength
 
   def docs_locale_prefix
     DOCS_LOCALE_PREFIXES.fetch(I18n.locale.to_s, '')
+  end
+
+  # Returns a locale-aware URL to the Zealot documentation site.
+  def zealot_docs_url(path = '/')
+    normalized_path = path.start_with?('/') ? path : "/#{path}"
+    locale_prefix = I18n.locale.to_s == 'ja' ? '/ja' : docs_locale_prefix
+    "#{docs_origin}#{locale_prefix}#{normalized_path}"
   end
 
   def pro_upsell_campaign(name)
