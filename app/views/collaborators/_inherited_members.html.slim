@@ -7,7 +7,7 @@
         h3 class="card-title text-base" = t('collaborators.index.inherited_title')
         p class="text-xs opacity-70 mt-1" = t('collaborators.index.inherited_description')
       - if inherited_organization_members_path.present?
-        = link_to t('collaborators.index.manage_org_members'), inherited_organization_members_path, class: 'd-btn d-btn-xs d-btn-outline'
+        = link_to t('collaborators.index.manage_org_members'), inherited_organization_members_path, class: 'd-btn d-btn-xs d-btn-ghost'
     .card-body class="p-0"
       div class="flex flex-row py-2 px-3 text-sm font-semibold opacity-65"
         div class="basis-2/4" = t('apps.show.username')
