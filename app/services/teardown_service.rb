@@ -6,7 +6,7 @@ class TeardownService
   attr_reader :file
 
   def initialize(file, user: nil, app: nil, release: nil, organization: nil)
-    @file = file
+    @file = file.respond_to?(:path) ? file.path : file
     @ownership = { user: user, app: app, release: release }
     @organization = organization
   end
